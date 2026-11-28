@@ -30,3 +30,7 @@ htmlcov/
 .env
 .env.*
 !.env.example
+
+# Launch video render output (/brag skill)
+/brag-output/
+/brag-output-*/
