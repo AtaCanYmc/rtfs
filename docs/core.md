@@ -70,7 +70,7 @@ json_str = doc.model_dump_json(indent=2)
 restored = ScriptDocument.model_validate_json(json_str)
 assert restored == doc
 
-# 4. RawScript wraps unparsed provider payloads ("html" | "pdf" | "text" | "fdx")
+# 4. RawScript wraps unparsed provider payloads ("html" | "pdf" | "text" | "fdx" | "fountain")
 raw = RawScript(
     content="<pre>INT. ROOM - DAY\n\nAction.</pre>",
     content_type="html",
@@ -147,6 +147,19 @@ asyncio.run(main())
 ## 3. Pluggable Cache Layer (`rtfs.core.cache`)
 
 `rtfs.core.cache` defines the async `CacheBackend` protocol (`get`, `set`, `delete`, `clear`, `info`, `close`) operating strictly on `bytes`.
+
+```mermaid
+flowchart TD
+    U["RTFS_CACHE_URL, --cache-url, or default"] --> P{"URI scheme"}
+    P -->|"disk://"| D["DiskCacheBackend<br/>SQLite via asyncio.to_thread"]
+    P -->|"redis:// or rediss://"| R["RedisCacheBackend<br/>async client"]
+    P -->|"memory://"| M["MemoryCacheBackend<br/>in-process dict"]
+    P -->|"none://"| N["NullCacheBackend<br/>no-op"]
+    D --> B["CacheBackend protocol<br/>bytes in, bytes out"]
+    R --> B
+    M --> B
+    N --> B
+```
 
 ```python
 import asyncio
@@ -256,7 +269,7 @@ async def main() -> None:
     )
     print(f"Filtered from {len(doc.scenes)} scenes down to {len(filtered.scenes)} scenes")
 
-    # 3. Offline local file parsing (.pdf, .fdx, .html, .txt) without provider lookups
+    # 3. Offline local file parsing (.pdf, .fdx, .html, .txt, .fountain) without provider lookups
     local_fdx = Path("sample.fdx")
     local_fdx.write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'

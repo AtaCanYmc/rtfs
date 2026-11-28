@@ -4,19 +4,19 @@
 
 1. Clone the repository and create a Python 3.11+ virtual environment:
 
-```bash
-git clone https://github.com/AtaCanYmc/rtfs.git
-cd rtfs
-uv venv --python 3.11
-uv pip install -e ".[dev]" --python .venv/bin/python
-```
+    ```bash
+    git clone https://github.com/AtaCanYmc/rtfs.git
+    cd rtfs
+    uv venv --python 3.11
+    uv pip install -e ".[dev]" --python .venv/bin/python
+    ```
 
 2. Run the verification suite before making changes:
 
-```bash
-.venv/bin/ruff check .
-.venv/bin/pytest -v
-```
+    ```bash
+    .venv/bin/ruff check .
+    .venv/bin/pytest -v
+    ```
 
 ## Branch Naming & Commit Messages
 

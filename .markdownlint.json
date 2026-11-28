@@ -2,7 +2,19 @@
   "default": true,
   "MD013": false,
   "MD033": {
-    "allowed_elements": ["details", "summary", "br", "p", "div", "img", "h1"]
+    "allowed_elements": [
+      "br",
+      "details",
+      "div",
+      "h1",
+      "img",
+      "p",
+      "strong",
+      "summary"
+    ]
   },
-  "MD041": false
+  "MD041": false,
+  "MD029": {
+    "style": "ordered"
+  }
 }

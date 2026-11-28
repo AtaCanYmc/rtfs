@@ -67,7 +67,10 @@ my_archive = "my_package.provider:MyArchiveProvider"
 ## 5. Semantic Scene Search with Custom Embeddings (e.g. Ollama)
 
 ```python
+from rtfs.core.aggregator import parse_file
 from rtfs.core.semantic import search_scenes_semantic
+
+doc = parse_file("script.fountain")
 
 def ollama_embed(texts: list[str]) -> list[list[float]]:
     # Call local Ollama /api/embed and return list of float vectors

@@ -16,6 +16,23 @@ pip install "pyrtfs[api]"
 rtfs serve --host 0.0.0.0 --port 8000 --cache-url disk://~/.cache/rtfs
 ```
 
+Query the running server:
+
+```bash
+curl -s "http://127.0.0.1:8000/health"
+curl -s "http://127.0.0.1:8000/search?q=The%20Matrix&source=all"
+curl -s -X POST "http://127.0.0.1:8000/parse" \
+  -H "Content-Type: application/json" \
+  -d '{"query_or_url": "The Matrix", "source": "all"}'
+curl -s "http://127.0.0.1:8000/metrics" | head
+```
+
+When `RTFS_API_KEYS` is set, send the key on every request other than `/health` and `/metrics`:
+
+```bash
+curl -s -H "X-API-Key: $RTFS_API_KEY" "http://127.0.0.1:8000/stats?query_or_url=The%20Matrix"
+```
+
 Programmatic usage:
 
 ```python
@@ -28,8 +45,8 @@ app = create_app(cache_url="memory://")
 
 | Method | Path | Parameters / Body | Description |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/health` | — | Returns `{"status": "ok"}`. |
-| `GET` | `/metrics` | — | Prometheus text exposition metrics (`rtfs_http_requests_total`, `rtfs_http_rate_limited_total`). |
+| `GET` | `/health` | - | Returns `{"status": "ok"}`. Remains public when API keys are set. |
+| `GET` | `/metrics` | - | Prometheus text exposition metrics (`rtfs_http_requests_total`, `rtfs_http_rate_limited_total`). Remains public. |
 | `GET` | `/search` | `q`, `source=all`, `allow_transcript=false` | Searches configured providers and returns ranked `SearchResult` objects. |
 | `POST` | `/parse` | `{"query_or_url": "...", "source": "all", "allow_transcript": false}` | Fetches and parses a script into a `ScriptDocument` JSON payload. |
 | `GET` | `/stats` | `query_or_url`, `source=all` | Computes scene, dialogue/action, and normalized character statistics. |

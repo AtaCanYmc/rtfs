@@ -15,7 +15,6 @@ from rtfs.providers.base import BaseProvider, compute_title_similarity
 
 class MyArchiveProvider(BaseProvider):
     name = "my_archive"
-    supports_transcript = False
     allowed_hosts = ("myarchive.example.org",)
 
     async def search(self, query: str) -> list[SearchResult]:

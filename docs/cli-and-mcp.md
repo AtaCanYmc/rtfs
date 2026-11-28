@@ -7,6 +7,17 @@ This guide covers `rtfs.cli.main` and `rtfs.mcp.server`.
 ## Table of Contents
 
 - [1. CLI Cookbook (`rtfs.cli.main`)](#1-cli-cookbook-rtfsclimain)
+  - [Search Providers](#search-providers-rtfs-search)
+  - [Fetch, Filter & Export](#fetch-filter--export-rtfs-get)
+  - [Offline Local File Parsing](#offline-local-file-parsing-rtfs-parse)
+  - [Concurrent Batch Export](#concurrent-batch-export-rtfs-batch)
+  - [Cache Management](#cache-management-rtfs-cache)
+  - [Script Analytics](#script-analytics-rtfs-stats)
+  - [Draft Diff](#draft-diff-rtfs-diff)
+  - [Production Breakdown](#production-breakdown-rtfs-breakdown)
+  - [JSON Schema Export](#json-schema-export-rtfs-schema)
+  - [HTTP API Server](#http-api-server-rtfs-serve)
+  - [Start the FastMCP Server](#start-the-fastmcp-server-rtfs-mcp)
 - [2. Programmatic FastMCP Server & `MCPService` (`rtfs.mcp.server`)](#2-programmatic-fastmcp-server--mcpservice-rtfsmcpserver)
 
 ## 1. CLI Cookbook (`rtfs.cli.main`)
@@ -27,10 +38,14 @@ rtfs search "Chernobyl" --allow-transcript
 ### Fetch, Filter & Export (`rtfs get`)
 
 ```bash
-# Export to Fountain, JSON, plain text, or Final Draft (.fdx)
+# Export to Fountain, JSON, streaming JSONL, plain text, or Final Draft (.fdx)
 rtfs get "The Matrix" --format fountain --output matrix.fountain
 rtfs get "The Matrix" --format json --output matrix.json
+rtfs get "The Matrix" --format jsonl --output matrix.jsonl
 rtfs get "The Matrix" --format fdx --output matrix.fdx
+
+# Emit character interaction and pacing Mermaid diagrams
+rtfs get "The Matrix" --mermaid
 
 # Interactive prompt: view ranked table on stderr and pick candidate index
 rtfs get "The Matrix" --interactive --format fountain
@@ -46,9 +61,15 @@ rtfs get "The Matrix" \
 ### Offline Local File Parsing (`rtfs parse`)
 
 ```bash
-# Parse a local PDF, FDX, HTML, or TXT screenplay without network calls
+# Parse a local PDF, FDX, HTML, Fountain, or TXT screenplay without network calls
 rtfs parse ./shooting_script.pdf --format fdx --output shooting_script.fdx
 rtfs parse ./draft.fdx --format json --character "TRINITY" --scene-range "1-10"
+
+# Stream one JSON element per line for corpora and embeddings
+rtfs parse ./draft.fountain --format jsonl --output draft.jsonl
+
+# OCR a scanned PDF with Tesseract (requires pyrtfs[ocr])
+rtfs parse ./scanned.pdf --ocr --format fountain --output scanned.fountain
 ```
 
 ### Concurrent Batch Export (`rtfs batch`)
@@ -85,7 +106,47 @@ rtfs cache clear --cache-url "disk:///tmp/rtfs-cache"
 
 ```bash
 rtfs stats "The Matrix"
+
+# Add character interaction and scene pacing Mermaid diagrams
+rtfs stats "The Matrix" --mermaid
 ```
+
+### Draft Diff (`rtfs diff`)
+
+Compare two local drafts at the scene and normalized dialogue level:
+
+```bash
+rtfs diff ./draft_v1.fountain ./draft_v2.fdx
+```
+
+The command prints a unified diff of scene headings and dialogue turns. Identical drafts print a no-differences notice on stderr.
+
+### Production Breakdown (`rtfs breakdown`)
+
+Print a JSON production breakdown with locations, characters, per-scene INT/EXT flags, and an estimated runtime:
+
+```bash
+rtfs breakdown ./matrix.fountain > breakdown.json
+```
+
+### JSON Schema Export (`rtfs schema`)
+
+Print the `ScriptDocument` JSON Schema for downstream validation and structured-output consumers:
+
+```bash
+rtfs schema > schema.json
+```
+
+### HTTP API Server (`rtfs serve`)
+
+Start the optional FastAPI server with API-key auth, a sliding-window rate limiter, and Prometheus metrics:
+
+```bash
+pip install "pyrtfs[api]"
+rtfs serve --host 127.0.0.1 --port 8000 --cache-url "redis://localhost:6379/0"
+```
+
+Endpoint and environment details live in [HTTP API Server](api.md).
 
 ### Start the FastMCP Server (`rtfs mcp`)
 

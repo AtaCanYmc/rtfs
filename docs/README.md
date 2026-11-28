@@ -12,8 +12,8 @@
 | [Providers](providers.md) | Built-in sources (`imsdb`, `scriptslug`, `tvwriting`, `subslikescript`) and `rtfs.providers` entry-point plugins. |
 | [Plugin Developer Kit](plugin-kit.md) | Single-file `BaseProvider` template and 15-minute `rtfs.providers` guide. |
 | [Exporters](exporters.md) | JSON, streaming JSONL, Fountain, Final Draft (`.fdx`), plain text, and character-normalized analytics. |
-| [CLI & MCP](cli-and-mcp.md) | Typer CLI commands (`search`, `get`, `parse`, `diff`, `batch`, `stats`, `schema`, `serve`, `mcp`) and FastMCP tools/resources. |
-| [HTTP API Server](api.md) | Optional `pyrtfs[api]` FastAPI server (`rtfs serve`), endpoints, and deployment. |
+| [CLI & MCP](cli-and-mcp.md) | Typer CLI commands (`search`, `get`, `parse`, `diff`, `view`, `breakdown`, `batch`, `cache`, `stats`, `schema`, `doctor`, `serve`, `mcp`) and FastMCP tools/resources. |
+| [HTTP API Server](api.md) | Optional `pyrtfs[api]` FastAPI server (`rtfs serve`), endpoints, API-key auth, rate limiting, and deployment. |
 | [AI Agent Skill & MCP](skills.md) | `npx skills` installation, manual skill symlinks, and `claude_desktop_config.json` setup. |
 | [Recipes](recipes.md) | Copy-paste workflows for ML/NLP JSONL corpora, OCR hooks, draft diffing, and custom provider plugins. |
 | [Examples](examples.md) | Verified CLI command runs and outputs for JSONL, FDX conversion, and `rtfs diff`. |

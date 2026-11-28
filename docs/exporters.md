@@ -72,6 +72,8 @@ assert export_txt(doc) == fountain_output
 
 ## 2. Final Draft `.fdx` XML Exporter (`rtfs.exporters.fdx_exp`)
 
+This block reuses the `doc` object built in section 1.
+
 `export_fdx` generates Final Draft Version 5 XML (`<FinalDraft DocumentType="Script" Template="No" Version="5">`) with `<TitlePage>` metadata, `<Paragraph>` blocks, `<DualDialogue>` grouping for simultaneous dialogue, and automatic stripping of illegal XML 1.0 control characters.
 
 ```python
@@ -94,6 +96,8 @@ assert reparsed.scenes[0].heading == "INT. CONSTRUCT - DAY"
 
 ## 3. Structured JSON Exporter (`rtfs.exporters.json_exp`)
 
+This block reuses the `doc` object built in section 1.
+
 `export_json` serializes the complete `ScriptDocument` AST to formatted JSON with discriminated `type` tags (`"action"`, `"dialogue"`, `"transition"`).
 
 ```python
@@ -107,6 +111,8 @@ assert parsed["scenes"][0]["elements"][2]["dual"] is True
 ```
 
 ## 4. Script Analytics Exporter (`rtfs.exporters.stats_exp`)
+
+This block reuses the `doc` object built in section 1.
 
 `compute_stats` calculates scene counts, `INT.` vs. `EXT.` ratios, dialogue-to-action word ratios, and top speaking characters (`ScriptStats` and `CharacterStat`), counting all dialogue turns including simultaneous `dual=True` lines.
 

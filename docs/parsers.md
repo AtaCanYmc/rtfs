@@ -9,7 +9,7 @@ This guide covers `rtfs.parsers.base`, `rtfs.parsers.pdf_screenplay`, `rtfs.pars
 - [1. PDF Screenplay Parser & Dual-Column Dialogue (`rtfs.parsers.pdf_screenplay`)](#1-pdf-screenplay-parser--dual-column-dialogue-rtfsparserspdf_screenplay)
 - [2. Final Draft `.fdx` XML Parser (`rtfs.parsers.fdx`)](#2-final-draft-fdx-xml-parser-rtfsparsersfdx)
 - [3. HTML Screenplay Parser (`rtfs.parsers.html_screenplay`)](#3-html-screenplay-parser-rtfsparsershtml_screenplay)
-- [4. Plain-Text & HTML Transcript Parser (`rtfs.parsers.transcript`)](#4-plain-text--html-transcript-parser-rtfsucceedingtranscript)
+- [4. Plain-Text & HTML Transcript Parser (`rtfs.parsers.transcript`)](#4-plain-text--html-transcript-parser-rtfsparserstranscript)
 - [5. Shared Parsing Utilities (`rtfs.parsers.base`)](#5-shared-parsing-utilities-rtfsparsersbase)
 
 ## 1. PDF Screenplay Parser & Dual-Column Dialogue (`rtfs.parsers.pdf_screenplay`)

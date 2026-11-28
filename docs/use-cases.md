@@ -8,7 +8,7 @@
 | :--- | :--- | :--- |
 | **LLM / AI Agents** | Bounded-context scene retrieval without loading a full 120-page script into context. | `rtfs mcp` (`get_scenes`, `rtfs://script/{source}/{slug}/scenes/{offset}/{limit}`) |
 | **NLP & ML Datasets** | Streaming element-level records (`action`, `dialogue`, `transition`) into training/eval pipelines. | `rtfs parse --format jsonl` / `iter_jsonl()` |
-| **Screenwriting & Script Doctoring** | Round-trip conversion between `.fountain`, `.fdx` (Final Draft), and `.json`, plus draft comparison. | `rtfs parse`, `rtfs diff` |
+| **Screenwriting & Script Doctoring** | Round-trip between `.fountain` and `.fdx`, export to `.json`, and compare drafts. | `rtfs parse`, `rtfs diff` |
 | **Character & Pacing Analysis** | Measuring dialogue/action ratios, INT/EXT splits, and speaking turns across merged character aliases. | `rtfs stats`, `compute_stats()` |
 | **Self-Hosted Microservices** | Exposing screenplay search, parsing, and analytics over HTTP inside internal tools. | `rtfs serve` (`pyrtfs[api]`) |
 

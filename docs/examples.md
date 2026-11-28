@@ -22,6 +22,8 @@ BOB ^
 Right here.
 ```
 
+Save the block above as `diner_v1.fountain` before running the commands. Section 3 also expects `diner_v2.fountain` with the same content and one changed line.
+
 ## 1. Export to Streaming JSONL
 
 ```bash
@@ -263,7 +265,7 @@ Output (first 4 records):
 rtfs cache info
 ```
 
-Output:
+Output (paths and counts depend on your cache state):
 
 ```text
                  Cache Info
@@ -271,7 +273,7 @@ Output:
 ┃ Property     ┃                     Value ┃
 ┡━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
 │ Backend      │                      disk │
-│ Location     │ /Users/atacan/.cache/rtfs │
+│ Location     │         ~/.cache/rtfs     │
 │ Entries      │                        10 │
 │ Size (bytes) │                    845435 │
 └──────────────┴───────────────────────────┘

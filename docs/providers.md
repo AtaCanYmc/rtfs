@@ -20,12 +20,14 @@ Every provider subclasses `BaseProvider` and implements two async methods:
 
 Each provider declares a class-level `allowed_hosts: ClassVar[set[str]]` set and resolves scraped `<a href>` attributes through `self.resolve_allowed_url(base_url, href)`. Any cross-origin link or non-public IP embedded in upstream HTML is discarded before `HttpClient` issues a request.
 
-| Provider Class | `name` | `content_type` | `allowed_hosts` |
+| Provider Class | `name` | Emitted `RawScript.content_type` | `allowed_hosts` |
 | :--- | :--- | :--- | :--- |
 | `ScriptSlugProvider` | `scriptslug` | `pdf` | `{"scriptslug.com"}` |
 | `TVWritingProvider` | `tvwriting` | `pdf` | `{"sites.google.com", "drive.google.com", "docs.google.com"}` |
 | `IMSDbProvider` | `imsdb` | `html` | `{"imsdb.com"}` |
 | `SubsLikeScriptProvider` | `subslikescript` | `text` | `{"subslikescript.com"}` |
+
+The `content_type` column describes the `RawScript` each provider returns, not a class attribute. Providers declare `name`, `format`, and `allowed_hosts`; `fetch_raw` chooses the emitted content type.
 
 ## 2. Using Individual Providers Directly
 

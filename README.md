@@ -16,11 +16,19 @@
 
 Interactive Showcase & Release Hub: [https://atacanymc.github.io/rtfs/](https://atacanymc.github.io/rtfs/) | Live WASM Playground: [https://atacanymc.github.io/rtfs/playground.html](https://atacanymc.github.io/rtfs/playground.html)
 
+## Launch Video
+
+[![rtfs launch video: I got tired of regexing movie scripts, so I built "rtfs"](https://img.youtube.com/vi/6BLcMkF6yAY/maxresdefault.jpg)](https://youtu.be/6BLcMkF6yAY)
+
+60 seconds on the coordinate math behind the parser: `header_cutoff = 50.0`, `cluster_tolerance = 8.0`, and dual dialogue.
+
 ## Table of Contents
 
+- [Launch Video](#launch-video)
 - [Quick Start](#quick-start)
 - [Architecture](#architecture)
 - [MCP Server](#mcp-server)
+- [HTTP API](#http-api)
 - [Caching](#caching)
 - [Repository Layout](#repository-layout)
 - [CLI Reference](#cli-reference)
@@ -31,6 +39,24 @@ Interactive Showcase & Release Hub: [https://atacanymc.github.io/rtfs/](https://
 - [License](#license)
 
 ## Quick Start
+
+### Quick Start (Docker)
+
+Run the HTTP API with a Redis cache from this repository:
+
+```bash
+docker compose up -d
+curl -s http://127.0.0.1:8000/health
+curl -s http://127.0.0.1:8000/metrics | head
+```
+
+The container installs the `api`, `redis`, and `ocr` extras and serves `/search`, `/parse`, `/stats`, and `/metrics` on port 8000. See [HTTP API Server](docs/api.md) for requests, API keys, and rate limits. To run the published image without building:
+
+```bash
+docker run -d --name rtfs-api -p 8000:8000 -e RTFS_CACHE_URL=memory:// ghcr.io/atacanymc/rtfs:latest
+```
+
+### Quick Start (Local CLI)
 
 Install via Homebrew or `pip` / `uv`:
 
@@ -52,11 +78,12 @@ Search across configured screenplay providers:
 rtfs search "The Matrix"
 ```
 
-Fetch, parse, filter, or interactively choose a screenplay to export to Fountain, JSON, or Final Draft (`.fdx`):
+Fetch, parse, filter, or interactively choose a screenplay to export to Fountain, JSON, streaming JSONL, plain text, or Final Draft (`.fdx`):
 
 ```bash
 rtfs get "The Matrix" --format fountain --output matrix.fountain
 rtfs get "The Matrix" --format fdx --output matrix.fdx
+rtfs get "The Matrix" --format jsonl --output matrix.jsonl
 rtfs get "The Matrix" --interactive --character "MORPHEUS" --scene-range "1-20"
 ```
 
@@ -85,6 +112,12 @@ Compute scene and character dialogue metrics:
 rtfs stats "The Matrix"
 ```
 
+Check the runtime, optional extras, and cache configuration:
+
+```bash
+rtfs doctor
+```
+
 ## Architecture
 
 `rtfs` separates upstream HTTP retrieval from structural parsing. Every provider returns a `RawScript` payload containing raw bytes or strings alongside `ScriptMetadata`. Specialized parsers transform `RawScript` into a canonical `ScriptDocument` AST before handing it to exporters or the progressive-disclosure MCP layer.
@@ -96,7 +129,9 @@ rtfs stats "The Matrix"
 1. **PDF Coordinate Clustering & Dual-Column Dialogue (`PdfScreenplayParser`)**: Extracts text spans and bounding boxes via PyMuPDF `page.get_text("dict")`. Strips headers above `y0 < 50`, footers below `y1 > 740`, page numbers, revision stamps, and continuation markers. Groups horizontal `x0` offsets within an 8pt tolerance to classify action margins, dialogue columns, parentheticals, character cues, and right-aligned transitions. Detects side-by-side simultaneous dual dialogue via vertical `y0`/`y1` overlap across separated `x0` columns (`Dialogue.dual = True`, exported with `^` in Fountain and `<DualDialogue>` in Final Draft `.fdx`).
 2. **Final Draft XML (`FdxParser` & `export_fdx`)**: Parses and exports Final Draft `.fdx` XML files (`<FinalDraft DocumentType="Script" Version="5">`) using a DTD/entity-disabled `expat` stream parser and XML 1.0 control-character sanitizer.
 3. **HTML Indentation & Tag Parsing (`HtmlScreenplayParser`)**: Extracts `<td class="scrtext"><pre>` blocks from IMSDb documents. Handles both `<b>`-delimited character cues and whitespace-indented scripts through 1D margin clustering.
-4. **Transcript Normalization (`TranscriptParser`)**: Parses `SPEAKER: line` patterns and bracketed stage directions from HTML or plain-text transcripts into `ScriptDocument` scenes.
+4. **Fountain (`FountainParser`)**: Parses title-page metadata, forced scene headings, transitions, character cues, parentheticals, and `^` dual dialogue into the same AST.
+5. **Transcript Normalization (`TranscriptParser`)**: Parses `SPEAKER: line` patterns and bracketed stage directions from HTML or plain-text transcripts into `ScriptDocument` scenes.
+6. **Scanned PDFs (`ScannedPdfError`)**: Detects image-only pages and raises `ScannedPdfError` unless `ocr_hook` or `--ocr` supplies extracted text. See [OCR & Scanned PDFs](docs/ocr.md).
 
 ## MCP Server
 
@@ -119,7 +154,11 @@ pip install "pyrtfs[all]"
 | `get_scenes` | `query_or_url`, `start_scene`, `end_scene=None`, `format="fountain"` | Returns a single scene or inclusive range (hard-capped at 10 scenes per call) in Fountain or JSON format. |
 | `search_dialogue` | `query_or_url`, `character=None`, `keyword=None`, `limit=30` | Case-insensitive filtering of dialogue turns by character name and/or keyword. |
 | `get_script_stats` | `query_or_url` | Returns scene counts, `INT.` vs. `EXT.` breakdown, dialogue-to-action ratio, and character distribution. |
+| `search_scenes_semantic` | `query_or_url`, `query`, `top_k=5` | Ranks scenes by semantic similarity. Requires `pyrtfs[semantic]`; capped at 10 scenes per call. |
+| `diff_scripts` | `query_or_url_a`, `query_or_url_b` | Scene and normalized dialogue diff between two scripts. |
 | `rtfs://script/{source}/{slug}/fountain` | `source`, `slug` | MCP resource returning the complete Fountain screenplay when a client explicitly attaches it. |
+| `rtfs://script/{source}/{slug}/scenes/{offset}/{limit}` | `source`, `slug`, zero-indexed `offset`, `limit` | Paginated scene chunk resource for bounded-context workflows. |
+| `rtfs://script/{source}/{slug}/stats` | `source`, `slug` | Scene, character, interaction, and pacing analytics as JSON. |
 
 ### Client Configuration (`claude_desktop_config.json` / Cursor)
 
@@ -149,6 +188,31 @@ Or if installed directly into an environment:
   }
 }
 ```
+
+## HTTP API
+
+Install the optional extra and start the server:
+
+```bash
+pip install "pyrtfs[api]"
+rtfs serve --host 127.0.0.1 --port 8000 --cache-url "disk://~/.cache/rtfs"
+```
+
+```bash
+curl -s "http://127.0.0.1:8000/health"
+curl -s "http://127.0.0.1:8000/search?q=The%20Matrix"
+curl -s -X POST "http://127.0.0.1:8000/parse" \
+  -H "Content-Type: application/json" \
+  -d '{"query_or_url": "The Matrix", "source": "all"}'
+```
+
+| Variable | Description |
+| :--- | :--- |
+| `RTFS_CACHE_URL` | Cache backend URI used by every request. |
+| `RTFS_API_KEYS` | Comma-separated keys accepted through `X-API-Key` or `Authorization: Bearer`. Unset disables auth for `/search`, `/parse`, and `/stats`. |
+| `RTFS_RATE_LIMIT` | Requests per minute per client. Default `60`, `0` disables the limiter. |
+
+`/health` and `/metrics` remain public when API keys are configured. Request and response details live in [HTTP API Server](docs/api.md).
 
 ## Caching
 
@@ -187,85 +251,64 @@ pip install "pyrtfs[redis]"
 
 ```text
 rtfs/
-├── .editorconfig
-├── .gitattributes
-├── .gitignore
-├── .markdownlint.json
-├── .release-please-manifest.json
+├── .github/
+│   ├── ISSUE_TEMPLATE/
+│   ├── PULL_REQUEST_TEMPLATE/
+│   └── workflows/            # ci, docker, pages, release-please, homebrew-tap
 ├── assets/
+│   ├── diagrams/             # pipeline and architecture diagrams (SVG + HTML)
 │   └── logo.svg
+├── bruno/                    # HTTP API collection with response assertions
+├── docs/                     # reference guides, Pages site, WASM playground
+├── scripts/
+│   └── benchmark.py
+├── skills/
+│   └── rtfs/SKILL.md
+├── src/rtfs/
+│   ├── api/
+│   │   └── server.py         # optional FastAPI service
+│   ├── cli/
+│   │   ├── formatting.py
+│   │   ├── main.py           # Typer entry point
+│   │   └── tui.py            # optional Textual viewer
+│   ├── core/
+│   │   ├── cache/            # disk, redis, memory, and null backends
+│   │   ├── aggregator.py
+│   │   ├── client.py
+│   │   ├── diff.py
+│   │   ├── http.py
+│   │   ├── models.py
+│   │   ├── network.py
+│   │   └── semantic.py
+│   ├── exporters/            # json, jsonl, fountain, fdx, txt, stats, breakdown
+│   ├── mcp/
+│   │   └── server.py
+│   ├── parsers/
+│   │   ├── pdf/              # extraction, dual-column detection, OCR hook
+│   │   ├── base.py
+│   │   ├── fdx.py
+│   │   ├── fountain.py
+│   │   ├── html_screenplay.py
+│   │   ├── pdf_screenplay.py
+│   │   └── transcript.py
+│   └── providers/            # imsdb, scriptslug, tvwriting, subslikescript
+├── tests/
+│   ├── e2e/
+│   ├── fixtures/
+│   └── test_*.py
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
-├── docs/
-│   ├── .nojekyll
-│   ├── README.md
-│   ├── cli-and-mcp.md
-│   ├── core.md
-│   ├── exporters.md
-│   ├── index.html
-│   ├── parsers.md
-│   └── providers.md
+├── Dockerfile
+├── docker-compose.yml
 ├── LICENSE
 ├── Makefile
+├── pyproject.toml
 ├── README.md
 ├── release-please-config.json
 ├── ROADMAP.md
 ├── SECURITY.md
-├── pyproject.toml
-├── src/
-│   └── rtfs/
-│       ├── __init__.py
-│       ├── cli/
-│       │   ├── formatting.py
-│       │   └── main.py
-│       ├── core/
-│       │   ├── aggregator.py
-│       │   ├── cache/
-│       │   │   ├── __init__.py
-│       │   │   ├── base.py
-│       │   │   ├── disk.py
-│       │   │   ├── factory.py
-│       │   │   ├── memory.py
-│       │   │   ├── null.py
-│       │   │   └── redis.py
-│       │   ├── client.py
-│       │   ├── http.py
-│       │   ├── models.py
-│       │   └── network.py
-│       ├── exporters/
-│       │   ├── fdx_exp.py
-│       │   ├── fountain_exp.py
-│       │   ├── json_exp.py
-│       │   └── stats_exp.py
-│       ├── mcp/
-│       │   ├── __init__.py
-│       │   └── server.py
-│       ├── parsers/
-│       │   ├── base.py
-│       │   ├── fdx.py
-│       │   ├── html_screenplay.py
-│       │   ├── pdf/
-│       │   │   ├── __init__.py
-│       │   │   ├── dual_column.py
-│       │   │   ├── extract.py
-│       │   │   └── parser.py
-│       │   ├── pdf_screenplay.py
-│       │   └── transcript.py
-│       └── providers/
-│           ├── base.py
-│           ├── imsdb.py
-│           ├── scriptslug.py
-│           ├── subslikescript.py
-│           └── tvwriting.py
-└── tests/
-    ├── fixtures/
-    │   └── sample_imsdb.html
-    ├── test_aggregator.py
-    ├── test_cache.py
-    ├── test_exporters.py
-    ├── test_mcp.py
-    ├── test_parsers.py
-    └── test_security.py
+├── server.json
+└── ...
 ```
 
 ## CLI Reference
@@ -278,35 +321,49 @@ rtfs/
 | `rtfs search` | `--cache-url` | `None` | Cache backend URI (`disk://`, `redis://`, `memory://`, `none://`). Overrides `RTFS_CACHE_URL`. |
 | `rtfs search` | `--no-cache` | `False` | Disable caching (`none://`). Takes precedence over `--cache-url`. |
 | `rtfs get` | `<query_or_url>` | Required | Title query string or direct script URL. |
-| `rtfs get` | `--format`, `-f` | `fountain` | Output format: `json`, `fountain`, `txt`, `fdx`. |
+| `rtfs get` | `--format`, `-f` | `fountain` | Output format: `json`, `jsonl`, `fountain`, `txt`, `fdx`. |
 | `rtfs get` | `--output`, `-o` | `None` | Destination file path. Writes to `stdout` when omitted. |
 | `rtfs get` | `--interactive`, `-i` | `False` | Prompt to select from ranked search candidates before downloading. |
 | `rtfs get` | `--character` | `None` | Filter scenes containing dialogue by character (case-insensitive substring). |
 | `rtfs get` | `--location` | `None` | Filter scenes matching location or heading substring. |
 | `rtfs get` | `--scene-range` | `None` | Filter 1-indexed inclusive scene range (e.g. `1-10` or `5`). |
+| `rtfs get` | `--mermaid` | `False` | Emit character interaction and pacing Mermaid diagrams. |
 | `rtfs get` | `--source`, `-s` | `all` | Restrict search to a single provider. |
 | `rtfs get` | `--allow-transcript` | `False` | Fall back to transcript sources when screenplay sources miss. |
 | `rtfs get` | `--cache-url` | `None` | Cache backend URI. Overrides `RTFS_CACHE_URL`. |
 | `rtfs get` | `--no-cache` | `False` | Disable caching (`none://`). |
-| `rtfs parse` | `<file_path>` | Required | Local screenplay/transcript path (`.pdf`, `.fdx`, `.html`, `.txt`). |
-| `rtfs parse` | `--format`, `-f` | `fountain` | Output format: `json`, `fountain`, `txt`, `fdx`. |
+| `rtfs parse` | `<file_path>` | Required | Local screenplay or transcript path (`.pdf`, `.fdx`, `.html`, `.txt`, `.fountain`). |
+| `rtfs parse` | `--format`, `-f` | `fountain` | Output format: `json`, `jsonl`, `fountain`, `txt`, `fdx`. |
 | `rtfs parse` | `--output`, `-o` | `None` | Destination file path. Writes to `stdout` when omitted. |
-| `rtfs parse` | `--title` | `None` | Override inferred script title. |
-| `rtfs parse` | `--content-type` | `None` | Explicit parser type (`pdf`, `fdx`, `html`, `text`). |
+| `rtfs parse` | `--title` | `None` | Override the inferred script title. |
+| `rtfs parse` | `--content-type`, `--type` | `None` | Explicit parser type: `pdf`, `fdx`, `html`, `text`, `fountain`. |
+| `rtfs parse` | `--ocr` | `False` | Run Tesseract OCR on scanned PDFs. Requires `pyrtfs[ocr]`. |
 | `rtfs parse` | `--character` | `None` | Filter scenes containing dialogue by character. |
 | `rtfs parse` | `--location` | `None` | Filter scenes matching location or heading substring. |
 | `rtfs parse` | `--scene-range` | `None` | Filter 1-indexed inclusive scene range. |
 | `rtfs batch` | `<queries_file>` | Required | Text file with one title query or URL per line (`#` comments ignored). |
 | `rtfs batch` | `--output-dir`, `-o` | Required | Directory to write exported script files. |
-| `rtfs batch` | `--format`, `-f` | `fountain` | Output format: `json`, `fountain`, `txt`, `fdx`. |
-| `rtfs batch` | `--concurrency`, `-c` | `3` | Maximum concurrent downloads/parses (`>= 1`). |
-| `rtfs cache info` | `--cache-url` | `None` | Inspect backend, location, entry count, and byte size (`--format table\|json`). |
+| `rtfs batch` | `--format`, `-f` | `fountain` | Output format: `json`, `jsonl`, `fountain`, `txt`, `fdx`. |
+| `rtfs batch` | `--concurrency`, `-c` | `3` | Maximum concurrent downloads and parses (`>= 1`). |
+| `rtfs cache info` | `--cache-url` | `None` | Inspect backend, location, entry count, and byte size. |
+| `rtfs cache info` | `--format`, `-f` | `table` | Output format: `table` or `json`. |
 | `rtfs cache clear` | `--cache-url` | `None` | Clear all entries in the configured cache backend. |
 | `rtfs stats` | `<query_or_url>` | Required | Title query string or direct script URL to analyze. |
 | `rtfs stats` | `--source`, `-s` | `all` | Restrict search to a single provider. |
 | `rtfs stats` | `--allow-transcript` | `False` | Allow transcript sources for statistics calculation. |
+| `rtfs stats` | `--mermaid` | `False` | Emit character interaction and pacing Mermaid diagrams. |
 | `rtfs stats` | `--cache-url` | `None` | Cache backend URI. Overrides `RTFS_CACHE_URL`. |
 | `rtfs stats` | `--no-cache` | `False` | Disable caching (`none://`). |
+| `rtfs diff` | `<script_a>` `<script_b>` | Required | Compare two local scripts at the scene and normalized dialogue level. |
+| `rtfs breakdown` | `<script_path>` | Required | Print a JSON production breakdown with locations, characters, per-scene INT/EXT, and estimated minutes. |
+| `rtfs view` | `<script_path>` | Required | Open the interactive Textual viewer. Requires `pyrtfs[tui]`. |
+| `rtfs view` | `--diff` | `None` | Second script to compare side by side. |
+| `rtfs view` | `--character` | `None` | Highlight dialogue for one character. |
+| `rtfs schema` | - | - | Print the `ScriptDocument` JSON Schema. |
+| `rtfs doctor` | - | - | Check Python, cache configuration, optional extras, and external binaries. |
+| `rtfs serve` | `--host` | `127.0.0.1` | Bind host for the HTTP API. Requires `pyrtfs[api]`. |
+| `rtfs serve` | `--port` | `8000` | Bind port for the HTTP API. |
+| `rtfs serve` | `--cache-url` | `None` | Cache backend URI. Overrides `RTFS_CACHE_URL`. |
 | `rtfs mcp` | `--transport`, `-t` | `stdio` | MCP transport protocol: `stdio` or `sse`. |
 | `rtfs mcp` | `--host` | `127.0.0.1` | Bind host when running SSE transport. |
 | `rtfs mcp` | `--port` | `8000` | Bind port when running SSE transport. |
@@ -353,12 +410,14 @@ Detailed runnable examples for every package module live under [`docs/`](docs/RE
 
 - **[Core Models, HTTP, Cache & Aggregator](docs/core.md)**: Strict Pydantic v2 AST construction, DNS-pinned `HttpClient`, `CacheBackend` implementations (`disk://`, `redis://`, `memory://`, `none://`), `ScriptAggregator`, `filter_scenes`, and `parse_file`.
 - **[Providers](docs/providers.md)**: Direct provider usage (`ScriptSlugProvider`, `TVWritingProvider`, `IMSDbProvider`, `SubsLikeScriptProvider`), domain allowlists, stopword-safe title similarity, and custom provider authoring.
-- **[Parsers](docs/parsers.md)**: `PdfScreenplayParser` (with dual-column simultaneous dialogue detection), `FdxParser` (Final Draft `.fdx` XML), `HtmlScreenplayParser`, and `TranscriptParser`.
-- **[Exporters & Analytics](docs/exporters.md)**: `export_fountain` (`^` dual dialogue), `export_fdx` (`<DualDialogue>`), `export_json`, and `compute_stats`.
+- **[Parsers](docs/parsers.md)**: `PdfScreenplayParser` with dual-column simultaneous dialogue detection, `FdxParser` (Final Draft XML), `FountainParser`, `HtmlScreenplayParser`, and `TranscriptParser`.
+- **[OCR & Scanned PDFs](docs/ocr.md)**: `ScannedPdfError`, the `pyrtfs[ocr]` Tesseract adapter, `rtfs parse --ocr`, and custom `ocr_hook` implementations.
+- **[Exporters & Analytics](docs/exporters.md)**: `export_fountain` (`^` dual dialogue), `export_fdx` (`<DualDialogue>`), `export_json`, streaming `export_jsonl`, plain text, `compute_stats`, and production breakdowns.
 - **[CLI & FastMCP Server](docs/cli-and-mcp.md)**: Full CLI command cookbook (`search`, `get`, `parse`, `diff`, `view`, `breakdown`, `batch`, `cache`, `stats`, `schema`, `doctor`, `serve`, `mcp`) and programmatic `MCPService` usage.
-- **[HTTP API Server](docs/api.md)**: Optional `pyrtfs[api]` FastAPI server (`rtfs serve`) with `/health`, `/search`, `/parse`, and `/stats` endpoints.
+- **[HTTP API Server](docs/api.md)**: Optional `pyrtfs[api]` FastAPI server (`rtfs serve`) with `/health`, `/metrics`, `/search`, `/parse`, and `/stats` endpoints, API-key auth, and rate limiting.
 - **[AI Agent Skill & MCP Setup](docs/skills.md)**: Install the `rtfs` agent skill via `npx skills add AtaCanYmc/rtfs` or configure `claude_desktop_config.json`.
 - **[Recipes](docs/recipes.md)**: Copy-paste workflows for streaming JSONL corpora, `rtfs diff`, scanned PDF OCR hooks, and `rtfs.providers` plugins.
+- **[Use Cases](docs/use-cases.md)**: LLM context bounding, corpus pipelines, script doctoring, and self-hosted deployment patterns.
 
 ## FAQ
 
@@ -385,6 +444,8 @@ make check
 .venv/bin/ruff check .
 .venv/bin/pytest -v
 ```
+
+Other targets include `make bench` for parser and cache latency, `make docker-up` for the API stack, and `make bruno-test` for the HTTP collection.
 
 ## Benchmarks (Measured)
 
