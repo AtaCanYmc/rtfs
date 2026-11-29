@@ -46,5 +46,5 @@
 ## v1.0.0 — Production Stability
 
 - [ ] Frozen `RTFSClient` SDK and `ScriptDocument` v1 schema with semantic versioning guarantees.
-- [ ] Versioned `ScriptDocument` JSON Schema (`rtfs schema`) for downstream validation.
+- [x] Versioned `ScriptDocument` JSON Schema (`rtfs schema` / `docs/schema.v1.json`) for downstream validation.
 - [ ] Golden-file regression suite covering PDF, FDX, HTML, and Fountain edge cases.

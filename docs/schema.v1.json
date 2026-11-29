@@ -1,0 +1,258 @@
+{
+  "$defs": {
+    "Action": {
+      "properties": {
+        "type": {
+          "const": "action",
+          "default": "action",
+          "title": "Type",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "Action",
+      "type": "object"
+    },
+    "Dialogue": {
+      "properties": {
+        "type": {
+          "const": "dialogue",
+          "default": "dialogue",
+          "title": "Type",
+          "type": "string"
+        },
+        "character": {
+          "title": "Character",
+          "type": "string"
+        },
+        "modifiers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Modifiers",
+          "type": "array"
+        },
+        "parenthetical": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parenthetical"
+        },
+        "lines": {
+          "title": "Lines",
+          "type": "string"
+        },
+        "dual": {
+          "default": false,
+          "title": "Dual",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "character",
+        "lines"
+      ],
+      "title": "Dialogue",
+      "type": "object"
+    },
+    "Scene": {
+      "properties": {
+        "scene_number": {
+          "title": "Scene Number",
+          "type": "integer"
+        },
+        "heading": {
+          "title": "Heading",
+          "type": "string"
+        },
+        "location": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Location"
+        },
+        "time_of_day": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Time Of Day"
+        },
+        "elements": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "action": "#/$defs/Action",
+                "dialogue": "#/$defs/Dialogue",
+                "transition": "#/$defs/Transition"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Action"
+              },
+              {
+                "$ref": "#/$defs/Dialogue"
+              },
+              {
+                "$ref": "#/$defs/Transition"
+              }
+            ]
+          },
+          "title": "Elements",
+          "type": "array"
+        }
+      },
+      "required": [
+        "scene_number",
+        "heading"
+      ],
+      "title": "Scene",
+      "type": "object"
+    },
+    "ScriptMetadata": {
+      "properties": {
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "year": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Year"
+        },
+        "media_type": {
+          "default": "movie",
+          "enum": [
+            "movie",
+            "tv"
+          ],
+          "title": "Media Type",
+          "type": "string"
+        },
+        "season": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Season"
+        },
+        "episode": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Episode"
+        },
+        "writers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Writers",
+          "type": "array"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "format": {
+          "default": "screenplay",
+          "enum": [
+            "screenplay",
+            "transcript"
+          ],
+          "title": "Format",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "source",
+        "url"
+      ],
+      "title": "ScriptMetadata",
+      "type": "object"
+    },
+    "Transition": {
+      "properties": {
+        "type": {
+          "const": "transition",
+          "default": "transition",
+          "title": "Type",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "Transition",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "metadata": {
+      "$ref": "#/$defs/ScriptMetadata"
+    },
+    "scenes": {
+      "items": {
+        "$ref": "#/$defs/Scene"
+      },
+      "title": "Scenes",
+      "type": "array"
+    }
+  },
+  "required": [
+    "metadata"
+  ],
+  "title": "ScriptDocument",
+  "type": "object"
+}

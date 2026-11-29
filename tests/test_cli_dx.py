@@ -42,3 +42,11 @@ def test_cli_doctor_command() -> None:
     assert "rtfs Doctor" in result.stdout
     assert "RTFS_CACHE_URL" in result.stdout
     assert "tesseract binary" in result.stdout
+
+
+def test_cli_schema_matches_pinned_v1_schema() -> None:
+    pinned = Path(__file__).resolve().parent.parent / "docs" / "schema.v1.json"
+    runner = CliRunner()
+    result = runner.invoke(app, ["schema"])
+    assert result.exit_code == 0
+    assert json.loads(result.stdout) == json.loads(pinned.read_text(encoding="utf-8"))
