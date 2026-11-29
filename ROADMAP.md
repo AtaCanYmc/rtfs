@@ -22,7 +22,7 @@
 - [x] Local file parsing support (`rtfs parse ./local_script.pdf --format json`) without provider lookup.
 - [x] CLI cache management subcommands (`rtfs cache clear`, `rtfs cache info`).
 
-## v0.3.0 (Current)
+## v0.3.0
 
 - [x] Final Draft (`.fdx`) XML parser (`FdxParser`) and exporter (`export_fdx`) with `<DualDialogue>` support and XXE/entity-expansion hardening.
 - [x] Batch export command (`rtfs batch queries.txt --output-dir ./corpus`) with `--concurrency` semaphore limits.
@@ -35,7 +35,7 @@
 - [x] Character alias and parenthetical normalization (`V.O.`, `O.S.`, `CONT'D`) across `stats` and `--character` filters.
 - [x] Draft comparison command (`rtfs diff <script_a> <script_b>`) for scene-level and dialogue-level diffs.
 
-## v0.5.0 — Corpus, SDK & MCP Maturity
+## v0.5.0 — Corpus, SDK & MCP Maturity (Current)
 
 - [x] Streaming `JSONL` corpus exporter for large-scale NLP and ML ingestion pipelines.
 - [x] Entry-point provider registry (`rtfs.providers`) for third-party screenplay sources.

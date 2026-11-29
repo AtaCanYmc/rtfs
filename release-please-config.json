@@ -13,7 +13,17 @@
       "extra-files": [
         "pyproject.toml",
         "src/rtfs/__init__.py",
-        "docs/index.html"
+        "docs/index.html",
+        {
+          "type": "json",
+          "path": "server.json",
+          "jsonpath": "$.version"
+        },
+        {
+          "type": "json",
+          "path": "server.json",
+          "jsonpath": "$.packages[0].version"
+        }
       ]
     }
   },

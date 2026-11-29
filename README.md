@@ -427,7 +427,7 @@ Subtitle transcripts lack scene headings, action paragraphs, parentheticals, and
 
 ### How do I implement a custom cache backend?
 
-Implement the four async methods of `CacheBackend` (`get`, `set`, `delete`, `close`) operating on `bytes`, and pass your instance to `ScriptAggregator(cache=MyCustomCache())`. All Pydantic serialization uses JSON and base64 encoding at the provider boundary rather than `pickle`.
+Implement the six async methods of `CacheBackend` (`get`, `set`, `delete`, `clear`, `info`, `close`) operating on `bytes`, and pass your instance to `ScriptAggregator(cache=MyCustomCache())`. All Pydantic serialization uses JSON and base64 encoding at the provider boundary rather than `pickle`.
 
 ### Why is `rtfs` licensed under AGPL-3.0-or-later?
 
