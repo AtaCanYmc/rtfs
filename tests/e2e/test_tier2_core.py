@@ -305,8 +305,7 @@ def test_f2_fdx_empty_content_prologue_escaping_unicode_and_orphaned_dual(
     meta = sample_metadata(title="Edge Script", writers=[])
 
     empty_xml = (
-        '<FinalDraft DocumentType="Script" Template="No" Version="5">'
-        "<Content/></FinalDraft>"
+        '<FinalDraft DocumentType="Script" Template="No" Version="5"><Content/></FinalDraft>'
     )
     empty_doc = parser.parse(RawScript(content=empty_xml, content_type="fdx", metadata=meta))
     assert empty_doc.scenes == []
@@ -333,7 +332,7 @@ def test_f2_fdx_empty_content_prologue_escaping_unicode_and_orphaned_dual(
                 scene_number=1,
                 heading="EXT. CAFÉ — 日本語 - NIGHT",
                 elements=[
-                    Action(text='Symbols: & < > " \' — 日本語'),
+                    Action(text="Symbols: & < > \" ' — 日本語"),
                     Dialogue(character="RENÉ", lines='Wait & see <"ok">!', dual=True),
                 ],
             )
@@ -342,7 +341,7 @@ def test_f2_fdx_empty_content_prologue_escaping_unicode_and_orphaned_dual(
     exported = export_fdx(special_doc)
     ET.fromstring(exported)
     reparsed = parser.parse(RawScript(content=exported, content_type="fdx", metadata=meta))
-    assert reparsed.scenes[0].elements[0] == Action(text='Symbols: & < > " \' — 日本語')
+    assert reparsed.scenes[0].elements[0] == Action(text="Symbols: & < > \" ' — 日本語")
     assert isinstance(reparsed.scenes[0].elements[1], Dialogue)
     assert reparsed.scenes[0].elements[1].character == "RENÉ"
     assert reparsed.scenes[0].elements[1].lines == 'Wait & see <"ok">!'

@@ -39,9 +39,7 @@ def parse_dual_column(
         if not is_character_candidate(ln.text)
         and not (ln.text.strip().startswith("(") and ln.text.strip().endswith(")"))
     ]
-    col_dialogue_x0 = (
-        min(non_cue_x0s) if non_cue_x0s else min(ln.x0 for ln in ordered)
-    )
+    col_dialogue_x0 = min(non_cue_x0s) if non_cue_x0s else min(ln.x0 for ln in ordered)
 
     blocks: list[tuple[str, str]] = []
     in_dialogue = False
@@ -79,10 +77,7 @@ def parse_dual_column(
                         and prev_line is not None
                         and (
                             (ln.y0 - prev_line.y1) > 0.1 * prev_line.height
-                            or (
-                                wrap_step is not None
-                                and (ln.y0 - prev_line.y0) > wrap_step * 1.15
-                            )
+                            or (wrap_step is not None and (ln.y0 - prev_line.y0) > wrap_step * 1.15)
                         )
                     )
                 )
@@ -143,11 +138,7 @@ def find_dual_bands(
         for j in range(i + 1, n):
             if not lines_are_dual_pair(page_lines[i], page_lines[j]):
                 continue
-            left_idx, right_idx = (
-                (i, j)
-                if page_lines[i].x0 <= page_lines[j].x0
-                else (j, i)
-            )
+            left_idx, right_idx = (i, j) if page_lines[i].x0 <= page_lines[j].x0 else (j, i)
             left_ln = page_lines[left_idx]
             right_ln = page_lines[right_idx]
             pair_min_y0 = min(left_ln.y0, right_ln.y0)
@@ -181,8 +172,7 @@ def find_dual_bands(
         p_avg_h,
     ) in pairs:
         pair_has_non_cue = not (
-            is_character_candidate(p_left.text)
-            and is_character_candidate(p_right.text)
+            is_character_candidate(p_left.text) and is_character_candidate(p_right.text)
         )
         if not raw_bands:
             raw_bands.append(
@@ -240,9 +230,7 @@ def find_dual_bands(
                 fits_left = ln.x1 <= cand_min_right_x0 + 2.0 and (
                     ln.x0 <= cand_max_left_x1 + 2.0 or ln.x0 < gutter_mid
                 )
-                fits_right = (
-                    ln.x0 >= cand_max_left_x1 - 2.0 and ln.x0 >= gutter_mid
-                )
+                fits_right = ln.x0 >= cand_max_left_x1 - 2.0 and ln.x0 >= gutter_mid
                 if fits_left and not fits_right:
                     cand_max_left_x1 = max(cand_max_left_x1, ln.x1)
                     cand_min_left_x0 = min(cand_min_left_x0, ln.x0)
@@ -292,17 +280,14 @@ def find_dual_bands(
                 }
             )
 
-    confirmed: list[
-        tuple[set[int], list[tuple[str, str]], list[tuple[str, str]]]
-    ] = []
+    confirmed: list[tuple[set[int], list[tuple[str, str]], list[tuple[str, str]]]] = []
     prev_confirmed_end = -1
 
     def _side_step(indices: list[int]) -> float | None:
         steps = [
             page_lines[indices[idx]].y0 - page_lines[indices[idx - 1]].y0
             for idx in range(1, len(indices))
-            if (page_lines[indices[idx]].y0 - page_lines[indices[idx - 1]].y0)
-            > 1.0
+            if (page_lines[indices[idx]].y0 - page_lines[indices[idx - 1]].y0) > 1.0
         ]
         return min(steps) if steps else None
 
@@ -314,11 +299,7 @@ def find_dual_bands(
         if band_max_left_x1 > band_min_right_x0 + 2.0:
             continue
         split_x = (band_max_left_x1 + band_min_right_x0) / 2.0
-        next_band_start = (
-            raw_bands[band_idx + 1]["start"]
-            if band_idx + 1 < len(raw_bands)
-            else n
-        )
+        next_band_start = raw_bands[band_idx + 1]["start"] if band_idx + 1 < len(raw_bands) else n
 
         left_indices: list[int] = []
         right_indices: list[int] = []
@@ -347,10 +328,7 @@ def find_dual_bands(
             ln = page_lines[k]
             if is_scene_heading(ln.text) or is_transition(ln.text):
                 break
-            if (
-                ln.x0 < band_max_left_x1 - 2.0
-                and ln.x1 > band_min_right_x0 + 2.0
-            ):
+            if ln.x0 < band_max_left_x1 - 2.0 and ln.x1 > band_min_right_x0 + 2.0:
                 break
             if ln.x1 <= band_min_right_x0 + 2.0 and ln.x0 < split_x:
                 is_left = True
@@ -375,10 +353,7 @@ def find_dual_bands(
             ln = page_lines[k]
             if is_scene_heading(ln.text) or is_transition(ln.text):
                 break
-            if (
-                ln.x0 < band_max_left_x1 - 2.0
-                and ln.x1 > band_min_right_x0 + 2.0
-            ):
+            if ln.x0 < band_max_left_x1 - 2.0 and ln.x1 > band_min_right_x0 + 2.0:
                 break
             if ln.x1 <= band_min_right_x0 + 2.0 and ln.x0 < split_x:
                 is_left = True

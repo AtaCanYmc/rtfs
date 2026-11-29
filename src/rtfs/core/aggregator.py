@@ -30,9 +30,9 @@ from rtfs.providers.subslikescript import SubsLikeScriptProvider
 from rtfs.providers.tvwriting import TVWritingProvider
 
 SOURCE_PRIORITY_BONUS: dict[str, float] = {
-    "scriptslug": 12.0,     # PDF screenplay
-    "tvwriting": 12.0,      # PDF screenplay
-    "imsdb": 7.0,           # HTML screenplay
+    "scriptslug": 12.0,  # PDF screenplay
+    "tvwriting": 12.0,  # PDF screenplay
+    "imsdb": 7.0,  # HTML screenplay
     "subslikescript": 0.0,  # Fallback transcript
 }
 
@@ -74,9 +74,7 @@ def filter_scenes(
 ) -> ScriptDocument:
     """Filter scenes in a ScriptDocument using logical AND across character, location, and range."""
     char_q = (
-        normalize_character_name(character).lower()
-        if character and character.strip()
-        else None
+        normalize_character_name(character).lower() if character and character.strip() else None
     )
     loc_q = location.strip().lower() if location and location.strip() else None
 
@@ -161,25 +159,15 @@ def parse_file(
 
     raw_bytes = file_path.read_bytes()
     payload: bytes | str = (
-        raw_bytes
-        if resolved_type == "pdf"
-        else raw_bytes.decode("utf-8", errors="replace")
+        raw_bytes if resolved_type == "pdf" else raw_bytes.decode("utf-8", errors="replace")
     )
 
     stem_title = file_path.stem.replace("-", " ").replace("_", " ").strip()
-    inferred_title = (
-        title
-        if title is not None
-        else ("" if resolved_type == "fdx" else stem_title)
-    )
+    inferred_title = title if title is not None else ("" if resolved_type == "fdx" else stem_title)
     fmt: Literal["screenplay", "transcript"] = (
         "transcript" if resolved_type == "text" else "screenplay"
     )
-    meta_title = (
-        inferred_title
-        if resolved_type == "fdx"
-        else (inferred_title or file_path.stem)
-    )
+    meta_title = inferred_title if resolved_type == "fdx" else (inferred_title or file_path.stem)
     meta = ScriptMetadata(
         title=meta_title,
         media_type=media_type,
@@ -191,11 +179,7 @@ def parse_file(
     doc = parser.parse(raw)
     if not doc.metadata.title:
         doc = doc.model_copy(
-            update={
-                "metadata": doc.metadata.model_copy(
-                    update={"title": stem_title or "Untitled"}
-                )
-            }
+            update={"metadata": doc.metadata.model_copy(update={"title": stem_title or "Untitled"})}
         )
     return doc
 

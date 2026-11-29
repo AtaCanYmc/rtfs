@@ -166,4 +166,3 @@ def test_compute_stats_counts_dual_dialogue() -> None:
     assert by_char["ALICE"].word_count == 3
     assert by_char["BOB"].dialogue_turns == 1
     assert by_char["BOB"].word_count == 2
-

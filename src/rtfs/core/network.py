@@ -127,17 +127,11 @@ class PinnedAsyncNetworkBackend(httpcore.AsyncNetworkBackend):
                 if self._resolver is not None:
                     entries = await self._resolver(clean_host, port)
                 else:
-                    entries = await anyio.getaddrinfo(
-                        clean_host, port, type=socket.SOCK_STREAM
-                    )
+                    entries = await anyio.getaddrinfo(clean_host, port, type=socket.SOCK_STREAM)
         except TimeoutError as exc:
-            raise httpcore.ConnectTimeout(
-                f"DNS resolution timed out for '{clean_host}'"
-            ) from exc
+            raise httpcore.ConnectTimeout(f"DNS resolution timed out for '{clean_host}'") from exc
         except OSError as exc:
-            raise httpcore.ConnectError(
-                f"DNS resolution failed for '{clean_host}': {exc}"
-            ) from exc
+            raise httpcore.ConnectError(f"DNS resolution failed for '{clean_host}': {exc}") from exc
 
         validated_ips: list[str] = []
         seen: set[str] = set()
@@ -159,9 +153,7 @@ class PinnedAsyncNetworkBackend(httpcore.AsyncNetworkBackend):
                 validated_ips.append(compressed)
 
         if not validated_ips:
-            raise httpcore.ConnectError(
-                f"DNS resolution returned no addresses for '{clean_host}'"
-            )
+            raise httpcore.ConnectError(f"DNS resolution returned no addresses for '{clean_host}'")
 
         last_exc: Exception | None = None
         for idx, pinned_ip in enumerate(validated_ips):

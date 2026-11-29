@@ -376,7 +376,7 @@ def test_fdx_round_trip() -> None:
         b"",
         "<FinalDraft><Content><Paragraph></FinalDraft>",
         "<html><body>Not FDX</body></html>",
-        '<!DOCTYPE FinalDraft><FinalDraft><Content/></FinalDraft>',
+        "<!DOCTYPE FinalDraft><FinalDraft><Content/></FinalDraft>",
         '<?xml version="1.0"?>'
         '<!DOCTYPE foo [<!ENTITY xxe SYSTEM "file:///etc/passwd">]>'
         '<FinalDraft><Content><Paragraph Type="Action"><Text>&xxe;</Text>'

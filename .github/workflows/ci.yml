@@ -33,6 +33,9 @@ jobs:
       - name: Run Ruff linter
         run: .venv/bin/ruff check .
 
+      - name: Check Ruff formatting
+        run: .venv/bin/ruff format --check .
+
       - name: Run Mypy type checker
         run: .venv/bin/mypy src/rtfs
 

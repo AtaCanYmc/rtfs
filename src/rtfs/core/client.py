@@ -42,9 +42,7 @@ def render_document(doc: ScriptDocument, fmt: str = "fountain") -> str:
     """Export a ScriptDocument into the requested text/XML/JSON format."""
     fmt_lower = fmt.lower().strip()
     if fmt_lower not in VALID_EXPORT_FORMATS:
-        raise ValueError(
-            f"Invalid format '{fmt}'. Choose from: json, fountain, txt, fdx"
-        )
+        raise ValueError(f"Invalid format '{fmt}'. Choose from: json, fountain, txt, fdx")
     if fmt_lower == "json":
         return export_json(doc)
     if fmt_lower == "jsonl":
@@ -232,9 +230,7 @@ class RTFSClient:
                     return BatchItemResult(query=query, ok=False, detail=str(exc))
 
         return list(
-            await asyncio.gather(
-                *[_process_one(i, q) for i, q in enumerate(queries, start=1)]
-            )
+            await asyncio.gather(*[_process_one(i, q) for i, q in enumerate(queries, start=1)])
         )
 
     @staticmethod

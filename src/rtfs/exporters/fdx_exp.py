@@ -5,9 +5,7 @@ import xml.etree.ElementTree as ET
 
 from rtfs.core.models import Action, Dialogue, ScriptDocument, Transition
 
-_ILLEGAL_XML_RE = re.compile(
-    r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]"
-)
+_ILLEGAL_XML_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
 
 
 def _sanitize_xml(text: str) -> str:
@@ -85,32 +83,26 @@ def export_fdx(doc: ScriptDocument) -> str:
                 _append_paragraph(content_el, "Transition", elem.text)
                 i += 1
             elif isinstance(elem, Dialogue):
-                if (
-                    not elem.dual
-                    and i + 1 < len(elements)
-                    and isinstance(elements[i + 1], Dialogue)
-                    and elements[i + 1].dual
-                ):
+                nxt = elements[i + 1] if i + 1 < len(elements) else None
+                if not elem.dual and isinstance(nxt, Dialogue) and nxt.dual:
                     wrapper = ET.SubElement(content_el, "Paragraph")
                     dual_el = ET.SubElement(wrapper, "DualDialogue")
                     _append_dialogue_paragraphs(dual_el, elem)
                     i += 1
-                    while (
-                        i < len(elements)
-                        and isinstance(elements[i], Dialogue)
-                        and elements[i].dual
-                    ):
-                        _append_dialogue_paragraphs(dual_el, elements[i])
+                    while i < len(elements):
+                        cur = elements[i]
+                        if not (isinstance(cur, Dialogue) and cur.dual):
+                            break
+                        _append_dialogue_paragraphs(dual_el, cur)
                         i += 1
                 elif elem.dual:
                     wrapper = ET.SubElement(content_el, "Paragraph")
                     dual_el = ET.SubElement(wrapper, "DualDialogue")
-                    while (
-                        i < len(elements)
-                        and isinstance(elements[i], Dialogue)
-                        and elements[i].dual
-                    ):
-                        _append_dialogue_paragraphs(dual_el, elements[i])
+                    while i < len(elements):
+                        cur = elements[i]
+                        if not (isinstance(cur, Dialogue) and cur.dual):
+                            break
+                        _append_dialogue_paragraphs(dual_el, cur)
                         i += 1
                 else:
                     _append_dialogue_paragraphs(content_el, elem)

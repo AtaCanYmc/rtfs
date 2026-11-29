@@ -23,7 +23,7 @@ class IMSDbProvider(BaseProvider):
             title = m.group(1).strip()
             for article in ("The ", "A ", "An "):
                 if title.startswith(article):
-                    title = f"{title[len(article):]}, {article.strip()}"
+                    title = f"{title[len(article) :]}, {article.strip()}"
                     break
             slug = re.sub(r"\s+", "-", title)
             return f"{IMSDbProvider.BASE_URL}/scripts/{slug}.html"

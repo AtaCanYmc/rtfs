@@ -65,9 +65,7 @@ def _prompt_candidate_index(max_index: int) -> int:
     try:
         choice = int(str(raw).strip())
     except ValueError as exc:
-        raise ValueError(
-            f"Invalid selection '{raw}': expected an integer 1..{max_index}"
-        ) from exc
+        raise ValueError(f"Invalid selection '{raw}': expected an integer 1..{max_index}") from exc
     if not (1 <= choice <= max_index):
         raise ValueError(f"Selection {choice} out of range (1..{max_index})")
     return choice
@@ -171,9 +169,7 @@ async def _run_get(
     if output is not None:
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(rendered, encoding="utf-8")
-        err_console.print(
-            f"[green]Saved {doc.metadata.title} ({fmt_lower}) to {output}[/green]"
-        )
+        err_console.print(f"[green]Saved {doc.metadata.title} ({fmt_lower}) to {output}[/green]")
     else:
         typer.echo(rendered, nl=False)
 
@@ -384,9 +380,7 @@ def cache_clear_cmd(
     try:
         info_before = asyncio.run(RTFSClient.clear_cache(cache_url))
         loc_suffix = f" ({info_before.location})" if info_before.location else ""
-        console.print(
-            f"[green]Cleared {info_before.backend} cache{loc_suffix}.[/green]"
-        )
+        console.print(f"[green]Cleared {info_before.backend} cache{loc_suffix}.[/green]")
     except (ValueError, ImportError) as exc:
         err_console.print(f"[red]Error:[/red] {exc}")
         raise typer.Exit(code=1) from exc

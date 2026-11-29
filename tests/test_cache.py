@@ -180,9 +180,7 @@ class _FakeRedisClient:
         idx = int(cursor) if isinstance(cursor, (int, str, bytes)) else 0
         if idx == 0:
             self._scan_snapshot = sorted(
-                key
-                for key in self.store
-                if match is None or _redis_glob_match(key, match)
+                key for key in self.store if match is None or _redis_glob_match(key, match)
             )
         step = self.page_size if self.page_size > 0 else len(self._scan_snapshot) or 1
         batch = [k for k in self._scan_snapshot[idx : idx + step] if k in self.store]

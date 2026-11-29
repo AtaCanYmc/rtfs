@@ -527,5 +527,3 @@ def test_pdf_single_column_non_regression_with_all_caps_dialogue() -> None:
     assert dialogues[0].parenthetical == "shouting"
     assert dialogues[0].lines == "NO! Get back inside!"
     assert dialogues[0].dual is False
-
-

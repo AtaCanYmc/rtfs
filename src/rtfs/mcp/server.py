@@ -17,9 +17,7 @@ def _import_fastmcp() -> Any:
     try:
         from mcp.server.fastmcp import FastMCP  # type: ignore[import-not-found, attr-defined]
     except ImportError as exc:
-        raise ImportError(
-            "MCP server requires the mcp extra: pip install pyrtfs[mcp]"
-        ) from exc
+        raise ImportError("MCP server requires the mcp extra: pip install pyrtfs[mcp]") from exc
     return FastMCP
 
 
@@ -146,13 +144,10 @@ class MCPService:
 
         doc = await self._resolve_document(query_or_url)
         total = len(doc.scenes)
-        selected = [
-            s for s in doc.scenes if start_scene <= s.scene_number <= target_end
-        ]
+        selected = [s for s in doc.scenes if start_scene <= s.scene_number <= target_end]
         if not selected:
             raise ValueError(
-                f"No scenes found in range {start_scene}..{target_end} "
-                f"(script has {total} scenes)."
+                f"No scenes found in range {start_scene}..{target_end} (script has {total} scenes)."
             )
 
         sliced_doc = ScriptDocument(metadata=doc.metadata, scenes=selected)
@@ -178,9 +173,7 @@ class MCPService:
         char_filter = (character or "").strip().lower()
         kw_filter = (keyword or "").strip().lower()
         if not char_filter and not kw_filter:
-            raise ValueError(
-                "At least one of 'character' or 'keyword' must be provided."
-            )
+            raise ValueError("At least one of 'character' or 'keyword' must be provided.")
 
         capped = max(1, min(limit, 100))
         doc = await self._resolve_document(query_or_url)

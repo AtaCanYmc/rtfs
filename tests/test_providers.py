@@ -285,5 +285,3 @@ async def test_tvwriting_resolves_non_pdf_page_and_rejects_invalid_pdf() -> None
     other = results[0].model_copy(update={"url": "https://sites.google.com/site/tvwriting/bad.pdf"})
     with pytest.raises(ValueError, match="valid PDF payload"):
         await provider.fetch_raw(other)
-
-

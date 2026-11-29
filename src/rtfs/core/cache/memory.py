@@ -34,11 +34,7 @@ class MemoryCacheBackend:
 
     async def set(self, key: str, value: bytes, ttl: int | None = None) -> None:
         effective_ttl = self.default_ttl if ttl is None else ttl
-        expires_at = (
-            time.monotonic() + effective_ttl
-            if effective_ttl is not None
-            else None
-        )
+        expires_at = time.monotonic() + effective_ttl if effective_ttl is not None else None
         self._store[key] = (value, expires_at)
 
     async def delete(self, key: str) -> None:

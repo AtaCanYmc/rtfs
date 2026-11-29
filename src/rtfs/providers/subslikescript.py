@@ -51,9 +51,7 @@ class SubsLikeScriptProvider(BaseProvider):
                 continue
             seen_urls.add(url)
 
-            media_type: Literal["movie", "tv"] = (
-                "tv" if href.startswith("/series/") else "movie"
-            )
+            media_type: Literal["movie", "tv"] = "tv" if href.startswith("/series/") else "movie"
             results.append(
                 SearchResult(
                     title=clean_title,

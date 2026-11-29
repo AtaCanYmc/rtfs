@@ -53,7 +53,7 @@ def encode_raw_script(raw: RawScript) -> bytes:
     is_bytes = isinstance(raw.content, bytes)
     content_str = (
         base64.b64encode(raw.content).decode("ascii")
-        if is_bytes
+        if isinstance(raw.content, bytes)
         else str(raw.content)
     )
     envelope = {

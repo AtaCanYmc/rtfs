@@ -47,9 +47,7 @@ def sample_metadata() -> Callable[..., ScriptMetadata]:
         url: str = "https://www.scriptslug.com/script/the-matrix-1999",
     ) -> ScriptMetadata:
         writer_list = (
-            list(writers)
-            if writers is not None
-            else ["Lilly Wachowski", "Lana Wachowski"]
+            list(writers) if writers is not None else ["Lilly Wachowski", "Lana Wachowski"]
         )
         return ScriptMetadata(
             title=title,
@@ -175,8 +173,7 @@ def _fdx_dialogue_paragraphs(entry: Any) -> list[str]:
     if runs is not None:
         run_xml = "".join(
             (
-                f'<Text Style="{escape(str(r.get("style", "")))}">'
-                f'{escape(str(r["text"]))}</Text>'
+                f'<Text Style="{escape(str(r.get("style", "")))}">{escape(str(r["text"]))}</Text>'
                 if isinstance(r, dict) and r.get("style")
                 else f"<Text>{escape(str(r['text'] if isinstance(r, dict) else r))}</Text>"
             )
@@ -648,9 +645,7 @@ def patch_cli_aggregator(
         cache_subdir: str = "rtfs_cache",
     ) -> Path:
         providers_dict = (
-            {providers.name: providers}
-            if isinstance(providers, BaseProvider)
-            else dict(providers)
+            {providers.name: providers} if isinstance(providers, BaseProvider) else dict(providers)
         )
         if not providers_dict:
             raise ValueError("patch_cli_aggregator requires at least one provider")

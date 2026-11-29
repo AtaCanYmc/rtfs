@@ -67,7 +67,7 @@ bruno-test: ## Run Bruno API collection tests against local rtfs serve
 pyodide-test: ## Verify pure-Python Pyodide-safe imports without optional deps
 	$(PYTEST) tests/test_pyodide_safe.py -v
 
-check: lint typecheck test ## Run all quality gates (ruff + mypy + pytest)
+check: lint format-check typecheck test ## Run all quality gates (ruff + format-check + mypy + pytest)
 
 ##@ Servers & Docker
 mcp-stdio: ## Run the FastMCP server over stdio transport

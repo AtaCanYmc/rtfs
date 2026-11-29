@@ -105,9 +105,3 @@ python_version = "3.11"
 warn_return_any = true
 warn_unused_configs = true
 ignore_missing_imports = true
-exclude = [
-    "src/rtfs/exporters/fdx_exp.py",
-    "src/rtfs/core/cache/base.py",
-    "src/rtfs/parsers/pdf/extract.py",
-    "src/rtfs/core/http.py",
-]

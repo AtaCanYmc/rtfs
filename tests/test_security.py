@@ -119,8 +119,7 @@ def test_provider_resolve_allowed_url_enforces_domain_allowlist() -> None:
         == "https://subslikescript.com/movie/Matrix-133093"
     )
     assert (
-        subs.resolve_allowed_url("https://subslikescript.com", "https://evil.com/movie/1")
-        is None
+        subs.resolve_allowed_url("https://subslikescript.com", "https://evil.com/movie/1") is None
     )
 
 
@@ -246,7 +245,9 @@ def test_validate_public_http_url_blocks_special_ip_ranges(blocked_url: str) -> 
 
 
 def test_validate_public_http_url_allows_public_ip_literals() -> None:
-    assert validate_public_http_url("https://93.184.216.34/a.html") == "https://93.184.216.34/a.html"
+    assert (
+        validate_public_http_url("https://93.184.216.34/a.html") == "https://93.184.216.34/a.html"
+    )
     assert (
         validate_public_http_url("https://[2606:4700:4700::1111]/a.html")
         == "https://[2606:4700:4700::1111]/a.html"
@@ -367,4 +368,3 @@ async def test_http_client_ignores_proxy_env_with_trust_env_false(
         text = await client.get_text("http://scripts.example.com/test")
         assert text == "ok"
         assert inner.connect_calls == [("93.184.216.34", 80)]
-

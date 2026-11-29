@@ -57,10 +57,12 @@ rtfs serve --host 127.0.0.1 --port 8000
 import asyncio
 from rtfs.core.client import RTFSClient
 
+
 async def main() -> None:
     async with RTFSClient() as client:
         doc = await client.get_document("Arrival")
         print(doc.metadata.title, len(doc.scenes))
+
 
 asyncio.run(main())
 ```

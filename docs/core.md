@@ -109,7 +109,9 @@ async def main() -> None:
     # 1. URL & IP boundary helpers
     assert is_public_ip(ipaddress.ip_address("93.184.216.34")) is True
     assert is_public_ip(ipaddress.ip_address("100.64.0.1")) is False  # Blocks CGNAT
-    assert is_public_ip(ipaddress.ip_address("::ffff:127.0.0.1")) is False  # Blocks IPv4-mapped loopback
+    assert (
+        is_public_ip(ipaddress.ip_address("::ffff:127.0.0.1")) is False
+    )  # Blocks IPv4-mapped loopback
 
     validate_public_http_url("https://imsdb.com/scripts/Matrix,-The.html")
     assert host_matches("assets.scriptslug.com", "scriptslug.com") is True

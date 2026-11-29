@@ -55,8 +55,7 @@ def launch_viewer(
             yield Header()
             with Horizontal():
                 items = [
-                    ListItem(Static(f"{s.scene_number}. {s.heading[:26]}"))
-                    for s in doc.scenes
+                    ListItem(Static(f"{s.scene_number}. {s.heading[:26]}")) for s in doc.scenes
                 ]
                 yield ListView(*items, id="scene-list")
                 initial = (

@@ -4,6 +4,7 @@ import asyncio
 import ssl
 import time
 from collections import defaultdict
+from typing import Any
 from urllib.parse import urljoin, urlparse
 
 import httpcore
@@ -122,7 +123,7 @@ class HttpClient:
         for attempt in range(self.max_retries):
             current_url = url
             current_method = method
-            current_kwargs = dict(kwargs)
+            current_kwargs: dict[str, Any] = dict(kwargs)
             try:
                 for _hop in range(self.max_redirects + 1):
                     validate_public_http_url(current_url)

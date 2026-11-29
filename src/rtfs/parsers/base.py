@@ -195,9 +195,7 @@ def build_scenes_from_tagged_blocks(
                 if pending_lines:
                     pending_lines.append(f"({clean_p})")
                 else:
-                    pending_paren = (
-                        f"{pending_paren}; {clean_p}" if pending_paren else clean_p
-                    )
+                    pending_paren = f"{pending_paren}; {clean_p}" if pending_paren else clean_p
             else:
                 current_scene.elements.append(Action(text=text))
 
@@ -209,10 +207,7 @@ def build_scenes_from_tagged_blocks(
 
         else:  # action
             flush_dialogue()
-            if (
-                current_scene.elements
-                and isinstance(current_scene.elements[-1], Action)
-            ):
+            if current_scene.elements and isinstance(current_scene.elements[-1], Action):
                 prev: SceneElement = current_scene.elements[-1]
                 assert isinstance(prev, Action)
                 prev.text = f"{prev.text} {text}"

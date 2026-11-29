@@ -54,9 +54,7 @@ def split_line_spans(
             continue
 
         gap_threshold = (
-            span_gap_threshold
-            if span_gap_threshold is not None
-            else max(20.0, font_size * 2.0)
+            span_gap_threshold if span_gap_threshold is not None else max(20.0, font_size * 2.0)
         )
         if last_non_ws_x1 is not None and (sx0 - last_non_ws_x1) > gap_threshold:
             groups.append(current_group)
@@ -95,7 +93,8 @@ def extract_pdf_lines(
     doc = fitz.open(stream=pdf_bytes, filetype="pdf")
     extracted: list[PdfLine] = []
     try:
-        for page_idx, page in enumerate(doc):
+        pages: Any = doc
+        for page_idx, page in enumerate(pages):
             if page_idx >= max_pages:
                 break
             page_dict = page.get_text("dict")
@@ -104,16 +103,12 @@ def extract_pdf_lines(
                 if block.get("type") != 0:
                     continue
                 for line in block.get("lines", []):
-                    for (gx0, gy0, gx1, gy1), gtext in split_line_spans(
-                        line, span_gap_threshold
-                    ):
+                    for (gx0, gy0, gx1, gy1), gtext in split_line_spans(line, span_gap_threshold):
                         if gy0 < header_cutoff or gy1 > footer_cutoff:
                             continue
                         if is_noise_line(gtext):
                             continue
-                        page_lines.append(
-                            PdfLine(page_idx, gx0, gy0, gx1, gy1, gtext)
-                        )
+                        page_lines.append(PdfLine(page_idx, gx0, gy0, gx1, gy1, gtext))
 
             page_lines.sort(key=lambda ln: (round(ln.y0, 1), ln.x0))
             extracted.extend(page_lines)

@@ -34,9 +34,7 @@ _NON_TITLE_OR_WRITER_RE = re.compile(
 
 
 def _forbid_dtd(*_: Any) -> NoReturn:
-    raise ValueError(
-        "Forbidden XML construct: DOCTYPE and ENTITY declarations are not allowed"
-    )
+    raise ValueError("Forbidden XML construct: DOCTYPE and ENTITY declarations are not allowed")
 
 
 def _extract_paragraph_text(para: ET.Element) -> str:
@@ -116,8 +114,7 @@ class FdxParser(BaseParser):
         tp_writers: list[str] = []
         expecting_writers = False
         has_typed_writer = any(
-            p.attrib.get("Type", "").strip().lower() == "writer"
-            and _extract_paragraph_text(p)
+            p.attrib.get("Type", "").strip().lower() == "writer" and _extract_paragraph_text(p)
             for p in paragraphs
         )
 
@@ -298,11 +295,7 @@ class FdxParser(BaseParser):
                     if pending_lines:
                         pending_lines.append(f"({clean_p})")
                     else:
-                        pending_paren = (
-                            f"{pending_paren}; {clean_p}"
-                            if pending_paren
-                            else clean_p
-                        )
+                        pending_paren = f"{pending_paren}; {clean_p}" if pending_paren else clean_p
                 else:
                     current_scene.elements.append(Action(text=text))
 

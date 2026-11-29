@@ -39,9 +39,11 @@ rtfs diff draft_v1.fountain draft_v2.fdx
 from rtfs.core.models import RawScript, ScriptMetadata
 from rtfs.parsers.pdf.parser import PdfScreenplayParser
 
+
 def run_ocr(pdf_bytes: bytes) -> str:
     # Replace with pytesseract, AWS Textract, or another OCR backend
     return my_ocr_engine(pdf_bytes)
+
 
 parser = PdfScreenplayParser(ocr_hook=run_ocr)
 doc = parser.parse(
@@ -72,9 +74,11 @@ from rtfs.core.semantic import search_scenes_semantic
 
 doc = parse_file("script.fountain")
 
+
 def ollama_embed(texts: list[str]) -> list[list[float]]:
     # Call local Ollama /api/embed and return list of float vectors
     ...
+
 
 hits = search_scenes_semantic(doc, "argument in the rain", top_k=5, embed_fn=ollama_embed)
 for hit in hits:

@@ -87,9 +87,7 @@ assert fdx_xml.startswith('<?xml version="1.0" encoding="UTF-8"?>')
 assert "<DualDialogue>" in fdx_xml
 
 # Round-trip back through FdxParser
-reparsed = FdxParser().parse(
-    RawScript(content=fdx_xml, content_type="fdx", metadata=doc.metadata)
-)
+reparsed = FdxParser().parse(RawScript(content=fdx_xml, content_type="fdx", metadata=doc.metadata))
 assert len(reparsed.scenes) == 1
 assert reparsed.scenes[0].heading == "INT. CONSTRUCT - DAY"
 ```
@@ -129,8 +127,7 @@ print(f"Dialogue/Action Ratio: {stats.dialogue_to_action_ratio}")
 for char_stat in stats.top_characters:
     assert isinstance(char_stat, CharacterStat)
     print(
-        f"  {char_stat.character}: "
-        f"{char_stat.dialogue_turns} turns, {char_stat.word_count} words"
+        f"  {char_stat.character}: {char_stat.dialogue_turns} turns, {char_stat.word_count} words"
     )
 ```
 

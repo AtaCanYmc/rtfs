@@ -119,11 +119,7 @@ class PdfScreenplayParser(BaseParser):
         return "dialogue" if in_dialogue else "action"
 
     def parse(self, raw: RawScript) -> ScriptDocument:
-        pdf_bytes = (
-            raw.content
-            if isinstance(raw.content, bytes)
-            else raw.content.encode("latin-1")
-        )
+        pdf_bytes = raw.content if isinstance(raw.content, bytes) else raw.content.encode("latin-1")
         lines = self._extract_lines(pdf_bytes)
         if not lines:
             if self.ocr_hook is not None:
@@ -145,26 +141,18 @@ class PdfScreenplayParser(BaseParser):
             page_groups.setdefault(ln.page, []).append(global_idx)
 
         dual_line_indices: set[int] = set()
-        dual_bands_by_start: dict[
-            int, tuple[list[tuple[str, str]], list[tuple[str, str]]]
-        ] = {}
+        dual_bands_by_start: dict[int, tuple[list[tuple[str, str]], list[tuple[str, str]]]] = {}
 
         for global_indices in page_groups.values():
             page_lines = [lines[idx] for idx in global_indices]
-            for local_used, left_blocks, right_blocks in self._find_dual_bands(
-                page_lines
-            ):
+            for local_used, left_blocks, right_blocks in self._find_dual_bands(page_lines):
                 band_global = {global_indices[local_idx] for local_idx in local_used}
                 dual_line_indices.update(band_global)
                 dual_bands_by_start[min(band_global)] = (left_blocks, right_blocks)
 
-        margin_lines = [
-            ln for idx, ln in enumerate(lines) if idx not in dual_line_indices
-        ] or lines
+        margin_lines = [ln for idx, ln in enumerate(lines) if idx not in dual_line_indices] or lines
 
-        clusters = cluster_x_positions(
-            [ln.x0 for ln in margin_lines], self.cluster_tolerance
-        )
+        clusters = cluster_x_positions([ln.x0 for ln in margin_lines], self.cluster_tolerance)
         action_margin = clusters[0]
         dialogue_margin = clusters[1] if len(clusters) > 1 else action_margin + 36.0
         char_margin = (
@@ -173,9 +161,7 @@ class PdfScreenplayParser(BaseParser):
             else (clusters[1] if len(clusters) > 1 else action_margin + 100.0)
         )
 
-        char_candidates = [
-            ln.x0 for ln in margin_lines if is_character_candidate(ln.text)
-        ]
+        char_candidates = [ln.x0 for ln in margin_lines if is_character_candidate(ln.text)]
         if char_candidates:
             char_margin = sum(char_candidates) / len(char_candidates)
         non_action_non_char = [
@@ -260,9 +246,7 @@ def _apply_dual_flags(
         pending_has_lines = False
         pending_dual = False
 
-    for (kind, raw_text), is_dual in zip(
-        merged_blocks, block_dual_flags, strict=True
-    ):
+    for (kind, raw_text), is_dual in zip(merged_blocks, block_dual_flags, strict=True):
         text = " ".join(raw_text.split()).strip()
         if not text:
             continue
