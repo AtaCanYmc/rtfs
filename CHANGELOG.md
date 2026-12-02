@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.1.6](https://github.com/AtaCanYmc/rtfs/compare/v0.1.5...v0.1.6) (2026-12-02)
+
+
+### Features
+
+* **schema:** pin ScriptDocument v1 JSON Schema at docs/schema.v1.json ([12cf950](https://github.com/AtaCanYmc/rtfs/commit/12cf950cd16349565c7510fdf6b7fe6ef5154e2e))
+
+
+### Documentation
+
+* add AGENTS.md for project overview and setup instructions ([e9d562a](https://github.com/AtaCanYmc/rtfs/commit/e9d562a52d74d01641f629aabccff2595c17b3d3))
+* add copilot instructions for project setup and usage ([aa3ecfe](https://github.com/AtaCanYmc/rtfs/commit/aa3ecfea7b1e3f26a9b3320e040f4075ad5f03ec))
+* add docker and HTTP API setup and align CLI reference ([ed2f853](https://github.com/AtaCanYmc/rtfs/commit/ed2f85346c2c46d346168f18ec9e700a1bd03b34))
+
 ## [0.1.5](https://github.com/AtaCanYmc/rtfs/compare/v0.1.4...v0.1.5) (2026-11-28)
 
 
