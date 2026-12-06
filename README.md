@@ -1,7 +1,7 @@
 <div align="center">
   <img src="assets/logo.svg" alt="rtfs logo" width="140" height="140" />
   <h1>rtfs</h1>
-  <p><strong>Read The F***ing Script — Multi-Source Screenplay CLI, Python SDK &amp; FastMCP Server</strong></p>
+  <p><strong>Read The F***ing Script: Multi-Source Screenplay CLI, Python SDK &amp; FastMCP Server</strong></p>
 
 [![CI](https://github.com/AtaCanYmc/rtfs/actions/workflows/ci.yml/badge.svg)](https://github.com/AtaCanYmc/rtfs/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/AtaCanYmc/rtfs/graph/badge.svg)](https://codecov.io/gh/AtaCanYmc/rtfs)
@@ -22,9 +22,16 @@ Interactive Showcase & Release Hub: [https://atacanymc.github.io/rtfs/](https://
 
 60 seconds on the coordinate math behind the parser: `header_cutoff = 50.0`, `cluster_tolerance = 8.0`, and dual dialogue.
 
+## Terminal Demo
+
+![rtfs terminal demo](assets/demo.gif)
+
+Recorded with [VHS](https://github.com/charmbracelet/vhs) from [`assets/demo.tape`](assets/demo.tape): `rtfs search`, `rtfs stats`, and typed JSON AST export via `rtfs get --format json`.
+
 ## Table of Contents
 
 - [Launch Video](#launch-video)
+- [Terminal Demo](#terminal-demo)
 - [Quick Start](#quick-start)
 - [Architecture](#architecture)
 - [MCP Server](#mcp-server)
@@ -257,13 +264,18 @@ rtfs/
 │   └── workflows/            # ci, docker, pages, release-please, homebrew-tap
 ├── assets/
 │   ├── diagrams/             # pipeline and architecture diagrams (SVG + HTML)
-│   └── logo.svg
+│   ├── demo.gif              # terminal demo recording
+│   ├── demo.tape             # reproducible VHS tape for demo.gif
+│   ├── logo.svg
+│   └── social-preview.png    # Open Graph & Twitter Card image (1280x640)
 ├── bruno/                    # HTTP API collection with response assertions
 ├── docs/                     # reference guides, Pages site, WASM playground
 ├── scripts/
 │   └── benchmark.py
 ├── skills/
-│   └── rtfs/SKILL.md
+│   └── rtfs/
+│       ├── README.md
+│       └── SKILL.md
 ├── src/rtfs/
 │   ├── api/
 │   │   └── server.py         # optional FastAPI service
