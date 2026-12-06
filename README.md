@@ -10,6 +10,8 @@
 [![Homebrew](https://img.shields.io/badge/Homebrew-AtaCanYmc%2Ftap%2Frtfs-FBB040?logo=homebrew&logoColor=white)](https://github.com/AtaCanYmc/homebrew-tap/blob/main/Formula/rtfs.rb)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
+
+[![rtfs - Parse movie & TV screenplays into a typed AST + MCP server | Product Hunt](https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1346351&theme=light&t=1796580156445)](https://www.producthunt.com/products/rtfs?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-rtfs)
 </div>
 
 `rtfs` is an asynchronous Python 3.11+ CLI, SDK, FastMCP server, and optional HTTP API that queries multiple screenplay archives, parses PDF, FDX, Fountain, and HTML layouts into a typed Pydantic v2 Abstract Syntax Tree, and exports to JSON, streaming JSONL, Fountain, Final Draft (`.fdx`), or character-normalized dialogue analytics.
