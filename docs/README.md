@@ -61,3 +61,12 @@ flowchart LR
 | `API_KEYS` | Unset (open) | HTTP API (`rtfs serve`) | Fallback alias for `RTFS_API_KEYS`. |
 | `RTFS_RATE_LIMIT` | `60` | HTTP API (`rtfs serve`) | Sliding-window request limit per client key/IP per minute. |
 | `RTFS_MCP_ALLOWED_ROOTS` | Unset (unrestricted) | MCP (`rtfs mcp`) | Path-separated allowed root directories for local script parsing. |
+
+## Distribution & Release Channels
+
+| Channel | Identifier | Automation |
+| :--- | :--- | :--- |
+| PyPI | `pyrtfs` | OIDC Trusted Publishing with PEP 740 build attestations |
+| Official MCP Registry | `io.github.atacanymc/rtfs` | `server.json` synced via Release Please and published via OIDC |
+| Homebrew Tap | `AtaCanYmc/tap/rtfs` | Formula bumped automatically on tagged releases |
+| Wheel Verification | `tests/test_wheel_contents.py` | Verifies `py.typed` and `rtfs/mcp/templates/*.j2` in built wheels |

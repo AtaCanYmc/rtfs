@@ -76,9 +76,9 @@
 - [ ] Expand multilingual screenplay examples (English and Turkish `İÇ.`/`DIŞ.` headings).
 
 ### Package
-- [ ] Enable PyPI Trusted Publishing (OIDC) with PEP 740 build attestations in release workflows.
-- [ ] Add a wheel-content smoke test verifying `src/rtfs/mcp/templates/*.j2` and `py.typed` are included in built distributions.
-- [ ] Automate Homebrew tap (`AtaCanYmc/tap/rtfs`) formula bumps on tagged releases.
+- [x] Enable PyPI Trusted Publishing (OIDC) with PEP 740 build attestations in release workflows.
+- [x] Add a wheel-content smoke test verifying `src/rtfs/mcp/templates/*.j2` and `py.typed` are included in built distributions.
+- [x] Automate Homebrew tap (`AtaCanYmc/tap/rtfs`) formula bumps on tagged releases.
 
 ### SDK
 - [ ] Freeze `RTFSClient` SDK and `ScriptDocument` v1 API contract with semantic versioning guarantees.

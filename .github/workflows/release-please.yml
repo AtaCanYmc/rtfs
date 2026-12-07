@@ -55,6 +55,9 @@ jobs:
       - name: Build wheel and sdist
         run: uv build
 
+      - name: Verify wheel contents (py.typed and MCP templates)
+        run: .venv/bin/pytest tests/test_wheel_contents.py -v
+
       - name: Upload distribution artifacts for PyPI job
         uses: actions/upload-artifact@v7
         with:
@@ -117,3 +120,21 @@ jobs:
         run: |
           mcp-publisher login github-oidc
           mcp-publisher publish
+
+  bump-homebrew-tap:
+    name: Bump Homebrew Tap Formula
+    needs:
+      - release-please
+      - publish-pypi
+    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Bump rtfs formula in AtaCanYmc/homebrew-tap
+        uses: mislav/bump-homebrew-formula-action@v3
+        with:
+          formula-name: rtfs
+          homebrew-tap: AtaCanYmc/homebrew-tap
+          base-branch: main
+          download-url: https://github.com/AtaCanYmc/rtfs/archive/refs/tags/${{ needs.release-please.outputs.tag_name }}.tar.gz
+        env:
+          COMMITTER_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
