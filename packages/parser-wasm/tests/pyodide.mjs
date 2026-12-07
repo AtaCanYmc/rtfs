@@ -46,4 +46,11 @@ assert.ok(
 const fountainOut = await rtfs.exportFountain(JSON.stringify(back));
 assert.match(fountainOut, /INT\. KITCHEN - NIGHT/);
 
-console.log("Live Pyodide test passed: fountain + fdx parse/export");
+const transcript = await rtfs.parseTranscript("ZELDA: Did you order pie?\nMARCUS: Twice.\n", "Transcript");
+assert.equal(transcript.metadata.title, "Transcript");
+assert.ok(
+  transcript.scenes[0].elements.some((e) => e.type === "dialogue" && e.character === "ZELDA"),
+  "transcript dialogue (selectolax must stay a lazy import)",
+);
+
+console.log("Live Pyodide test passed: fountain + fdx + transcript parse/export");
