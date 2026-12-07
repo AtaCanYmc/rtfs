@@ -461,6 +461,7 @@ Detailed runnable examples for every package module live under [`docs/`](docs/RE
 - **[AI Agent Skill & MCP Setup](docs/guides/skills.md)**: Install the `rtfs` agent skill via `npx skills add AtaCanYmc/rtfs` or configure `claude_desktop_config.json`.
 - **[Recipes](docs/guides/recipes.md)**: Copy-paste workflows for streaming JSONL corpora, `rtfs diff`, scanned PDF OCR hooks, and `rtfs.providers` plugins.
 - **[Use Cases](docs/guides/use-cases.md)**: LLM context bounding, corpus pipelines, script doctoring, and self-hosted deployment patterns.
+- **[Design System](design.md)**: The landing page and playground visual language: color tokens, type scale, layout, components, motion, accessibility, and voice.
 
 ## FAQ
 
