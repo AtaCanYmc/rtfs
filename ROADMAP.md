@@ -13,6 +13,15 @@
 
 ---
 
+## Pre-Launch Checklist (Dec 15 Product Hunt)
+
+- [ ] **Distribution Sync (`PyPI` + `homebrew-tap`)**: Verify latest `pyrtfs` release on PyPI and bump `AtaCanYmc/homebrew-tap` (`Formula/rtfs.rb`) to match so macOS users do not install stale `0.1.2`.
+- [ ] **Real Pyodide WASM Integration Test**: Add a live Pyodide test in `packages/parser-wasm` exercising real `parseFountain` and `parseFdx` parsing (beyond the mocked `smoke.mjs` wiring test) and verify `docs/playground.html` end-to-end.
+- [ ] **Agent Docs Single Source of Truth**: Replace stale `.github/copilot-instructions.md` rules with a concise pointer to `AGENTS.md`.
+- [ ] **Zero-Install Launch Surface**: Verify `docs/playground.html` live on GitHub Pages (`rtfs-parser-wasm`) and prepare an optional hosted read-only MCP endpoint for instant Product Hunt demos.
+
+---
+
 ## v0.1.0
 
 - [x] Canonical Pydantic v2 strict AST (`ScriptDocument`, `Scene`, `Action`, `Dialogue`, `Transition`).
