@@ -71,9 +71,9 @@
 - [x] Add CLI snapshot tests covering Rich table formatting and exit codes.
 
 ### Skills
-- [ ] Add evaluation fixtures for `script-doctor`, `table-read`, `shot-list`, `draft-diff`, and `script-corpus`.
-- [ ] Enforce skill-to-MCP prompt parity checks in CI.
-- [ ] Expand multilingual screenplay examples (English and Turkish `İÇ.`/`DIŞ.` headings).
+- [x] Add evaluation fixtures for `script-doctor`, `table-read`, `shot-list`, `draft-diff`, and `script-corpus`.
+- [x] Enforce skill-to-MCP prompt parity checks in CI.
+- [x] Expand multilingual screenplay examples (English and Turkish `İÇ.`/`DIŞ.` headings).
 
 ### Package
 - [x] Enable PyPI Trusted Publishing (OIDC) with PEP 740 build attestations in release workflows.

@@ -75,3 +75,11 @@ brew install AtaCanYmc/tap/rtfs
 | `semantic` | `pip install "pyrtfs[semantic]"` | `search_scenes_semantic` (`fastembed`) |
 | `tui` | `pip install "pyrtfs[tui]"` | `rtfs view` interactive Textual reader |
 | `all` | `pip install "pyrtfs[all]"` | All optional extras above |
+
+## Skill Evaluation & Parity
+
+CI enforces YAML frontmatter validity, CLI command coverage, and MCP Jinja2 prompt parity against `tests/fixtures/skills_eval.json`:
+
+```bash
+pytest tests/test_skills_parity.py -v
+```

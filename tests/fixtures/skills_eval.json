@@ -1,0 +1,32 @@
+[
+  {
+    "skill": "script-doctor",
+    "user_prompt": "Give me studio coverage and pacing notes on ./draft.fountain",
+    "expected_commands": ["rtfs stats", "rtfs breakdown", "rtfs get"],
+    "expected_mcp_prompt": "script_coverage.j2"
+  },
+  {
+    "skill": "table-read",
+    "user_prompt": "Let's do a table read of scenes 1-5 with me reading LOUISE",
+    "expected_commands": ["rtfs get", "rtfs parse"],
+    "expected_mcp_prompt": "table_read.j2"
+  },
+  {
+    "skill": "shot-list",
+    "user_prompt": "Generate a stripboard and shot list for ./script.pdf",
+    "expected_commands": ["rtfs breakdown", "rtfs get"],
+    "expected_mcp_prompt": "shot_list.j2"
+  },
+  {
+    "skill": "draft-diff",
+    "user_prompt": "Compare draft_v1.fountain and draft_v2.fdx",
+    "expected_commands": ["rtfs diff", "rtfs stats"],
+    "expected_mcp_prompt": "draft_comparison.j2"
+  },
+  {
+    "skill": "script-corpus",
+    "user_prompt": "Build a JSONL corpus from queries.txt and analyze writer style DNA",
+    "expected_commands": ["rtfs batch", "rtfs parse", "rtfs schema", "rtfs stats"],
+    "expected_mcp_prompt": null
+  }
+]

@@ -357,3 +357,12 @@ Supports Turkish scene headings (`İÇ.`, `DIŞ.`, `İÇ/DIŞ.`) and character p
 ```bash
 rtfs breakdown ./yerli_senaryo.fountain
 ```
+
+## Multilingual Screenplays (English & Turkish `İÇ.` / `DIŞ.`)
+
+`rtfs` recognizes both English (`INT.` / `EXT.`) and Turkish (`İÇ.` / `DIŞ.`) scene headings in `FountainParser`, `compute_stats`, and `rtfs breakdown`:
+
+```bash
+rtfs parse tests/fixtures/sample_multilingual.fountain --format json
+rtfs breakdown tests/fixtures/sample_multilingual.fountain --json
+```
