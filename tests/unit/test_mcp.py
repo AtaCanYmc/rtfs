@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -127,8 +128,45 @@ async def test_mcp_missing_dependency_raises_helpful_importerror(
         create_mcp_server(cache="memory://")
 
 
-async def test_mcp_read_only_omits_filesystem_tools() -> None:
-    pytest.importorskip("mcp.server.fastmcp")
+async def test_mcp_read_only_omits_filesystem_tools(monkeypatch: pytest.MonkeyPatch) -> None:
+    class FakeFastMCP:
+        def __init__(self, name: str, host: str = "127.0.0.1", port: int = 8000) -> None:
+            self.name = name
+            self.host = host
+            self.port = port
+            self.tools: dict[str, object] = {}
+
+        def tool(self):
+            def register(fn):
+                self.tools[fn.__name__] = fn
+                return fn
+
+            return register
+
+        def resource(self, _uri: str):
+            def register(fn):
+                return fn
+
+            return register
+
+        def prompt(self):
+            def register(fn):
+                return fn
+
+            return register
+
+    package = types.ModuleType("mcp")
+    package.__path__ = []  # type: ignore[attr-defined]
+    server_module = types.ModuleType("mcp.server")
+    server_module.__path__ = []  # type: ignore[attr-defined]
+    fastmcp_module = types.ModuleType("mcp.server.fastmcp")
+    fastmcp_module.FastMCP = FakeFastMCP  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "mcp", package)
+    monkeypatch.setitem(sys.modules, "mcp.server", server_module)
+    monkeypatch.setitem(sys.modules, "mcp.server.fastmcp", fastmcp_module)
+
+    full = create_mcp_server(cache="memory://")
+    read_only = create_mcp_server(cache="memory://", read_only=True)
 
     filesystem_tools = {
         "parse_local_script",
@@ -136,14 +174,10 @@ async def test_mcp_read_only_omits_filesystem_tools() -> None:
         "compare_filmography",
         "find_recurring_motifs",
     }
-    full = {tool.name for tool in await create_mcp_server(cache="memory://").list_tools()}
-    read_only_server = create_mcp_server(cache="memory://", read_only=True)
-    read_only = {tool.name for tool in await read_only_server.list_tools()}
-
-    assert filesystem_tools <= full
-    assert not (read_only & filesystem_tools)
-    assert "search_scripts" in read_only
-    assert len(read_only) == len(full) - len(filesystem_tools)
+    assert filesystem_tools <= set(full.tools)
+    assert not (set(read_only.tools) & filesystem_tools)
+    assert "search_scripts" in read_only.tools
+    assert len(read_only.tools) == len(full.tools) - len(filesystem_tools)
 
 
 async def test_mcp_search_scripts() -> None:
