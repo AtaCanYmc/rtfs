@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import re
+from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
@@ -180,7 +181,7 @@ class RTFSClient:
         )
         return compute_stats(doc)
 
-    async def batch_export(
+    async def iter_batch_export(
         self,
         queries_file: str | Path,
         output_dir: str | Path,
@@ -189,7 +190,8 @@ class RTFSClient:
         concurrency: int = 3,
         source: str = "all",
         allow_transcript: bool = False,
-    ) -> list[BatchItemResult]:
+    ) -> AsyncIterator[BatchItemResult]:
+        """Yield BatchItemResult objects as each corpus item completes."""
         fmt_lower = fmt.lower().strip()
         if fmt_lower not in VALID_EXPORT_FORMATS:
             raise ValueError("Invalid format. Choose from: json, fountain, txt, fdx")
@@ -229,9 +231,31 @@ class RTFSClient:
                 except Exception as exc:
                     return BatchItemResult(query=query, ok=False, detail=str(exc))
 
-        return list(
-            await asyncio.gather(*[_process_one(i, q) for i, q in enumerate(queries, start=1)])
-        )
+        tasks = [_process_one(i, q) for i, q in enumerate(queries, start=1)]
+        for coro in asyncio.as_completed(tasks):
+            yield await coro
+
+    async def batch_export(
+        self,
+        queries_file: str | Path,
+        output_dir: str | Path,
+        *,
+        fmt: str = "fountain",
+        concurrency: int = 3,
+        source: str = "all",
+        allow_transcript: bool = False,
+    ) -> list[BatchItemResult]:
+        return [
+            item
+            async for item in self.iter_batch_export(
+                queries_file,
+                output_dir,
+                fmt=fmt,
+                concurrency=concurrency,
+                source=source,
+                allow_transcript=allow_transcript,
+            )
+        ]
 
     @staticmethod
     async def inspect_cache(cache_url: str | None = None) -> CacheInfo:

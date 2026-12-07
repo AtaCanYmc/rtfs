@@ -81,10 +81,10 @@
 - [x] Automate Homebrew tap (`AtaCanYmc/tap/rtfs`) formula bumps on tagged releases.
 
 ### SDK
-- [ ] Freeze `RTFSClient` SDK and `ScriptDocument` v1 API contract with semantic versioning guarantees.
+- [x] Freeze `RTFSClient` SDK and `ScriptDocument` v1 API contract with semantic versioning guarantees.
 - [x] Versioned `ScriptDocument` JSON Schema (`rtfs schema` / `docs/schema.v1.json`) for downstream validation.
-- [ ] Add a streaming async iterator interface for `batch_export` on large corpora.
-- [ ] Build a golden-file regression suite covering PDF, FDX, HTML, and Fountain edge cases.
+- [x] Add a streaming async iterator interface for `batch_export` on large corpora.
+- [x] Build a golden-file regression suite covering PDF, FDX, HTML, and Fountain edge cases.
 
 ### GitHub Repository
 - [ ] Add a CI docs link-checker and `well-document` Markdown lint gate on pull requests.

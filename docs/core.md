@@ -312,3 +312,13 @@ async def main() -> None:
 
 asyncio.run(main())
 ```
+
+## 5. SDK v1 Stability & Streaming `iter_batch_export`
+
+`RTFSClient` and `ScriptDocument` (`docs/schema.v1.json`) follow semantic versioning guarantees. For large corpora, stream `BatchItemResult` items as they complete using `iter_batch_export`:
+
+```python
+async with RTFSClient() as client:
+    async for item in client.iter_batch_export("queries.txt", "./corpus", fmt="fountain", concurrency=3):
+        print(item.query, item.ok, item.detail)
+```
