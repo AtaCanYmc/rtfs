@@ -860,6 +860,13 @@ def mcp_cmd(
             help="Restrict local script parsing to this directory (repeatable)",
         ),
     ] = None,
+    read_only: Annotated[
+        bool,
+        typer.Option(
+            "--read-only",
+            help="Omit tools that can touch the local filesystem (hosted demo surface)",
+        ),
+    ] = False,
 ) -> None:
     """Start the FastMCP server for progressive screenplay exploration."""
     transport_lower = transport.lower()
@@ -879,6 +886,7 @@ def mcp_cmd(
             port=port,
             cache_url=resolved,
             allowed_roots=allowed_root,
+            read_only=read_only,
         )
     except (ImportError, ValueError) as exc:
         err_console.print(f"[red]Error:[/red] {exc}")

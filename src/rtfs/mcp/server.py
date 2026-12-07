@@ -247,8 +247,13 @@ def create_mcp_server(
     port: int = 8000,
     service: MCPService | None = None,
     allowed_roots: Sequence[str | Path] | None = None,
+    read_only: bool = False,
 ) -> Any:
-    """Create and configure the FastMCP server instance with tools, resources, and prompts."""
+    """Create and configure the FastMCP server instance with tools, resources, and prompts.
+
+    ``read_only=True`` omits every tool that can touch the local filesystem, which is the
+    safe surface for a hosted demo endpoint.
+    """
     fastmcp_cls = _import_fastmcp()
     svc = service or MCPService(cache=cache, allowed_roots=allowed_roots)
     mcp = fastmcp_cls("rtfs", host=host, port=port)
@@ -356,22 +361,24 @@ def create_mcp_server(
         """Export production breakdown (locations, character continuity, ~1pg/min estimate)."""
         return await svc.get_production_breakdown(query_or_url=query_or_url, source=source)
 
-    @mcp.tool()
-    async def parse_local_script(
-        path: str,
-        ocr: bool = False,
-        ctx: Any = None,
-    ) -> dict[str, Any]:
-        """Parse a local .pdf, .fdx, .fountain, .xml, .html, or .txt script offline."""
-        progress_cb: ProgressCallback | None = None
-        if ctx is not None and hasattr(ctx, "report_progress"):
+    if not read_only:
 
-            async def _report(progress: float, total: float | None, message: str) -> None:
-                await ctx.report_progress(progress, total, message)
+        @mcp.tool()
+        async def parse_local_script(
+            path: str,
+            ocr: bool = False,
+            ctx: Any = None,
+        ) -> dict[str, Any]:
+            """Parse a local .pdf, .fdx, .fountain, .xml, .html, or .txt script offline."""
+            progress_cb: ProgressCallback | None = None
+            if ctx is not None and hasattr(ctx, "report_progress"):
 
-            progress_cb = _report
+                async def _report(progress: float, total: float | None, message: str) -> None:
+                    await ctx.report_progress(progress, total, message)
 
-        return await svc.parse_local_script(path=path, ocr=ocr, progress_callback=progress_cb)
+                progress_cb = _report
+
+            return await svc.parse_local_script(path=path, ocr=ocr, progress_callback=progress_cb)
 
     @mcp.tool()
     async def search_scenes_semantic(
@@ -388,48 +395,52 @@ def create_mcp_server(
             source=source,
         )
 
-    @mcp.tool()
-    async def diff_scripts(
-        query_or_url_a: str,
-        query_or_url_b: str,
-        source_a: str | None = None,
-        source_b: str | None = None,
-    ) -> str:
-        """Compare two scripts (remote or local) at the scene and normalized dialogue level."""
-        return await svc.diff_scripts(
-            query_or_url_a=query_or_url_a,
-            query_or_url_b=query_or_url_b,
-            source_a=source_a,
-            source_b=source_b,
-        )
+    if not read_only:
+
+        @mcp.tool()
+        async def diff_scripts(
+            query_or_url_a: str,
+            query_or_url_b: str,
+            source_a: str | None = None,
+            source_b: str | None = None,
+        ) -> str:
+            """Compare two scripts (remote or local) at the scene and normalized dialogue level."""
+            return await svc.diff_scripts(
+                query_or_url_a=query_or_url_a,
+                query_or_url_b=query_or_url_b,
+                source_a=source_a,
+                source_b=source_b,
+            )
 
     @mcp.tool()
     async def list_providers() -> list[dict[str, Any]]:
         """List active screenplay providers and their formats."""
         return await svc.list_providers()
 
-    @mcp.tool()
-    async def compare_filmography(
-        queries_or_paths: list[str],
-        source: str | None = None,
-    ) -> dict[str, Any]:
-        """Compare pacing, INT/EXT, and dialogue ratios across multiple scripts."""
-        return await svc.compare_filmography(queries_or_paths=queries_or_paths, source=source)
+    if not read_only:
 
-    @mcp.tool()
-    async def find_recurring_motifs(
-        queries_or_paths: list[str],
-        min_scripts: int = 2,
-        top_n: int = 20,
-        source: str | None = None,
-    ) -> dict[str, Any]:
-        """Find recurring lexical motifs across multiple scripts."""
-        return await svc.find_recurring_motifs(
-            queries_or_paths=queries_or_paths,
-            min_scripts=min_scripts,
-            top_n=top_n,
-            source=source,
-        )
+        @mcp.tool()
+        async def compare_filmography(
+            queries_or_paths: list[str],
+            source: str | None = None,
+        ) -> dict[str, Any]:
+            """Compare pacing, INT/EXT, and dialogue ratios across multiple scripts."""
+            return await svc.compare_filmography(queries_or_paths=queries_or_paths, source=source)
+
+        @mcp.tool()
+        async def find_recurring_motifs(
+            queries_or_paths: list[str],
+            min_scripts: int = 2,
+            top_n: int = 20,
+            source: str | None = None,
+        ) -> dict[str, Any]:
+            """Find recurring lexical motifs across multiple scripts."""
+            return await svc.find_recurring_motifs(
+                queries_or_paths=queries_or_paths,
+                min_scripts=min_scripts,
+                top_n=top_n,
+                source=source,
+            )
 
     @mcp.tool()
     async def sample_coverage(
@@ -550,6 +561,7 @@ def run_mcp_server(
     port: int = 8000,
     cache_url: str | None = None,
     allowed_roots: Sequence[str | Path] | None = None,
+    read_only: bool = False,
 ) -> None:
     """Start the FastMCP server on stdio, sse, or streamable-http without polluting stdout."""
     mcp = create_mcp_server(
@@ -557,6 +569,7 @@ def run_mcp_server(
         host=host,
         port=port,
         allowed_roots=allowed_roots,
+        read_only=read_only,
     )
     mcp.run(transport=transport)
 
