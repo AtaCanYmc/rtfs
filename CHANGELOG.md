@@ -1,5 +1,39 @@
 # Changelog
 
+## [0.1.6](https://github.com/AtaCanYmc/rtfs/compare/v0.1.5...v0.1.6) (2026-12-07)
+
+
+### Features
+
+* **benchmark:** add JSON output option for benchmark results and track peak memory usage ([76dc59f](https://github.com/AtaCanYmc/rtfs/commit/76dc59f5609ae22209446a51b0d513bdd20963d0))
+* **cli:** add uniform `--json` output option for commands and update documentation ([a1720bb](https://github.com/AtaCanYmc/rtfs/commit/a1720bb36d6eeaff389d3b9bf5a80d590ea49ad7))
+* **diagrams:** add architecture and MCP sequence diagrams for improved documentation ([6cb33b7](https://github.com/AtaCanYmc/rtfs/commit/6cb33b7168a0e950a1ee7ebcd0c15c787bc51f47))
+* **documentation:** enhance index.html with detailed command descriptions and offline multilingual support ([11b1e14](https://github.com/AtaCanYmc/rtfs/commit/11b1e140996ebce20d52d7da763a897e19a15947))
+* **export:** implement streaming async iterator for batch export ([53985fc](https://github.com/AtaCanYmc/rtfs/commit/53985fc73f5a9ae668827e04ae2157e3ab85c880))
+* **mcp:** add allowed_roots sandboxing and progress callback for local script parsing ([e43e43a](https://github.com/AtaCanYmc/rtfs/commit/e43e43a236116c7538d42f4b71dd62862c31936c))
+* **multilingual:** add support for Turkish scene headings and enhance examples ([ac91c42](https://github.com/AtaCanYmc/rtfs/commit/ac91c423af762fd4d8c3372ea521922748f946e9))
+* **prompts:** add Jinja2 templates for screenplay tools including table read, character study, draft comparison, shot list, and script coverage ([0f3eebf](https://github.com/AtaCanYmc/rtfs/commit/0f3eebfbb39c29145374bb52710a796da5bfb685))
+* **roadmap:** expand roadmap with Product Track Matrix and detailed v1.0.0 targets ([8db4d75](https://github.com/AtaCanYmc/rtfs/commit/8db4d7571e98036ed77536e9889e059c42ba0f13))
+* **roadmap:** update roadmap for v1.1.0 and v2.0.0 with new features and enhancements ([984ce93](https://github.com/AtaCanYmc/rtfs/commit/984ce934b6ae9661ed3c149eeebd73db3003aaa5))
+* **schema:** pin ScriptDocument v1 JSON Schema at docs/schema.v1.json ([12cf950](https://github.com/AtaCanYmc/rtfs/commit/12cf950cd16349565c7510fdf6b7fe6ef5154e2e))
+* **tests:** add wheel content verification for py.typed and MCP templates ([a8bb631](https://github.com/AtaCanYmc/rtfs/commit/a8bb631ca67a0edfb58282482030d096a92abb63))
+
+
+### Bug Fixes
+
+* **ci:** pin dependabot/fetch-metadata to v2 to prevent startup_failure ([9764d60](https://github.com/AtaCanYmc/rtfs/commit/9764d6011acd3d3710b7631cb18eac6c5904d9e2))
+
+
+### Documentation
+
+* add AGENTS.md for project overview and setup instructions ([e9d562a](https://github.com/AtaCanYmc/rtfs/commit/e9d562a52d74d01641f629aabccff2595c17b3d3))
+* add copilot instructions for project setup and usage ([aa3ecfe](https://github.com/AtaCanYmc/rtfs/commit/aa3ecfea7b1e3f26a9b3320e040f4075ad5f03ec))
+* add docker and HTTP API setup and align CLI reference ([ed2f853](https://github.com/AtaCanYmc/rtfs/commit/ed2f85346c2c46d346168f18ec9e700a1bd03b34))
+* **readme:** add Product Hunt launch badge ([a609c4f](https://github.com/AtaCanYmc/rtfs/commit/a609c4f149f743628d067ec92e1dd6577337d709))
+* **showcase:** add social preview OG tags and sync server.json ([3453194](https://github.com/AtaCanYmc/rtfs/commit/34531947507cf7b7c505ff84ff6a2181e8a614a8))
+* **showcase:** add terminal demo, pre-commit config, and scope docker workflow ([5da8886](https://github.com/AtaCanYmc/rtfs/commit/5da8886c5168404d2f7ac713afcf6d8d142b60bf))
+* **skills:** enhance README and SKILL.md with detailed agent skills overview and usage examples ([852608b](https://github.com/AtaCanYmc/rtfs/commit/852608bda4f5a45a904352353c84db2a9939c61d))
+
 ## [0.1.5](https://github.com/AtaCanYmc/rtfs/compare/v0.1.4...v0.1.5) (2026-11-28)
 
 
