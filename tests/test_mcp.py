@@ -386,3 +386,59 @@ def test_mcp_prompts_missing_jinja2_raises_helpful_importerror(
             build_script_coverage_prompt("The Matrix")
     finally:
         _get_jinja_env.cache_clear()
+
+
+async def test_mcp_allowed_roots_sandboxing(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    allowed_dir = tmp_path / "allowed"
+    forbidden_dir = tmp_path / "forbidden"
+    allowed_dir.mkdir()
+    forbidden_dir.mkdir()
+
+    ok_file = allowed_dir / "ok.fountain"
+    bad_file = forbidden_dir / "bad.fountain"
+    ok_file.write_text("INT. ROOM - DAY\n\nAction.\n", encoding="utf-8")
+    bad_file.write_text("INT. VAULT - NIGHT\n\nSecret.\n", encoding="utf-8")
+
+    service = MCPService(cache="memory://", allowed_roots=[allowed_dir])
+    overview = await parse_local_script(str(ok_file), service=service)
+    assert overview["total_scenes"] == 1
+
+    with pytest.raises(PermissionError, match="outside allowed_roots"):
+        await parse_local_script(str(bad_file), service=service)
+
+    with pytest.raises(PermissionError, match="outside allowed_roots"):
+        await get_scenes(str(bad_file), start_scene=1, service=service)
+
+    await service.close()
+
+    monkeypatch.setenv("RTFS_MCP_ALLOWED_ROOTS", str(allowed_dir))
+    env_service = MCPService(cache="memory://")
+    with pytest.raises(PermissionError, match="outside allowed_roots"):
+        await parse_local_script(str(bad_file), service=env_service)
+    await env_service.close()
+
+
+async def test_mcp_parse_local_script_emits_progress(tmp_path: Path) -> None:
+    script = tmp_path / "progress.fountain"
+    script.write_text("INT. LAB - DAY\n\nTesting progress.\n", encoding="utf-8")
+
+    events: list[tuple[float, float | None, str]] = []
+
+    async def _on_progress(progress: float, total: float | None, message: str) -> None:
+        events.append((progress, total, message))
+
+    service = MCPService(cache="memory://")
+    overview = await parse_local_script(
+        str(script),
+        progress_callback=_on_progress,
+        service=service,
+    )
+    assert overview["total_scenes"] == 1
+    assert len(events) == 2
+    assert events[0][0] == 0.0
+    assert events[1][0] == 100.0
+    assert "progress.fountain" in events[1][2]
+    await service.close()

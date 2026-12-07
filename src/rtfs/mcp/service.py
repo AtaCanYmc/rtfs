@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import asyncio
+import os
 from collections import Counter, OrderedDict
+from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any, Literal
@@ -17,6 +20,7 @@ from rtfs.parsers.base import normalize_character_name
 
 MAX_SCENE_RANGE = 10
 DEFAULT_MAX_CACHED_DOCS = 32
+ProgressCallback = Callable[[float, float | None, str], Awaitable[None]]
 
 
 class MCPService:
@@ -27,10 +31,21 @@ class MCPService:
         aggregator: ScriptAggregator | None = None,
         cache: CacheBackend | str | None = None,
         max_cached_docs: int = DEFAULT_MAX_CACHED_DOCS,
+        allowed_roots: Sequence[str | Path] | None = None,
     ) -> None:
         self._owns_aggregator = aggregator is None
         self.aggregator = aggregator or ScriptAggregator(cache=cache)
         self._max_cached_docs = max(1, max_cached_docs)
+        if allowed_roots is None:
+            env_roots = os.environ.get("RTFS_MCP_ALLOWED_ROOTS", "").strip()
+            roots: Sequence[str | Path] | None = (
+                [r for r in env_roots.split(os.pathsep) if r.strip()] if env_roots else None
+            )
+        else:
+            roots = allowed_roots
+        self._allowed_roots: tuple[Path, ...] | None = (
+            tuple(Path(r).expanduser().resolve() for r in roots) if roots is not None else None
+        )
         # Bounded in-process LRU AST cache so consecutive tool calls never re-parse
         # and long-running SSE/HTTP servers stay within a fixed memory budget.
         self._parsed_docs: OrderedDict[str, ScriptDocument] = OrderedDict()
@@ -54,6 +69,14 @@ class MCPService:
         while len(self._parsed_docs) > self._max_cached_docs:
             self._parsed_docs.popitem(last=False)
 
+    def _validate_local_path(self, raw_path: str) -> Path:
+        resolved = Path(raw_path.strip()).expanduser().resolve()
+        if self._allowed_roots is not None and not any(
+            resolved.is_relative_to(root) for root in self._allowed_roots
+        ):
+            raise PermissionError(f"Access denied: '{raw_path}' is outside allowed_roots.")
+        return resolved
+
     async def _resolve_document(
         self,
         query_or_url: str,
@@ -63,7 +86,7 @@ class MCPService:
         raw_ref = query_or_url.strip()
         candidate_path = Path(raw_ref).expanduser()
         if candidate_path.is_file():
-            resolved = candidate_path.resolve()
+            resolved = self._validate_local_path(raw_ref)
             stat = resolved.stat()
             local_key = make_cache_key(
                 "local",
@@ -72,7 +95,7 @@ class MCPService:
             cached = self._cache_get(local_key)
             if cached is not None:
                 return cached
-            doc = parse_file(resolved, ocr=ocr)
+            doc = await asyncio.to_thread(parse_file, resolved, ocr=ocr)
             self._cache_put(local_key, doc)
             return doc
 
@@ -374,11 +397,20 @@ class MCPService:
         self,
         path: str,
         ocr: bool = False,
+        progress_callback: ProgressCallback | None = None,
     ) -> dict[str, Any]:
-        candidate = Path(path.strip()).expanduser()
-        if not candidate.is_file():
+        resolved = self._validate_local_path(path)
+        if not resolved.is_file():
             raise FileNotFoundError(f"Local screenplay file not found: {path}")
-        doc = await self._resolve_document(str(candidate), ocr=ocr)
+        if progress_callback is not None:
+            await progress_callback(0.0, 100.0, f"Parsing {resolved.name} (ocr={ocr})")
+        doc = await self._resolve_document(str(resolved), ocr=ocr)
+        if progress_callback is not None:
+            await progress_callback(
+                100.0,
+                100.0,
+                f"Parsed {len(doc.scenes)} scenes from {resolved.name}",
+            )
         return self._build_overview(doc)
 
     async def search_scenes_semantic(

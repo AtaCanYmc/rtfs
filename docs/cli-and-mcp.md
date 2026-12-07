@@ -172,6 +172,7 @@ rtfs mcp --transport stdio
 
 # SSE transport on a custom port with Redis caching
 rtfs mcp --transport sse --host 127.0.0.1 --port 8000 --cache-url "redis://localhost:6379/0"
+rtfs mcp --transport streamable-http --allowed-root ./scripts
 ```
 
 ## 2. Programmatic FastMCP Server & `MCPService` (`rtfs.mcp.server`)

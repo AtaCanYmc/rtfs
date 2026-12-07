@@ -115,6 +115,13 @@ def search_cmd(
         bool,
         typer.Option("--no-cache", help="Disable caching (shorthand for none://)"),
     ] = False,
+    allowed_root: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--allowed-root",
+            help="Restrict local script parsing to this directory (repeatable)",
+        ),
+    ] = None,
 ) -> None:
     """Search across script providers and rank results."""
     try:
@@ -232,6 +239,13 @@ def get_cmd(
         bool,
         typer.Option("--no-cache", help="Disable caching (shorthand for none://)"),
     ] = False,
+    allowed_root: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--allowed-root",
+            help="Restrict local script parsing to this directory (repeatable)",
+        ),
+    ] = None,
 ) -> None:
     """Fetch, parse, filter, and export a screenplay or transcript."""
     try:
@@ -455,6 +469,13 @@ def batch_cmd(
         bool,
         typer.Option("--no-cache", help="Disable caching (shorthand for none://)"),
     ] = False,
+    allowed_root: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--allowed-root",
+            help="Restrict local script parsing to this directory (repeatable)",
+        ),
+    ] = None,
 ) -> None:
     """Batch fetch, parse, and export multiple queries from a file with concurrency limits."""
     try:
@@ -522,6 +543,13 @@ def stats_cmd(
         bool,
         typer.Option("--no-cache", help="Disable caching (shorthand for none://)"),
     ] = False,
+    allowed_root: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--allowed-root",
+            help="Restrict local script parsing to this directory (repeatable)",
+        ),
+    ] = None,
 ) -> None:
     """Compute and display scene and character dialogue analytics."""
     try:
@@ -685,6 +713,13 @@ def mcp_cmd(
         bool,
         typer.Option("--no-cache", help="Disable caching (shorthand for none://)"),
     ] = False,
+    allowed_root: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--allowed-root",
+            help="Restrict local script parsing to this directory (repeatable)",
+        ),
+    ] = None,
 ) -> None:
     """Start the FastMCP server for progressive screenplay exploration."""
     transport_lower = transport.lower()
@@ -703,6 +738,7 @@ def mcp_cmd(
             host=host,
             port=port,
             cache_url=resolved,
+            allowed_roots=allowed_root,
         )
     except (ImportError, ValueError) as exc:
         err_console.print(f"[red]Error:[/red] {exc}")

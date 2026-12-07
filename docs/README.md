@@ -60,3 +60,4 @@ flowchart LR
 | `RTFS_API_KEYS` | Unset (open) | HTTP API (`rtfs serve`) | Comma-separated API keys for `X-API-Key` / `Authorization: Bearer` auth. |
 | `API_KEYS` | Unset (open) | HTTP API (`rtfs serve`) | Fallback alias for `RTFS_API_KEYS`. |
 | `RTFS_RATE_LIMIT` | `60` | HTTP API (`rtfs serve`) | Sliding-window request limit per client key/IP per minute. |
+| `RTFS_MCP_ALLOWED_ROOTS` | Unset (unrestricted) | MCP (`rtfs mcp`) | Path-separated allowed root directories for local script parsing. |

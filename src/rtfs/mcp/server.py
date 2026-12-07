@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from collections.abc import Sequence
+from pathlib import Path
 from typing import Any, Literal
 
 from rtfs.core.cache import CacheBackend
@@ -10,7 +12,12 @@ from rtfs.mcp.prompts import (
     build_shot_list_prompt,
     build_table_read_prompt,
 )
-from rtfs.mcp.service import DEFAULT_MAX_CACHED_DOCS, MAX_SCENE_RANGE, MCPService
+from rtfs.mcp.service import (
+    DEFAULT_MAX_CACHED_DOCS,
+    MAX_SCENE_RANGE,
+    MCPService,
+    ProgressCallback,
+)
 
 
 def _import_fastmcp() -> Any:
@@ -153,11 +160,12 @@ async def get_production_breakdown(
 async def parse_local_script(
     path: str,
     ocr: bool = False,
+    progress_callback: ProgressCallback | None = None,
     service: MCPService | None = None,
 ) -> dict[str, Any]:
     """Parse a local screenplay file offline, cache its AST, and return its overview."""
     svc = service or _get_service()
-    return await svc.parse_local_script(path=path, ocr=ocr)
+    return await svc.parse_local_script(path=path, ocr=ocr, progress_callback=progress_callback)
 
 
 async def search_scenes_semantic(
@@ -211,10 +219,11 @@ def create_mcp_server(
     host: str = "127.0.0.1",
     port: int = 8000,
     service: MCPService | None = None,
+    allowed_roots: Sequence[str | Path] | None = None,
 ) -> Any:
     """Create and configure the FastMCP server instance with tools, resources, and prompts."""
     fastmcp_cls = _import_fastmcp()
-    svc = service or MCPService(cache=cache)
+    svc = service or MCPService(cache=cache, allowed_roots=allowed_roots)
     mcp = fastmcp_cls("rtfs", host=host, port=port)
 
     @mcp.tool()
@@ -324,9 +333,18 @@ def create_mcp_server(
     async def parse_local_script(
         path: str,
         ocr: bool = False,
+        ctx: Any = None,
     ) -> dict[str, Any]:
         """Parse a local .pdf, .fdx, .fountain, .xml, .html, or .txt script offline."""
-        return await svc.parse_local_script(path=path, ocr=ocr)
+        progress_cb: ProgressCallback | None = None
+        if ctx is not None and hasattr(ctx, "report_progress"):
+
+            async def _report(progress: float, total: float | None, message: str) -> None:
+                await ctx.report_progress(progress, total, message)
+
+            progress_cb = _report
+
+        return await svc.parse_local_script(path=path, ocr=ocr, progress_callback=progress_cb)
 
     @mcp.tool()
     async def search_scenes_semantic(
@@ -459,9 +477,15 @@ def run_mcp_server(
     host: str = "127.0.0.1",
     port: int = 8000,
     cache_url: str | None = None,
+    allowed_roots: Sequence[str | Path] | None = None,
 ) -> None:
     """Start the FastMCP server on stdio, sse, or streamable-http without polluting stdout."""
-    mcp = create_mcp_server(cache=cache_url, host=host, port=port)
+    mcp = create_mcp_server(
+        cache=cache_url,
+        host=host,
+        port=port,
+        allowed_roots=allowed_roots,
+    )
     mcp.run(transport=transport)
 
 

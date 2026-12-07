@@ -61,9 +61,9 @@
 ## v1.0.0: Production Stability
 
 ### MCP
-- [ ] Sync `server.json` version automatically in `release-please-config.json` and publish to the official MCP Registry.
-- [ ] Add optional `allowed_roots` directory sandboxing for `parse_local_script` in multi-tenant deployments.
-- [ ] Emit MCP progress notifications during long-running OCR and multi-hundred-page PDF parses.
+- [x] Sync `server.json` version automatically in `release-please-config.json` and publish to the official MCP Registry.
+- [x] Add optional `allowed_roots` directory sandboxing for `parse_local_script` in multi-tenant deployments.
+- [x] Emit MCP progress notifications during long-running OCR and multi-hundred-page PDF parses.
 
 ### CLI
 - [ ] Add uniform `--json` machine-readable output across `search`, `stats`, `breakdown`, and `doctor`.
