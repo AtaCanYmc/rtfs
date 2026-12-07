@@ -2,7 +2,18 @@
 
 [Back to docs index](README.md)
 
-Install the `rtfs` skill for AI coding agents or connect the FastMCP server to your editor.
+Install the `rtfs` skill suite for AI coding agents or connect the FastMCP server to your editor.
+
+## Included Skills
+
+| Skill | Focus | File |
+| :--- | :--- | :--- |
+| `rtfs` | Core CLI, Python SDK, and FastMCP reference | [`skills/rtfs/SKILL.md`](../skills/rtfs/SKILL.md) |
+| `script-doctor` | Studio coverage, pacing audit, dialogue polish | [`skills/script-doctor/SKILL.md`](../skills/script-doctor/SKILL.md) |
+| `table-read` | Interactive table reads, audition sides, alt-takes | [`skills/table-read/SKILL.md`](../skills/table-read/SKILL.md) |
+| `shot-list` | Location stripboards, shot lists, cast DOOD | [`skills/shot-list/SKILL.md`](../skills/shot-list/SKILL.md) |
+| `draft-diff` | Forensic comparison of two screenplay drafts | [`skills/draft-diff/SKILL.md`](../skills/draft-diff/SKILL.md) |
+| `script-corpus` | JSONL dataset building and writer Style DNA | [`skills/script-corpus/SKILL.md`](../skills/script-corpus/SKILL.md) |
 
 ## Install the Agent Skill
 

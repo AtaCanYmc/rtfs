@@ -2,7 +2,7 @@
 
 # rtfs Agent Skill
 
-Documents the shipped `rtfs` agent skill ([`SKILL.md`](SKILL.md)) for AI coding assistants.
+Documents the core `rtfs` agent skill ([`SKILL.md`](SKILL.md)) for AI coding assistants. See the [full skills suite](../README.md) for specialized workflows (`script-doctor`, `table-read`, `shot-list`, `draft-diff`, `script-corpus`).
 
 ## Installation & Usage
 

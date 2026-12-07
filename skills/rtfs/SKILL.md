@@ -10,8 +10,9 @@ Use `rtfs` to search, fetch, parse, diff, and export movie and TV screenplays in
 ## When to Use
 
 - Searching for a movie or TV screenplay across IMSDb, ScriptSlug, TVWriting, or SubsLikeScript.
-- Parsing local `.pdf`, `.fdx`, `.fountain`, `.html`, or `.txt` scripts into structured scenes, dialogue, and action.
+- Parsing local `.pdf`, `.fdx`, `.fountain`, `.xml`, `.html`, or `.txt` scripts into structured scenes, dialogue, and action.
 - Streaming `.jsonl` records for NLP/ML datasets or comparing two script drafts with `rtfs diff`.
+- Generating production breakdowns (`rtfs breakdown`) or batch-exporting filmographies (`rtfs batch`).
 - Querying bounded-context screenplay scenes via the FastMCP server (`rtfs mcp`).
 
 ## Prerequisites & Installation
@@ -32,19 +33,34 @@ rtfs search "Interstellar"
 # Fetch and export to JSON, Fountain, FDX, or JSONL
 rtfs get "Interstellar" --format json --output interstellar.json
 rtfs get "Succession" --character "KENDALL" --scene-range "1-10"
+rtfs get "Arrival" --location "TENT" --source scriptslug
+rtfs get "Breaking Bad" --allow-transcript --no-cache
 
-# Parse a local file offline
+# Parse a local file offline (supports .pdf, .fdx, .fountain, .xml, .html, .txt)
 rtfs parse ./script.fountain --format fdx --output ./script.fdx
 rtfs parse ./script.pdf --format jsonl --output ./corpus.jsonl
+rtfs parse ./scanned_script.pdf --ocr --format json --output ./scanned.json
 
-# Compare two drafts (scene headings and normalized dialogue)
+# Batch fetch, parse, and export from a queries file (one query/URL per line)
+rtfs batch queries.txt --output-dir ./exports --format json --concurrency 3 --mermaid
+
+# Production breakdown (locations, character continuity, ~1pg/min estimate)
+rtfs breakdown ./script.pdf
+
+# Compare two local drafts (scene headings and normalized dialogue)
 rtfs diff draft_v1.fountain draft_v2.fdx
 
-# Compute scene and character statistics
+# Compute scene and character dialogue statistics
 rtfs stats "Interstellar"
 
 # Print ScriptDocument JSON Schema
 rtfs schema
+
+# Interactive TUI viewer, diagnostics, and cache management
+rtfs view ./script.fountain
+rtfs doctor
+rtfs cache info
+rtfs cache clear
 
 # Start FastMCP server (stdio) or optional HTTP API (requires pyrtfs[api])
 rtfs mcp --transport stdio
@@ -73,3 +89,13 @@ asyncio.run(main())
 - **Resources**:
   - `rtfs://script/{source}/{slug}/fountain`
   - `rtfs://script/{source}/{slug}/scenes/{offset}/{limit}`
+
+## Companion Skills
+
+Chain `rtfs` with these specialized skills depending on the user's goal:
+
+- **`script-doctor`**: Studio coverage, pacing audit, dialogue polish, and structural critique.
+- **`table-read`**: Interactive line-by-line table reads, character roleplay, and writers' room alt-takes.
+- **`shot-list`**: Production breakdowns, stripboard location grouping, shot lists, and cast Day-Out-of-Days.
+- **`draft-diff`**: Forensic comparison of two screenplay drafts with character talk-time and scene deltas.
+- **`script-corpus`**: Multi-script JSONL dataset building and quantitative writer Style DNA analysis.
