@@ -76,6 +76,7 @@ async def _run_search(
     source: str,
     allow_transcript: bool,
     cache_url: str | None,
+    json_output: bool = False,
 ) -> None:
     async with RTFSClient(cache=cache_url) as client:
         results = await client.search(
@@ -86,6 +87,11 @@ async def _run_search(
     if not results:
         err_console.print(f"[yellow]No scripts found for query:[/yellow] {query}")
         raise typer.Exit(code=1)
+    if json_output:
+        import json
+
+        typer.echo(json.dumps([r.model_dump(mode="json") for r in results], indent=2))
+        return
     console.print(build_candidates_table(query, results))
 
 
@@ -115,18 +121,15 @@ def search_cmd(
         bool,
         typer.Option("--no-cache", help="Disable caching (shorthand for none://)"),
     ] = False,
-    allowed_root: Annotated[
-        list[str] | None,
-        typer.Option(
-            "--allowed-root",
-            help="Restrict local script parsing to this directory (repeatable)",
-        ),
-    ] = None,
+    json_output: Annotated[
+        bool,
+        typer.Option("--json", help="Emit machine-readable JSON output"),
+    ] = False,
 ) -> None:
     """Search across script providers and rank results."""
     try:
         resolved = _resolve_cache_url(cache_url, no_cache)
-        asyncio.run(_run_search(query, source, allow_transcript, resolved))
+        asyncio.run(_run_search(query, source, allow_transcript, resolved, json_output))
     except (ValueError, ImportError) as exc:
         err_console.print(f"[red]Error:[/red] {exc}")
         raise typer.Exit(code=2) from exc
@@ -501,6 +504,7 @@ async def _run_stats(
     source: str,
     allow_transcript: bool,
     cache_url: str | None,
+    json_output: bool = False,
 ) -> None:
     async with RTFSClient(cache=cache_url) as client:
         stats = await client.stats(
@@ -508,6 +512,12 @@ async def _run_stats(
             source=source,
             allow_transcript=allow_transcript,
         )
+    if json_output:
+        import json
+        from dataclasses import asdict
+
+        typer.echo(json.dumps(asdict(stats), indent=2))
+        return
     summary_tbl, char_tbl = build_stats_tables(stats)
     console.print(summary_tbl)
     console.print(char_tbl)
@@ -543,18 +553,15 @@ def stats_cmd(
         bool,
         typer.Option("--no-cache", help="Disable caching (shorthand for none://)"),
     ] = False,
-    allowed_root: Annotated[
-        list[str] | None,
-        typer.Option(
-            "--allowed-root",
-            help="Restrict local script parsing to this directory (repeatable)",
-        ),
-    ] = None,
+    json_output: Annotated[
+        bool,
+        typer.Option("--json", help="Emit machine-readable JSON output"),
+    ] = False,
 ) -> None:
     """Compute and display scene and character dialogue analytics."""
     try:
         resolved = _resolve_cache_url(cache_url, no_cache)
-        asyncio.run(_run_stats(query_or_url, source, allow_transcript, resolved))
+        asyncio.run(_run_stats(query_or_url, source, allow_transcript, resolved, json_output))
     except (LookupError, ValueError, ImportError) as exc:
         err_console.print(f"[red]Error:[/red] {exc}")
         raise typer.Exit(code=1) from exc
@@ -636,24 +643,23 @@ def view_cmd(
 
 
 @app.command("doctor")
-def doctor_cmd() -> None:
+def doctor_cmd(
+    json_output: Annotated[
+        bool,
+        typer.Option("--json", help="Emit machine-readable JSON output"),
+    ] = False,
+) -> None:
     """Check Python, cache configuration, optional extras, and system binaries."""
     import importlib.util
+    import json
     import os
     import shutil
     import sys
 
     from rich.table import Table
 
-    table = Table(title="rtfs Doctor")
-    table.add_column("Check", style="bold")
-    table.add_column("Status")
-
     py_ver = f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"
-    table.add_row("Python", py_ver)
     cache_val = os.environ.get("RTFS_CACHE_URL") or "disk://~/.cache/rtfs (default)"
-    table.add_row("RTFS_CACHE_URL", cache_val)
-
     extras = [
         ("mcp (pyrtfs[mcp])", "mcp"),
         ("redis (pyrtfs[redis])", "redis"),
@@ -662,11 +668,30 @@ def doctor_cmd() -> None:
         ("semantic (pyrtfs[semantic])", "fastembed"),
         ("tui (pyrtfs[tui])", "textual"),
     ]
-    for label, mod in extras:
-        installed = importlib.util.find_spec(mod) is not None
-        table.add_row(label, "[green]installed[/green]" if installed else "[dim]missing[/dim]")
-
+    extras_status = {label: importlib.util.find_spec(mod) is not None for label, mod in extras}
     tess = shutil.which("tesseract")
+
+    if json_output:
+        typer.echo(
+            json.dumps(
+                {
+                    "python": py_ver,
+                    "cache_url": cache_val,
+                    "extras": extras_status,
+                    "tesseract": tess,
+                },
+                indent=2,
+            )
+        )
+        return
+
+    table = Table(title="rtfs Doctor")
+    table.add_column("Check", style="bold")
+    table.add_column("Status")
+    table.add_row("Python", py_ver)
+    table.add_row("RTFS_CACHE_URL", cache_val)
+    for label, installed in extras_status.items():
+        table.add_row(label, "[green]installed[/green]" if installed else "[dim]missing[/dim]")
     tess_status = f"[green]{tess}[/green]" if tess else "[dim]not on PATH[/dim]"
     table.add_row("tesseract binary", tess_status)
     console.print(table)
@@ -675,6 +700,10 @@ def doctor_cmd() -> None:
 @app.command("breakdown")
 def breakdown_cmd(
     script_path: Annotated[Path, typer.Argument(help="Path to local script")],
+    json_output: Annotated[
+        bool,
+        typer.Option("--json", help="Emit machine-readable JSON output"),
+    ] = False,
 ) -> None:
     """Export production breakdown (locations, character continuity, ~1pg/min estimate)."""
     try:

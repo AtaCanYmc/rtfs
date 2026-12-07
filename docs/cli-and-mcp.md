@@ -24,18 +24,18 @@ This guide covers `rtfs.cli.main` and `rtfs.mcp.server`.
 
 | Command | Purpose | Mode |
 | :--- | :--- | :--- |
-| `rtfs search` | Search providers and rank screenplay candidates | Online |
+| `rtfs search` | Search providers and rank screenplay candidates (`--json`) | Online |
 | `rtfs get` | Fetch, parse, filter, and export a screenplay | Online |
 | `rtfs parse` | Parse a local `.pdf`, `.fdx`, `.fountain`, `.xml`, `.html`, or `.txt` file | Offline |
 | `rtfs batch` | Batch fetch, parse, and export queries from a file | Online |
-| `rtfs stats` | Compute scene, INT/EXT, and character dialogue analytics | Online / Offline |
+| `rtfs stats` | Compute scene, INT/EXT, and character dialogue analytics (`--json`) | Online / Offline |
 | `rtfs diff` | Compare two local scripts at scene and dialogue level | Offline |
 | `rtfs breakdown` | Export production breakdown (locations, continuity, `~1pg/min`) | Offline |
 | `rtfs schema` | Print canonical `ScriptDocument` JSON Schema | Offline |
 | `rtfs view` | Open interactive Textual screenplay viewer (`pyrtfs[tui]`) | Offline |
 | `rtfs serve` | Start FastAPI HTTP server (`pyrtfs[api]`) | Online / Offline |
 | `rtfs mcp` | Start FastMCP server (`pyrtfs[mcp]`) | Online / Offline |
-| `rtfs doctor` | Check Python, cache backend, optional extras, and `tesseract` | Offline |
+| `rtfs doctor` | Check Python, cache backend, optional extras, and `tesseract` (`--json`) | Offline |
 | `rtfs cache` | Inspect (`info`) or clear (`clear`) the script cache | Offline |
 
 ### Search Providers (`rtfs search`)
@@ -43,6 +43,7 @@ This guide covers `rtfs.cli.main` and `rtfs.mcp.server`.
 ```bash
 # Search all screenplay providers (Script Slug, TV Writing, IMSDb)
 rtfs search "The Matrix"
+rtfs search "The Matrix" --json
 
 # Restrict to a single provider
 rtfs search "Breaking Bad" --source tvwriting

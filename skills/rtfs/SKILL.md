@@ -27,8 +27,9 @@ Before running any `rtfs` command, verify it is available (`which rtfs` or `rtfs
 ## CLI Quick Reference
 
 ```bash
-# Search across providers
+# Search across providers (human table or machine-readable --json)
 rtfs search "Interstellar"
+rtfs search "Interstellar" --json
 
 # Fetch and export to JSON, Fountain, FDX, or JSONL
 rtfs get "Interstellar" --format json --output interstellar.json
@@ -58,7 +59,7 @@ rtfs schema
 
 # Interactive TUI viewer, diagnostics, and cache management
 rtfs view ./script.fountain
-rtfs doctor
+rtfs doctor --json
 rtfs cache info
 rtfs cache clear
 

@@ -66,9 +66,9 @@
 - [x] Emit MCP progress notifications during long-running OCR and multi-hundred-page PDF parses.
 
 ### CLI
-- [ ] Add uniform `--json` machine-readable output across `search`, `stats`, `breakdown`, and `doctor`.
-- [ ] Add automated shell completion smoke tests for `zsh`, `bash`, and `fish`.
-- [ ] Add CLI snapshot tests covering Rich table formatting and exit codes.
+- [x] Add uniform `--json` machine-readable output across `search`, `stats`, `breakdown`, and `doctor`.
+- [x] Add automated shell completion smoke tests for `zsh`, `bash`, and `fish`.
+- [x] Add CLI snapshot tests covering Rich table formatting and exit codes.
 
 ### Skills
 - [ ] Add evaluation fixtures for `script-doctor`, `table-read`, `shot-list`, `draft-diff`, and `script-corpus`.
