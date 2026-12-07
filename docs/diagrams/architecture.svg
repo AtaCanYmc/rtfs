@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 280" width="960" height="280" role="img" aria-label="rtfs System Architecture">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4f5d75" />
+    </marker>
+    <marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#bf4520" />
+    </marker>
+    <style>
+      .title { font: 600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #2d3142; }
+      .sub { font: 400 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #5a6580; }
+      .kicker { font: 600 10px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #bf4520; letter-spacing: 0.08em; }
+    </style>
+  </defs>
+
+  <rect width="960" height="280" rx="12" fill="#f5f5f5" />
+  <rect x="16" y="16" width="928" height="248" rx="8" fill="#ececec" stroke="#bfc0c0" stroke-width="1" />
+
+  <!-- Column 1: Providers & Local Files -->
+  <rect x="36" y="76" width="190" height="128" rx="8" fill="#f5f5f5" stroke="#bfc0c0" stroke-width="1.2" />
+  <text x="52" y="102" class="kicker">INGESTION</text>
+  <text x="52" y="122" class="title">Providers &amp; Local Files</text>
+  <text x="52" y="144" class="sub">IMSDb · ScriptSlug</text>
+  <text x="52" y="162" class="sub">TVWriting · SubsLikeScript</text>
+  <text x="52" y="182" class="sub">.pdf .fdx .fountain .html .txt</text>
+
+  <!-- Column 2: Parsers -->
+  <rect x="272" y="76" width="186" height="128" rx="8" fill="#f5f5f5" stroke="#bfc0c0" stroke-width="1.2" />
+  <text x="288" y="102" class="kicker">PARSING</text>
+  <text x="288" y="122" class="title">Format Parsers</text>
+  <text x="288" y="144" class="sub">PyMuPDF x0 · Expat FDX</text>
+  <text x="288" y="162" class="sub">Fountain · Selectolax HTML</text>
+  <text x="288" y="182" class="sub">Transcript · Tesseract OCR</text>
+
+  <!-- Column 3: Focal AST -->
+  <rect x="504" y="76" width="186" height="128" rx="8" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1.8" />
+  <text x="520" y="102" class="kicker">CANONICAL AST</text>
+  <text x="520" y="122" class="title">ScriptDocument</text>
+  <text x="520" y="144" class="sub">Pydantic v2 (strict=True)</text>
+  <text x="520" y="162" class="sub">Scene · Action</text>
+  <text x="520" y="182" class="sub">Dialogue · Transition</text>
+
+  <!-- Column 4: Interfaces & Exporters -->
+  <rect x="736" y="38" width="188" height="92" rx="8" fill="#f5f5f5" stroke="#2e5aa8" stroke-width="1.2" />
+  <text x="752" y="62" class="kicker" style="fill:#2e5aa8">INTERFACES</text>
+  <text x="752" y="82" class="title">CLI · SDK · MCP · API</text>
+  <text x="752" y="102" class="sub">Typer CLI · FastMCP Server</text>
+  <text x="752" y="118" class="sub">FastAPI · Pyodide WASM</text>
+
+  <rect x="736" y="150" width="188" height="92" rx="8" fill="#f5f5f5" stroke="#bfc0c0" stroke-width="1.2" />
+  <text x="752" y="174" class="kicker">EXPORTERS</text>
+  <text x="752" y="194" class="title">Structured Outputs</text>
+  <text x="752" y="214" class="sub">JSON · JSONL · Fountain</text>
+  <text x="752" y="230" class="sub">FDX · TXT · Stats · Breakdown</text>
+
+  <!-- Connectors -->
+  <line x1="226" y1="140" x2="268" y2="140" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#arrow)" />
+  <line x1="458" y1="140" x2="500" y2="140" stroke="#bf4520" stroke-width="1.6" marker-end="url(#arrow-accent)" />
+  <path d="M 690 124 L 714 124 L 714 84 L 732 84" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#arrow)" />
+  <path d="M 690 156 L 714 156 L 714 196 L 732 196" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#arrow)" />
+</svg>

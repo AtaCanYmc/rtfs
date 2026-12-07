@@ -6,13 +6,7 @@
 
 ## System Architecture
 
-```mermaid
-flowchart LR
-    A["Providers & Local Files<br/>IMSDb, ScriptSlug, TVWriting, SubsLikeScript<br/>.pdf .fdx .fountain .xml .html .txt"] --> B["Parsers<br/>PyMuPDF x0, Expat FDX, Fountain<br/>HTML, Transcript, Tesseract OCR"]
-    B --> C["ScriptDocument AST<br/>Pydantic v2 (strict=True)<br/>Scene, Action, Dialogue, Transition"]
-    C --> D["Interfaces<br/>Typer CLI, Python SDK, FastMCP<br/>FastAPI HTTP, Pyodide Playground"]
-    C --> E["Exporters<br/>JSON, JSONL, Fountain, FDX<br/>TXT, Stats, Breakdown"]
-```
+![rtfs System Architecture](diagrams/architecture.svg)
 
 ## Quick Navigation by Role
 

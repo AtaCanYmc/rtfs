@@ -11,15 +11,7 @@ This guide covers `rtfs.core.models`, `rtfs.core.http`, `rtfs.core.cache`, and `
 - [3. Pluggable Cache Layer (`rtfs.core.cache`)](#3-pluggable-cache-layer-rtfscorecache)
 - [4. Aggregator, Scene Filtering & Local Parsing (`rtfs.core.aggregator`)](#4-aggregator-scene-filtering--local-parsing-rtfscoreaggregator)
 
-```mermaid
-flowchart TD
-    Client["RTFSClient / CLI"] --> Agg["ScriptAggregator"]
-    Agg --> Cache["CacheBackend<br/>disk:// | redis:// | memory:// | none://"]
-    Agg --> Http["HttpClient<br/>SSRF Guard + DNS Pinning + Rate Limit"]
-    Http --> Providers["Providers<br/>imsdb | scriptslug | tvwriting | subslikescript"]
-    Agg --> Parsers["Parsers<br/>PDF | FDX | Fountain | HTML | Transcript"]
-    Parsers --> AST["ScriptDocument AST"]
-```
+![rtfs Core Request Pipeline](diagrams/core-pipeline.svg)
 
 ## 1. Canonical AST Models (`rtfs.core.models`)
 

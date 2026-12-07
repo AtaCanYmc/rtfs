@@ -178,21 +178,7 @@ rtfs mcp --transport streamable-http --allowed-root ./scripts
 
 ## 2. Programmatic FastMCP Server & `MCPService` (`rtfs.mcp.server`)
 
-```mermaid
-sequenceDiagram
-    participant Agent as AI Agent
-    participant MCP as MCPService
-    participant Cache as CacheBackend / AST Cache
-    participant Agg as ScriptAggregator
-    Agent->>MCP: get_script_overview("The Matrix")
-    MCP->>Agg: fetch & parse (on cache miss)
-    Agg-->>MCP: ScriptDocument
-    MCP->>Cache: store AST
-    MCP-->>Agent: metadata, top characters, scene_index
-    Agent->>MCP: get_scenes("The Matrix", 1, 10)
-    MCP->>Cache: read cached AST
-    MCP-->>Agent: Fountain/JSON/FDX (max 10 scenes)
-```
+![rtfs Progressive-Disclosure MCP Sequence](diagrams/mcp-sequence.svg)
 
 `MCPService` provides progressive-disclosure screenplay exploration for AI agents and caches parsed `ScriptDocument` ASTs both in-process and in the configured `CacheBackend` so sequential tool calls never re-download or re-parse the same script.
 
