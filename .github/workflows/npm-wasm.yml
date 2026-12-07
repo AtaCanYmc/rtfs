@@ -83,6 +83,13 @@ jobs:
           node-version: "22"
           registry-url: "https://registry.npmjs.org"
 
+      # Node 22 bundles npm 10.x, which cannot authenticate via OIDC Trusted Publishing
+      # and silently falls back to an unauthenticated PUT (misleading 404). Needs >= 11.5.1.
+      - name: Upgrade npm for Trusted Publishing
+        run: |
+          npm install -g "npm@^11.5.1"
+          npm --version
+
       - name: Install and build
         run: |
           npm install
