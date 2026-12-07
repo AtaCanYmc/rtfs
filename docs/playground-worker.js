@@ -1,6 +1,6 @@
 /* Pyodide Web Worker powered by rtfs-parser-wasm (npm) */
 import { loadPyodide } from "https://cdn.jsdelivr.net/pyodide/v0.27.2/full/pyodide.mjs";
-import { createRTFSParser } from "https://cdn.jsdelivr.net/npm/rtfs-parser-wasm@0.1.0/dist/index.js";
+import { createRTFSParser } from "https://cdn.jsdelivr.net/npm/rtfs-parser-wasm@0.1.10/dist/index.js"; // x-release-please-version
 
 let runtimeReady = null;
 

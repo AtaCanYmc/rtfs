@@ -13,7 +13,7 @@ import builtins, sys
 BLOCKED = {
     "pymupdf", "fitz", "httpx", "typer", "rich", "mcp",
     "redis", "fastapi", "pytesseract", "fastembed", "textual",
-    "diskcache",
+    "diskcache", "selectolax",
 }
 real_import = builtins.__import__
 
@@ -50,6 +50,8 @@ stats = compute_stats(doc)
 assert stats.total_scenes == 1
 assert "flowchart LR" in export_stats_mermaid(stats)
 assert diff_documents(doc, doc) == ""
+traw = RawScript(content="ALICE: Hello.\\n", content_type="text", metadata=meta)
+assert TranscriptParser().parse(traw).scenes
 print("PYODIDE_SAFE_OK")
 """
     res = subprocess.run(

@@ -14,6 +14,7 @@
         "pyproject.toml",
         "src/rtfs/__init__.py",
         "docs/index.html",
+        "docs/playground-worker.js",
         {
           "type": "json",
           "path": "server.json",

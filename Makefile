@@ -14,7 +14,7 @@ MCP_PORT ?= 8000
 
 .PHONY: help venv install install-redis install-mcp install-all \
         lint format format-check typecheck test test-unit test-e2e test-fast cov \
-        bench bench-json bruno-test pyodide-test skills-test wheel-test wasm-build wasm-smoke check \
+        bench bench-json bruno-test pyodide-test skills-test wheel-test wasm-build wasm-smoke wasm-live check \
         mcp-stdio mcp-sse mcp-http serve docker-up docker-down docs-serve doctor doctor-json cache-clear build clean
 
 help: ## Display available Make targets
@@ -88,6 +88,10 @@ wasm-build: ## Build rtfs-parser-wasm TypeScript package
 
 wasm-smoke: ## Run Playwright browser WASM smoke test for rtfs-parser-wasm
 	cd packages/parser-wasm && npm run test:smoke
+
+wasm-live: ## Real Pyodide parse test against a wheel built from this checkout (needs network)
+	rm -rf /tmp/rtfs-whl && uv build --wheel -o /tmp/rtfs-whl
+	cd packages/parser-wasm && npm run build && RTFS_WHEEL="$$(ls /tmp/rtfs-whl/pyrtfs-*.whl)" npm run test:pyodide
 
 check: lint format-check typecheck test ## Run all quality gates (ruff + format-check + mypy + pytest)
 

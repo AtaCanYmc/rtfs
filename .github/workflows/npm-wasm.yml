@@ -6,12 +6,18 @@ on:
       - main
     paths:
       - "packages/parser-wasm/**"
+      - "src/rtfs/core/models.py"
+      - "src/rtfs/parsers/**"
+      - "src/rtfs/exporters/**"
       - ".github/workflows/npm-wasm.yml"
   pull_request:
     branches:
       - main
     paths:
       - "packages/parser-wasm/**"
+      - "src/rtfs/core/models.py"
+      - "src/rtfs/parsers/**"
+      - "src/rtfs/exporters/**"
       - ".github/workflows/npm-wasm.yml"
   release:
     types:
@@ -46,6 +52,13 @@ jobs:
 
       - name: Run Playwright browser WASM smoke test
         run: npm run test:smoke
+
+      - name: Build pyrtfs wheel from this checkout
+        working-directory: .
+        run: python3 -m pip wheel . --no-deps -w /tmp/whl
+
+      - name: Run live Pyodide parse test (real Fountain/FDX parsing)
+        run: RTFS_WHEEL="$(ls /tmp/whl/pyrtfs-*.whl)" npm run test:pyodide
 
   publish-npm:
     name: Publish rtfs-parser-wasm via npm Trusted Publisher (OIDC)

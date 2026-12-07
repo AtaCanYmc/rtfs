@@ -130,6 +130,25 @@ jobs:
           mcp-publisher login github-oidc
           mcp-publisher publish
 
+  dispatch-npm-wasm:
+    name: Trigger rtfs-parser-wasm npm publish
+    # Releases made with GITHUB_TOKEN do not fire `release` events in other workflows;
+    # workflow_dispatch is exempt, and keeps npm-wasm.yml as the trusted-publisher identity.
+    needs:
+      - release-please
+      - publish-pypi
+    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Dispatch npm-wasm.yml on the released tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >-
+          gh workflow run npm-wasm.yml --repo "${{ github.repository }}"
+          --ref "${{ needs.release-please.outputs.tag_name }}"
+
   bump-homebrew-tap:
     name: Bump Homebrew Tap Formula
     needs:

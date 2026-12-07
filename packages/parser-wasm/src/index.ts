@@ -17,8 +17,23 @@ export interface RTFSWasmParser {
 export async function createRTFSParser(pyodide: PyodideLike): Promise<RTFSWasmParser> {
   await pyodide.loadPackage("micropip");
   await pyodide.runPythonAsync(`
+import importlib.util
 import micropip
-await micropip.install("pyrtfs", deps=False)
+async def _install_pyrtfs():
+    try:
+        await micropip.install("pyrtfs", deps=False)
+    except Exception:
+        # e.g. micropip 0.8 (Pyodide 0.27) cannot install PyPI wheels with deps=False;
+        # unpack the pure-Python wheel straight into site-packages instead.
+        import site
+        from pyodide.http import pyfetch
+        meta = await (await pyfetch("https://pypi.org/pypi/pyrtfs/json")).json()
+        whl = next(u["url"] for u in meta["urls"] if u["packagetype"] == "bdist_wheel")
+        await (await pyfetch(whl)).unpack_archive(
+            extract_dir=site.getsitepackages()[0], format="zip"
+        )
+if importlib.util.find_spec("rtfs") is None:  # skip if caller preinstalled pyrtfs
+    await _install_pyrtfs()
 from rtfs.core.models import RawScript, ScriptDocument, ScriptMetadata
 from rtfs.parsers.fountain import FountainParser
 from rtfs.parsers.fdx import FdxParser

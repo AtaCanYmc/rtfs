@@ -3,8 +3,6 @@ from __future__ import annotations
 import html
 import re
 
-from selectolax.lexbor import LexborHTMLParser as HTMLParser
-
 from rtfs.core.models import Action, Dialogue, RawScript, Scene, ScriptDocument
 from rtfs.parsers.base import BaseParser, is_scene_heading, parse_character_cue, parse_heading
 
@@ -16,7 +14,10 @@ class TranscriptParser(BaseParser):
 
     def _extract_text(self, raw_content: str) -> str:
         if "<html" in raw_content.lower() or "full-script" in raw_content.lower():
-            tree = HTMLParser(raw_content)
+            # Lazy: selectolax is a C extension unavailable in Pyodide; plain text needs none.
+            from selectolax.lexbor import LexborHTMLParser
+
+            tree = LexborHTMLParser(raw_content)
             node = tree.css_first("div.full-script") or tree.css_first("article") or tree.body
             if node:
                 raw_inner = node.html or ""
