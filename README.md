@@ -477,3 +477,5 @@ Reproduce locally with `python scripts/benchmark.py` (Apple Silicon, Python 3.14
 ## License
 
 Copyright (c) 2026 AtaCanYmc. Distributed under the [GNU Affero General Public License v3.0 or later](LICENSE).
+
+<!-- mcp-name: io.github.AtaCanYmc/rtfs -->
