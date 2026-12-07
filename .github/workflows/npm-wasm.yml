@@ -22,6 +22,8 @@ jobs:
   build-and-smoke:
     name: TypeScript Build & Playwright WASM Smoke Test
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     defaults:
       run:
         working-directory: packages/parser-wasm
