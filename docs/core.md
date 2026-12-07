@@ -311,6 +311,8 @@ asyncio.run(main())
 
 ```python
 async with RTFSClient() as client:
-    async for item in client.iter_batch_export("queries.txt", "./corpus", fmt="fountain", concurrency=3):
+    async for item in client.iter_batch_export(
+        "queries.txt", "./corpus", fmt="fountain", concurrency=3
+    ):
         print(item.query, item.ok, item.detail)
 ```

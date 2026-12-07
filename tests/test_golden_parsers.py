@@ -106,6 +106,5 @@ def test_golden_pdf_parser_header_footer_and_elements() -> None:
     assert len(doc.scenes) == 1
     assert doc.scenes[0].heading == "INT. BUNKER - DAY"
     assert any(
-        isinstance(el, Dialogue) and el.character == "COMMANDER"
-        for el in doc.scenes[0].elements
+        isinstance(el, Dialogue) and el.character == "COMMANDER" for el in doc.scenes[0].elements
     )

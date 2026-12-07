@@ -49,9 +49,7 @@ def test_multilingual_fountain_fixture_parses_int_ext_and_turkish_headings() -> 
         format="screenplay",
         url="file://sample_multilingual.fountain",
     )
-    doc = FountainParser().parse(
-        RawScript(content=raw, content_type="fountain", metadata=meta)
-    )
+    doc = FountainParser().parse(RawScript(content=raw, content_type="fountain", metadata=meta))
     breakdown = compute_breakdown(doc)
 
     assert breakdown.total_scenes == 4

@@ -357,9 +357,7 @@ class MCPService:
                         co_occurring[other] += 1
 
         if total_turns == 0:
-            raise ValueError(
-                f"Character '{character}' not found in '{doc.metadata.title}'."
-            )
+            raise ValueError(f"Character '{character}' not found in '{doc.metadata.title}'.")
 
         return {
             "character": target_char,
@@ -440,10 +438,7 @@ class MCPService:
         return diff_documents(doc_a, doc_b) or "No scene or dialogue differences found."
 
     async def list_providers(self) -> list[dict[str, Any]]:
-        return [
-            {"name": p.name, "format": p.format}
-            for p in self.aggregator.providers.values()
-        ]
+        return [{"name": p.name, "format": p.format} for p in self.aggregator.providers.values()]
 
     async def get_cache_info(self) -> dict[str, Any]:
         info = asdict(await self.aggregator.cache.info())

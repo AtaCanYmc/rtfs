@@ -9,9 +9,7 @@ def _get_jinja_env() -> Any:
     try:
         from jinja2 import Environment, PackageLoader
     except ImportError as exc:
-        raise ImportError(
-            "MCP prompts require jinja2: pip install pyrtfs[mcp]"
-        ) from exc
+        raise ImportError("MCP prompts require jinja2: pip install pyrtfs[mcp]") from exc
 
     return Environment(
         loader=PackageLoader("rtfs.mcp", "templates"),
