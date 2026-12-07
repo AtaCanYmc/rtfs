@@ -1,0 +1,77 @@
+name: NPM WASM Package
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "packages/parser-wasm/**"
+      - ".github/workflows/npm-wasm.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "packages/parser-wasm/**"
+      - ".github/workflows/npm-wasm.yml"
+  release:
+    types:
+      - published
+  workflow_dispatch:
+
+jobs:
+  build-and-smoke:
+    name: TypeScript Build & Playwright WASM Smoke Test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/parser-wasm
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies and build TypeScript
+        run: |
+          npm install
+          npm run build
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright browser WASM smoke test
+        run: npm run test:smoke
+
+  publish-npm:
+    name: Publish @rtfs/parser-wasm via npm Trusted Publisher (OIDC)
+    needs:
+      - build-and-smoke
+    if: ${{ github.event_name == 'release' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      id-token: write
+      contents: read
+    defaults:
+      run:
+        working-directory: packages/parser-wasm
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Install and build
+        run: |
+          npm install
+          npm run build
+
+      - name: Publish to npm with provenance
+        run: npm publish --provenance --access public

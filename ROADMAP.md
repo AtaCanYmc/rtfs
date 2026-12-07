@@ -112,7 +112,7 @@
 
 - [ ] **MCP**: Streaming scene-level resource subscriptions (`notifications/resources/updated`) and multi-tenant OAuth 2.1 / bearer-token middleware for `streamable-http`.
 - [ ] **CLI**: `rtfs lint` screenplay formatting and continuity linter (configurable ruleset for scene headings, orphaned dual dialogue, and pacing thresholds) with SARIF output for GitHub Code Scanning.
-- [ ] **Package**: Automated npm publishing for `@rtfs/parser-wasm` with TypeScript build and Playwright browser WASM smoke tests in CI.
+- [x] **Package**: Automated npm publishing for `@rtfs/parser-wasm` with TypeScript build and Playwright browser WASM smoke tests in CI.
 - [ ] **SDK**: Fountain and FDX round-trip comment/note preservation (`[[note]]`, `<ScriptNote>`) and character-graph export to GraphML / Cytoscape JSON.
 
 ## v3.0.0: Multimodal Screenplay Studio
