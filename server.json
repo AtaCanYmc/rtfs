@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
-  "name": "io.github.atacanymc/rtfs",
+  "name": "io.github.AtaCanYmc/rtfs",
   "description": "Multi-source movie & TV screenplay CLI, Python SDK, and progressive-disclosure FastMCP server.",
   "repository": {
     "url": "https://github.com/AtaCanYmc/rtfs",
