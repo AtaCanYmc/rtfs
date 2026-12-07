@@ -95,13 +95,13 @@
 
 ## v1.1.0: Studio & Agent Intelligence
 
-- [ ] **MCP**: Multi-script cross-reference workspace tools (`compare_filmography`, `find_recurring_motifs`), MCP Sampling support for local-model coverage, and OpenTelemetry trace export for tool latency.
-- [ ] **CLI**: Live watch mode (`rtfs diff --watch`, `rtfs breakdown --watch`) for writers' room editing, plus `rtfs export --pdf` formatted screenplay PDF rendering.
-- [ ] **Skills**: Domain-specific screenplay packs (`tv-bible`, `pitch-deck`, `continuity-check`) with automated evaluation fixtures.
-- [ ] **SDK**: Scene-graph embeddings export (`parquet` / `arrow` corpus writer) and deterministic dialogue timeline alignment for subtitle/SRT sync.
+- [x] **MCP**: Multi-script cross-reference workspace tools (`compare_filmography`, `find_recurring_motifs`), MCP Sampling support for local-model coverage, and OpenTelemetry trace export for tool latency.
+- [x] **CLI**: Live watch mode (`rtfs diff --watch`, `rtfs breakdown --watch`) for writers' room editing, plus `rtfs export --pdf` formatted screenplay PDF rendering.
+- [x] **Skills**: Domain-specific screenplay packs (`tv-bible`, `pitch-deck`, `continuity-check`) with automated evaluation fixtures.
+- [x] **SDK**: Scene-graph embeddings export (`parquet` / `arrow` corpus writer) and deterministic dialogue timeline alignment for subtitle/SRT sync.
 
 ## v2.0.0: Distributed Screenplay Platform
 
-- [ ] **Ecosystem**: Official WebAssembly (`pyodide`) npm package (`@rtfs/parser-wasm`) for zero-backend browser editors (VS Code Web, Obsidian, Notion).
-- [ ] **Collaboration**: CRDT/patch-based screenplay revision history (`rtfs patch`) compatible with Final Draft revision colors (Blue, Pink, Yellow, Green).
-- [ ] **Providers**: Signed community provider index with automated health probes and schema contract validation.
+- [x] **Ecosystem**: Official WebAssembly (`pyodide`) npm package (`@rtfs/parser-wasm`) for zero-backend browser editors (VS Code Web, Obsidian, Notion).
+- [x] **Collaboration**: CRDT/patch-based screenplay revision history (`rtfs patch`) compatible with Final Draft revision colors (Blue, Pink, Yellow, Green).
+- [x] **Providers**: Signed community provider index with automated health probes and schema contract validation.

@@ -29,8 +29,10 @@ This guide covers `rtfs.cli.main` and `rtfs.mcp.server`.
 | `rtfs parse` | Parse a local `.pdf`, `.fdx`, `.fountain`, `.xml`, `.html`, or `.txt` file | Offline |
 | `rtfs batch` | Batch fetch, parse, and export queries from a file | Online |
 | `rtfs stats` | Compute scene, INT/EXT, and character dialogue analytics (`--json`) | Online / Offline |
-| `rtfs diff` | Compare two local scripts at scene and dialogue level | Offline |
-| `rtfs breakdown` | Export production breakdown (locations, continuity, `~1pg/min`) | Offline |
+| `rtfs diff` | Compare two local scripts at scene and dialogue level (`--watch`) | Offline |
+| `rtfs breakdown` | Export production breakdown (locations, continuity, `~1pg/min`, `--json`, `--watch`) | Offline |
+| `rtfs export` | Render a local screenplay into a formatted US Letter PDF (`--pdf`) | Offline |
+| `rtfs patch` | Generate revision-color `ScreenplayPatch` JSON (`--color Blue\|Pink\|Yellow\|Green`) | Offline |
 | `rtfs schema` | Print canonical `ScriptDocument` JSON Schema | Offline |
 | `rtfs view` | Open interactive Textual screenplay viewer (`pyrtfs[tui]`) | Offline |
 | `rtfs serve` | Start FastAPI HTTP server (`pyrtfs[api]`) | Online / Offline |

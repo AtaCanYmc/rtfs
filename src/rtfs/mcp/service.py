@@ -2,8 +2,10 @@ from __future__ import annotations
 
 import asyncio
 import os
+import re
 from collections import Counter, OrderedDict
 from collections.abc import Awaitable, Callable, Sequence
+from contextlib import AbstractContextManager, nullcontext
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any, Literal
@@ -21,6 +23,48 @@ from rtfs.parsers.base import normalize_character_name
 MAX_SCENE_RANGE = 10
 DEFAULT_MAX_CACHED_DOCS = 32
 ProgressCallback = Callable[[float, float | None, str], Awaitable[None]]
+_STOPWORDS = frozenset(
+    {
+        "that",
+        "this",
+        "with",
+        "from",
+        "they",
+        "them",
+        "their",
+        "there",
+        "here",
+        "what",
+        "when",
+        "where",
+        "which",
+        "will",
+        "would",
+        "could",
+        "should",
+        "have",
+        "into",
+        "about",
+        "your",
+        "just",
+        "like",
+        "then",
+        "than",
+        "over",
+        "back",
+        "down",
+        "away",
+        "around",
+    }
+)
+
+
+def _start_span(name: str, attrs: dict[str, Any] | None = None) -> AbstractContextManager[Any]:
+    try:
+        from opentelemetry import trace  # type: ignore[import-not-found]
+    except ImportError:
+        return nullcontext()
+    return trace.get_tracer("rtfs.mcp").start_as_current_span(name, attributes=attrs or {})
 
 
 class MCPService:
@@ -402,7 +446,8 @@ class MCPService:
             raise FileNotFoundError(f"Local screenplay file not found: {path}")
         if progress_callback is not None:
             await progress_callback(0.0, 100.0, f"Parsing {resolved.name} (ocr={ocr})")
-        doc = await self._resolve_document(str(resolved), ocr=ocr)
+        with _start_span("rtfs.mcp.parse_local_script", {"file": resolved.name, "ocr": ocr}):
+            doc = await self._resolve_document(str(resolved), ocr=ocr)
         if progress_callback is not None:
             await progress_callback(
                 100.0,
@@ -439,6 +484,93 @@ class MCPService:
 
     async def list_providers(self) -> list[dict[str, Any]]:
         return [{"name": p.name, "format": p.format} for p in self.aggregator.providers.values()]
+
+    async def compare_filmography(
+        self,
+        queries_or_paths: Sequence[str],
+        source: str | None = None,
+    ) -> dict[str, Any]:
+        if len(queries_or_paths) < 2:
+            raise ValueError("compare_filmography requires at least 2 scripts.")
+        with _start_span("rtfs.mcp.compare_filmography", {"count": len(queries_or_paths)}):
+            summaries: list[dict[str, Any]] = []
+            for item in queries_or_paths:
+                doc = await self._resolve_document(item, source=source)
+                st = compute_stats(doc, top_n=5)
+                bd = compute_breakdown(doc)
+                summaries.append(
+                    {
+                        "title": doc.metadata.title,
+                        "total_scenes": st.total_scenes,
+                        "int_ext_ratio": st.int_ext_ratio,
+                        "dialogue_to_action_ratio": st.dialogue_to_action_ratio,
+                        "estimated_minutes": bd.total_estimated_minutes,
+                        "top_characters": [c.character for c in st.top_characters],
+                    }
+                )
+            n = len(summaries)
+            return {
+                "scripts": summaries,
+                "averages": {
+                    "avg_scenes": round(sum(s["total_scenes"] for s in summaries) / n, 2),
+                    "avg_int_ext_ratio": round(sum(s["int_ext_ratio"] for s in summaries) / n, 2),
+                    "avg_dialogue_to_action_ratio": round(
+                        sum(s["dialogue_to_action_ratio"] for s in summaries) / n, 2
+                    ),
+                    "avg_estimated_minutes": round(
+                        sum(s["estimated_minutes"] for s in summaries) / n, 2
+                    ),
+                },
+            }
+
+    async def find_recurring_motifs(
+        self,
+        queries_or_paths: Sequence[str],
+        min_scripts: int = 2,
+        top_n: int = 20,
+        source: str | None = None,
+    ) -> dict[str, Any]:
+        if len(queries_or_paths) < 2:
+            raise ValueError("find_recurring_motifs requires at least 2 scripts.")
+        with _start_span("rtfs.mcp.find_recurring_motifs", {"count": len(queries_or_paths)}):
+            per_script_counts: list[tuple[str, Counter[str]]] = []
+            for item in queries_or_paths:
+                doc = await self._resolve_document(item, source=source)
+                counts: Counter[str] = Counter()
+                for scene in doc.scenes:
+                    for el in scene.elements:
+                        text = (
+                            el.text
+                            if isinstance(el, Action)
+                            else el.lines
+                            if isinstance(el, Dialogue)
+                            else ""
+                        )
+                        for tok in re.findall(r"[a-z]{4,}", text.lower()):
+                            if tok not in _STOPWORDS:
+                                counts[tok] += 1
+                per_script_counts.append((doc.metadata.title, counts))
+
+            doc_freq: Counter[str] = Counter()
+            total_freq: Counter[str] = Counter()
+            script_map: dict[str, list[str]] = {}
+            for title, counts in per_script_counts:
+                for term, cnt in counts.items():
+                    doc_freq[term] += 1
+                    total_freq[term] += cnt
+                    script_map.setdefault(term, []).append(title)
+
+            motifs = [
+                {
+                    "term": term,
+                    "script_count": sc_cnt,
+                    "total_occurrences": total_freq[term],
+                    "scripts": script_map[term],
+                }
+                for term, sc_cnt in doc_freq.most_common()
+                if sc_cnt >= min_scripts
+            ][: max(1, top_n)]
+            return {"motifs": motifs}
 
     async def get_cache_info(self) -> dict[str, Any]:
         info = asdict(await self.aggregator.cache.info())

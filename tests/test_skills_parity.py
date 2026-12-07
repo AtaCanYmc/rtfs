@@ -27,7 +27,7 @@ def test_all_skills_have_valid_frontmatter() -> None:
 
 def test_skills_eval_fixtures_and_mcp_prompt_parity() -> None:
     eval_cases = json.loads((FIXTURES_DIR / "skills_eval.json").read_text(encoding="utf-8"))
-    assert len(eval_cases) == 5
+    assert len(eval_cases) >= 8
 
     for case in eval_cases:
         skill_md = (SKILLS_DIR / case["skill"] / "SKILL.md").read_text(encoding="utf-8")

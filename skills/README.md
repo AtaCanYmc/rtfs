@@ -14,6 +14,9 @@ A suite of AI agent skills built on `rtfs` for screenplay analysis, coverage, ta
 | [`shot-list`](shot-list/SKILL.md) | Location stripboards, shot lists, cast DOOD | "Build a shot list and breakdown for this script" |
 | [`draft-diff`](draft-diff/SKILL.md) | Forensic comparison of two screenplay drafts | "Compare draft_v1.fountain and draft_v2.fdx" |
 | [`script-corpus`](script-corpus/SKILL.md) | JSONL dataset building and writer Style DNA | "Build a JSONL corpus from these 5 scripts" |
+| [`tv-bible`](tv-bible/SKILL.md) | TV series bible, world rules, and pilot beat sheet | "Build a TV series bible from ./pilot.fountain" |
+| [`pitch-deck`](pitch-deck/SKILL.md) | 10-slide studio/investor pitch deck outline | "Create a pitch deck outline for ./script.fountain" |
+| [`continuity-check`](continuity-check/SKILL.md) | Cross-scene character, location, and prop continuity | "Audit continuity in ./script.fountain" |
 
 ## Installation
 

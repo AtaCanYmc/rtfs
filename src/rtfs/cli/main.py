@@ -3,7 +3,7 @@ from __future__ import annotations
 import asyncio
 import json
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 import typer
 from rich.console import Console
@@ -567,23 +567,56 @@ def stats_cmd(
         raise typer.Exit(code=1) from exc
 
 
+def _watch_paths(
+    paths: list[Path],
+    render_fn: Any,
+    interval: float = 0.5,
+    max_iterations: int | None = None,
+) -> None:
+    import time
+
+    def _mtimes() -> tuple[float, ...]:
+        return tuple(p.stat().st_mtime if p.exists() else 0.0 for p in paths)
+
+    last = _mtimes()
+    render_fn()
+    iterations = 0
+    while max_iterations is None or iterations < max_iterations:
+        time.sleep(interval)
+        current = _mtimes()
+        if current != last:
+            last = current
+            render_fn()
+        iterations += 1
+
+
 @app.command("diff")
 def diff_cmd(
     script_a: Annotated[Path, typer.Argument(help="Path to first local script")],
     script_b: Annotated[Path, typer.Argument(help="Path to second local script")],
+    watch: Annotated[
+        bool,
+        typer.Option("--watch", "-w", help="Re-run diff when input files change"),
+    ] = False,
 ) -> None:
     """Compare two local scripts at the scene and dialogue level."""
-    try:
+    from rtfs.core.diff import diff_documents
+
+    def _run_once() -> None:
         client = RTFSClient(cache="none://")
         doc_a = client.parse_local(script_a)
         doc_b = client.parse_local(script_b)
-        from rtfs.core.diff import diff_documents
-
         output = diff_documents(doc_a, doc_b)
         if output:
             typer.echo(output)
         else:
             err_console.print("[dim]No scene or dialogue differences found.[/dim]")
+
+    try:
+        if watch:
+            _watch_paths([script_a, script_b], _run_once)
+        else:
+            _run_once()
     except (FileNotFoundError, ValueError) as exc:
         err_console.print(f"[red]Error:[/red] {exc}")
         raise typer.Exit(code=1) from exc
@@ -704,14 +737,92 @@ def breakdown_cmd(
         bool,
         typer.Option("--json", help="Emit machine-readable JSON output"),
     ] = False,
+    watch: Annotated[
+        bool,
+        typer.Option("--watch", "-w", help="Re-run breakdown when the script changes"),
+    ] = False,
 ) -> None:
     """Export production breakdown (locations, character continuity, ~1pg/min estimate)."""
-    try:
-        from rtfs.exporters.breakdown_exp import export_breakdown_json
+    from rtfs.exporters.breakdown_exp import export_breakdown_json
 
+    def _run_once() -> None:
         client = RTFSClient(cache="none://")
         doc = client.parse_local(script_path)
         typer.echo(export_breakdown_json(doc))
+
+    try:
+        if watch:
+            _watch_paths([script_path], _run_once)
+        else:
+            _run_once()
+    except (FileNotFoundError, ValueError) as exc:
+        err_console.print(f"[red]Error:[/red] {exc}")
+        raise typer.Exit(code=1) from exc
+
+
+@app.command("export")
+def export_cmd(
+    script_path: Annotated[Path, typer.Argument(help="Path to local script")],
+    pdf: Annotated[
+        Path,
+        typer.Option("--pdf", help="Output path for formatted screenplay PDF"),
+    ],
+) -> None:
+    """Render a local screenplay into a formatted US Letter PDF."""
+    try:
+        from rtfs.exporters.pdf_exp import export_pdf
+
+        client = RTFSClient(cache="none://")
+        doc = client.parse_local(script_path)
+        out = export_pdf(doc, pdf)
+        console.print(f"[green]Exported PDF:[/green] {out}")
+    except (FileNotFoundError, ValueError) as exc:
+        err_console.print(f"[red]Error:[/red] {exc}")
+        raise typer.Exit(code=1) from exc
+
+
+@app.command("patch")
+def patch_cmd(
+    script_a: Annotated[Path, typer.Argument(help="Path to base local script")],
+    script_b: Annotated[Path, typer.Argument(help="Path to revised local script")],
+    color: Annotated[
+        str,
+        typer.Option("--color", help="Final Draft revision color: Blue|Pink|Yellow|Green"),
+    ] = "Blue",
+    author: Annotated[
+        str,
+        typer.Option("--author", help="Revision author name"),
+    ] = "",
+    output: Annotated[
+        Path | None,
+        typer.Option("--output", "-o", help="Write patch JSON to file"),
+    ] = None,
+) -> None:
+    """Generate a revision-color ScreenplayPatch JSON between two local scripts."""
+    valid_colors = {"Blue", "Pink", "Yellow", "Green"}
+    normalized_color = color.strip().capitalize()
+    if normalized_color not in valid_colors:
+        err_console.print("[red]Error:[/red] Invalid color. Choose from: Blue, Pink, Yellow, Green")
+        raise typer.Exit(code=2)
+
+    try:
+        from rtfs.core.patch import create_patch
+
+        client = RTFSClient(cache="none://")
+        doc_a = client.parse_local(script_a)
+        doc_b = client.parse_local(script_b)
+        patch = create_patch(
+            doc_a,
+            doc_b,
+            revision_color=normalized_color,  # type: ignore[arg-type]
+            author=author,
+        )
+        rendered = patch.model_dump_json(indent=2)
+        if output is not None:
+            output.write_text(rendered, encoding="utf-8")
+            console.print(f"[green]Wrote patch:[/green] {output}")
+        else:
+            typer.echo(rendered)
     except (FileNotFoundError, ValueError) as exc:
         err_console.print(f"[red]Error:[/red] {exc}")
         raise typer.Exit(code=1) from exc

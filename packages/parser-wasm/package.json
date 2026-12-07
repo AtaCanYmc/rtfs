@@ -1,0 +1,28 @@
+{
+  "name": "@rtfs/parser-wasm",
+  "version": "0.1.0",
+  "description": "Zero-backend WebAssembly (Pyodide) screenplay parser for Fountain, Final Draft (.fdx), and transcripts.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AtaCanYmc/rtfs.git",
+    "directory": "packages/parser-wasm"
+  },
+  "license": "AGPL-3.0-or-later",
+  "keywords": [
+    "screenplay",
+    "fountain",
+    "fdx",
+    "pyodide",
+    "wasm",
+    "rtfs"
+  ]
+}

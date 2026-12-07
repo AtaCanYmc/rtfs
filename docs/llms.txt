@@ -5,8 +5,8 @@
 ## Core Capabilities
 - **Search & Fetch**: Parallel search across IMSDb, ScriptSlug, TVWriting, and SubsLikeScript with RapidFuzz ranking.
 - **Screenplay AST**: Strict Pydantic v2 `ScriptDocument` model (`Scene`, `Action`, `Dialogue`, `Transition`) with dual-column simultaneous dialogue detection.
-- **Exporters**: JSON AST, streaming JSONL, Fountain (`.fountain`), Final Draft (`.fdx`), plain text, dialogue analytics, and production breakdowns.
-- **MCP Server**: Progressive-disclosure FastMCP server (`rtfs mcp`) with 13 tools, 6 resources, 5 Jinja2 prompts, `allowed_roots` sandboxing, and `stdio`/`sse`/`streamable-http` transports.
+- **Exporters**: JSON AST, streaming JSONL, Fountain (`.fountain`), Final Draft (`.fdx`), formatted PDF (`rtfs export --pdf`), Parquet (`export_parquet`), plain text, dialogue analytics, and production breakdowns.
+- **MCP Server**: Progressive-disclosure FastMCP server (`rtfs mcp`) with 16 tools (including `compare_filmography`, `find_recurring_motifs`, `sample_coverage`), 6 resources, 5 Jinja2 prompts, `allowed_roots` sandboxing, OpenTelemetry spans, and `stdio`/`sse`/`streamable-http` transports.
 - **HTTP API**: Optional FastAPI service (`rtfs serve`) with API-key auth, rate limiting, and Prometheus metrics.
 - **Security**: SSRF protection, host allowlists, DNS resolution pinning, and XXE-hardened XML parsing.
 
@@ -24,7 +24,7 @@
 - `RTFS_MCP_ALLOWED_ROOTS`: Path-separated allowed root directories for `rtfs mcp` local file parsing.
 
 ## Agent Skills Suite
-- [Skills Index](https://github.com/AtaCanYmc/rtfs/blob/main/skills/README.md): `rtfs`, `script-doctor`, `table-read`, `shot-list`, `draft-diff`, `script-corpus`.
+- [Skills Index](https://github.com/AtaCanYmc/rtfs/blob/main/skills/README.md): `rtfs`, `script-doctor`, `table-read`, `shot-list`, `draft-diff`, `script-corpus`, `tv-bible`, `pitch-deck`, `continuity-check`.
 
 ## Documentation
 - [Documentation Hub](https://github.com/AtaCanYmc/rtfs/blob/main/docs/README.md)

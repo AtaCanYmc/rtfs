@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "providers": [
+    {
+      "name": "imsdb",
+      "package": "pyrtfs",
+      "entry_point": "rtfs.providers.imsdb:IMSDbProvider",
+      "format": "screenplay",
+      "homepage": "https://imsdb.com",
+      "sha256": "builtin"
+    },
+    {
+      "name": "scriptslug",
+      "package": "pyrtfs",
+      "entry_point": "rtfs.providers.scriptslug:ScriptSlugProvider",
+      "format": "screenplay",
+      "homepage": "https://www.scriptslug.com",
+      "sha256": "builtin"
+    },
+    {
+      "name": "tvwriting",
+      "package": "pyrtfs",
+      "entry_point": "rtfs.providers.tvwriting:TVWritingProvider",
+      "format": "screenplay",
+      "homepage": "https://sites.google.com/site/tvwriting",
+      "sha256": "builtin"
+    },
+    {
+      "name": "subslikescript",
+      "package": "pyrtfs",
+      "entry_point": "rtfs.providers.subslikescript:SubsLikeScriptProvider",
+      "format": "transcript",
+      "homepage": "https://subslikescript.com",
+      "sha256": "builtin"
+    }
+  ],
+  "signature_sha256": "d39c8c96cf7d423851662a49560e37411314fc7cf23b99355e415a882504d8e3"
+}

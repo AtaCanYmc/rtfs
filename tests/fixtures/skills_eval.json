@@ -28,5 +28,23 @@
     "user_prompt": "Build a JSONL corpus from queries.txt and analyze writer style DNA",
     "expected_commands": ["rtfs batch", "rtfs parse", "rtfs schema", "rtfs stats"],
     "expected_mcp_prompt": null
+  },
+  {
+    "skill": "tv-bible",
+    "user_prompt": "Build a TV series bible from ./pilot.fountain",
+    "expected_commands": ["rtfs stats", "rtfs breakdown", "rtfs get"],
+    "expected_mcp_prompt": null
+  },
+  {
+    "skill": "pitch-deck",
+    "user_prompt": "Create a 10-slide pitch deck outline for ./script.fountain",
+    "expected_commands": ["rtfs breakdown", "rtfs stats", "rtfs get"],
+    "expected_mcp_prompt": null
+  },
+  {
+    "skill": "continuity-check",
+    "user_prompt": "Audit character and prop continuity in ./script.fountain",
+    "expected_commands": ["rtfs breakdown", "rtfs diff", "rtfs parse"],
+    "expected_mcp_prompt": null
   }
 ]

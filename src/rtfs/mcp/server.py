@@ -208,6 +208,33 @@ async def list_providers(service: MCPService | None = None) -> list[dict[str, An
     return await svc.list_providers()
 
 
+async def compare_filmography(
+    queries_or_paths: Sequence[str],
+    source: str | None = None,
+    service: MCPService | None = None,
+) -> dict[str, Any]:
+    """Compare pacing, INT/EXT, and dialogue ratios across multiple scripts."""
+    svc = service or _get_service()
+    return await svc.compare_filmography(queries_or_paths=queries_or_paths, source=source)
+
+
+async def find_recurring_motifs(
+    queries_or_paths: Sequence[str],
+    min_scripts: int = 2,
+    top_n: int = 20,
+    source: str | None = None,
+    service: MCPService | None = None,
+) -> dict[str, Any]:
+    """Find recurring lexical motifs across multiple scripts."""
+    svc = service or _get_service()
+    return await svc.find_recurring_motifs(
+        queries_or_paths=queries_or_paths,
+        min_scripts=min_scripts,
+        top_n=top_n,
+        source=source,
+    )
+
+
 async def get_cache_info(service: MCPService | None = None) -> dict[str, Any]:
     """Return cache backend diagnostics and in-memory AST cache usage."""
     svc = service or _get_service()
@@ -382,6 +409,51 @@ def create_mcp_server(
         return await svc.list_providers()
 
     @mcp.tool()
+    async def compare_filmography(
+        queries_or_paths: list[str],
+        source: str | None = None,
+    ) -> dict[str, Any]:
+        """Compare pacing, INT/EXT, and dialogue ratios across multiple scripts."""
+        return await svc.compare_filmography(queries_or_paths=queries_or_paths, source=source)
+
+    @mcp.tool()
+    async def find_recurring_motifs(
+        queries_or_paths: list[str],
+        min_scripts: int = 2,
+        top_n: int = 20,
+        source: str | None = None,
+    ) -> dict[str, Any]:
+        """Find recurring lexical motifs across multiple scripts."""
+        return await svc.find_recurring_motifs(
+            queries_or_paths=queries_or_paths,
+            min_scripts=min_scripts,
+            top_n=top_n,
+            source=source,
+        )
+
+    @mcp.tool()
+    async def sample_coverage(
+        query_or_url: str,
+        max_tokens: int = 800,
+        ctx: Any = None,
+    ) -> dict[str, Any]:
+        """Generate screenplay coverage via MCP Sampling when supported by the client."""
+        overview = await svc.get_script_overview(query_or_url=query_or_url)
+        prompt = build_script_coverage_prompt(overview["metadata"]["title"] or query_or_url)
+        session = getattr(ctx, "session", None)
+        if session is not None and hasattr(session, "create_message"):
+            result = await session.create_message(
+                messages=[{"role": "user", "content": {"type": "text", "text": prompt}}],
+                max_tokens=max_tokens,
+            )
+            return {"sampled": True, "coverage": str(result)}
+        return {
+            "sampled": False,
+            "prompt": prompt,
+            "note": "MCP client sampling unavailable; pass prompt to your model.",
+        }
+
+    @mcp.tool()
     async def get_cache_info() -> dict[str, Any]:
         """Return cache backend diagnostics and in-memory AST cache usage."""
         return await svc.get_cache_info()
@@ -493,8 +565,10 @@ __all__ = [
     "DEFAULT_MAX_CACHED_DOCS",
     "MAX_SCENE_RANGE",
     "MCPService",
+    "compare_filmography",
     "create_mcp_server",
     "diff_scripts",
+    "find_recurring_motifs",
     "get_cache_info",
     "get_character_profile",
     "get_production_breakdown",
