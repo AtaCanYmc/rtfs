@@ -4,12 +4,12 @@
 
 | Track | Current Baseline | v1.0.0 Target |
 | :--- | :--- | :--- |
-| **MCP** | FastMCP server (`stdio`/`sse`/`streamable-http`), 13 tools, 6 resources, 5 Jinja2 prompts, bounded LRU AST cache | Official MCP Registry listing, `server.json` version sync, progress notifications, `allowed_roots` sandboxing |
-| **CLI** | 13 Typer commands (`search`, `get`, `parse`, `batch`, `stats`, `diff`, `breakdown`, `schema`, `serve`, `view`, `doctor`, `mcp`, `cache`) | Uniform `--json` output across all commands, shell completion tests, CLI snapshot suite |
-| **Skills** | 6-skill suite (`rtfs`, `script-doctor`, `table-read`, `shot-list`, `draft-diff`, `script-corpus`) | Skill evaluation fixtures, skill-to-MCP prompt parity checks, multilingual examples |
-| **Package** | `pyrtfs` on PyPI (`hatchling`), `py.typed`, optional extras (`mcp`, `api`, `redis`, `ocr`, `semantic`, `tui`, `all`) | PyPI Trusted Publishing (OIDC), PEP 740 attestations, wheel smoke tests for `.j2` templates, Homebrew tap auto-bump |
-| **SDK** | Async `RTFSClient`, `ScriptAggregator`, strict Pydantic v2 `ScriptDocument` AST, `render_document`, `rtfs.providers` entry points | Frozen v1 public API contract, streaming `batch_export` iterator, golden-file parser regression suite |
-| **GitHub Repository** | CI matrix (Python 3.11/3.12/3.13), `ruff`, `mypy`, `pytest`, Release Please, Pyodide WASM playground | Docs link-check CI gate, benchmark regression tracking, `well-document` Markdown lint gate |
+| **MCP** | FastMCP server (`stdio`/`sse`/`streamable-http`), 13 tools, 6 resources, 5 Jinja2 prompts, `allowed_roots`, progress notifications, Registry publish | Multi-script cross-reference tools, MCP Sampling, OpenTelemetry latency traces |
+| **CLI** | 13 Typer commands, uniform `--json` output, shell completion tests (`zsh`/`bash`/`fish`), Rich snapshot suite | Watch mode (`rtfs diff --watch`, `rtfs breakdown --watch`), formatted screenplay PDF export |
+| **Skills** | 6-skill suite (`rtfs`, `script-doctor`, `table-read`, `shot-list`, `draft-diff`, `script-corpus`), CI parity & multilingual evals | Domain packs (`tv-bible`, `pitch-deck`, `continuity-check`) with eval fixtures |
+| **Package** | `pyrtfs` on PyPI (OIDC + PEP 740), wheel `.j2`/`py.typed` smoke tests, automated Homebrew tap bumps | Official `@rtfs/parser-wasm` npm package for browser/editor extensions |
+| **SDK** | Frozen `RTFSClient` v1 contract, `ScriptDocument` v1 schema, streaming `iter_batch_export`, golden-file parser suite | Parquet/Arrow corpus exporter, deterministic subtitle/SRT dialogue alignment |
+| **GitHub Repository** | CI matrix (Python 3.11/3.12/3.13), `ruff`, `mypy`, `pytest`, Release Please, benchmark baselines, aligned docs | Automated docs link-checker, `well-document` Markdown gate, signed community provider index |
 
 ---
 
@@ -90,3 +90,18 @@
 - [ ] Add a CI docs link-checker and `well-document` Markdown lint gate on pull requests.
 - [x] Track `scripts/benchmark.py` latency and memory baselines across releases.
 - [x] Keep `CONTRIBUTING.md` and `docs/plugin-kit.md` aligned with new provider and MCP extension points.
+
+---
+
+## v1.1.0: Studio & Agent Intelligence
+
+- [ ] **MCP**: Multi-script cross-reference workspace tools (`compare_filmography`, `find_recurring_motifs`), MCP Sampling support for local-model coverage, and OpenTelemetry trace export for tool latency.
+- [ ] **CLI**: Live watch mode (`rtfs diff --watch`, `rtfs breakdown --watch`) for writers' room editing, plus `rtfs export --pdf` formatted screenplay PDF rendering.
+- [ ] **Skills**: Domain-specific screenplay packs (`tv-bible`, `pitch-deck`, `continuity-check`) with automated evaluation fixtures.
+- [ ] **SDK**: Scene-graph embeddings export (`parquet` / `arrow` corpus writer) and deterministic dialogue timeline alignment for subtitle/SRT sync.
+
+## v2.0.0: Distributed Screenplay Platform
+
+- [ ] **Ecosystem**: Official WebAssembly (`pyodide`) npm package (`@rtfs/parser-wasm`) for zero-backend browser editors (VS Code Web, Obsidian, Notion).
+- [ ] **Collaboration**: CRDT/patch-based screenplay revision history (`rtfs patch`) compatible with Final Draft revision colors (Blue, Pink, Yellow, Green).
+- [ ] **Providers**: Signed community provider index with automated health probes and schema contract validation.
