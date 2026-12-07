@@ -4,6 +4,12 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to bump Homebrew tap for (e.g. v0.1.9)"
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -129,7 +135,7 @@ jobs:
     needs:
       - release-please
       - publish-pypi
-    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    if: ${{ always() && ((github.event_name == 'push' && needs.release-please.outputs.release_created == 'true' && needs.publish-pypi.result == 'success') || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
@@ -139,13 +145,28 @@ jobs:
           HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
         run: echo "has_token=$(test -n "$HOMEBREW_TAP_TOKEN" && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
-      - name: Bump rtfs formula in AtaCanYmc/homebrew-tap
+      - name: Checkout AtaCanYmc/homebrew-tap
         if: ${{ steps.check-token.outputs.has_token == 'true' }}
-        uses: mislav/bump-homebrew-formula-action@v3
+        uses: actions/checkout@v7
         with:
-          formula-name: rtfs
-          homebrew-tap: AtaCanYmc/homebrew-tap
-          base-branch: main
-          download-url: https://github.com/AtaCanYmc/rtfs/archive/refs/tags/${{ needs.release-please.outputs.tag_name }}.tar.gz
+          repository: AtaCanYmc/homebrew-tap
+          token: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          path: tap
+
+      - name: Update Formula/rtfs.rb and push
+        if: ${{ steps.check-token.outputs.has_token == 'true' }}
         env:
-          COMMITTER_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          TAG: ${{ inputs.tag || needs.release-please.outputs.tag_name }}
+        run: |
+          URL="https://github.com/AtaCanYmc/rtfs/archive/refs/tags/${TAG}.tar.gz"
+          SHA=$(curl -fsSL "$URL" | sha256sum | awk '{print $1}')
+          sed -i -E "s|url \"https://github.com/AtaCanYmc/rtfs/archive/refs/tags/[^\"]+\"|url \"${URL}\"|" tap/Formula/rtfs.rb
+          sed -i -E "s|sha256 \"[a-f0-9]+\"|sha256 \"${SHA}\"|" tap/Formula/rtfs.rb
+          cd tap
+          if ! git diff --quiet Formula/rtfs.rb; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add Formula/rtfs.rb
+            git commit -m "rtfs ${TAG#v}"
+            git push origin HEAD:main
+          fi
