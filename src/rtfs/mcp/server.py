@@ -1,16 +1,16 @@
 from __future__ import annotations
 
-from dataclasses import asdict
 from typing import Any, Literal
 
-from rtfs.core.aggregator import ScriptAggregator
-from rtfs.core.cache import CacheBackend, make_cache_key
-from rtfs.core.models import Dialogue, ScriptDocument
-from rtfs.exporters.fdx_exp import export_fdx
-from rtfs.exporters.fountain_exp import export_fountain
-from rtfs.exporters.stats_exp import compute_stats
-
-MAX_SCENE_RANGE = 10
+from rtfs.core.cache import CacheBackend
+from rtfs.mcp.prompts import (
+    build_character_study_prompt,
+    build_draft_comparison_prompt,
+    build_script_coverage_prompt,
+    build_shot_list_prompt,
+    build_table_read_prompt,
+)
+from rtfs.mcp.service import DEFAULT_MAX_CACHED_DOCS, MAX_SCENE_RANGE, MCPService
 
 
 def _import_fastmcp() -> Any:
@@ -19,203 +19,6 @@ def _import_fastmcp() -> Any:
     except ImportError as exc:
         raise ImportError("MCP server requires the mcp extra: pip install pyrtfs[mcp]") from exc
     return FastMCP
-
-
-class MCPService:
-    """Progressive-disclosure screenplay tools with parsed ScriptDocument caching."""
-
-    def __init__(
-        self,
-        aggregator: ScriptAggregator | None = None,
-        cache: CacheBackend | str | None = None,
-    ) -> None:
-        self._owns_aggregator = aggregator is None
-        self.aggregator = aggregator or ScriptAggregator(cache=cache)
-        # In-process parsed AST cache keyed by (query_or_url, source) so consecutive
-        # tool calls (e.g. get_script_overview -> get_scenes) never re-parse.
-        self._parsed_docs: dict[str, ScriptDocument] = {}
-
-    async def _resolve_document(
-        self,
-        query_or_url: str,
-        source: str | None = None,
-    ) -> ScriptDocument:
-        effective_source = source or "all"
-        doc_key = make_cache_key(f"ast:{effective_source}", query_or_url.strip().lower())
-
-        if doc_key in self._parsed_docs:
-            return self._parsed_docs[doc_key]
-
-        cached_ast = await self.aggregator.cache.get(doc_key)
-        if cached_ast is not None:
-            doc = ScriptDocument.model_validate_json(cached_ast.decode("utf-8"))
-            self._parsed_docs[doc_key] = doc
-            return doc
-
-        doc = await self.aggregator.get(query_or_url, source=effective_source)
-        await self.aggregator.cache.set(
-            doc_key,
-            doc.model_dump_json().encode("utf-8"),
-        )
-        self._parsed_docs[doc_key] = doc
-        return doc
-
-    async def search_scripts(
-        self,
-        query: str,
-        allow_transcript: bool = False,
-        limit: int = 10,
-    ) -> list[dict[str, Any]]:
-        capped = max(1, min(limit, 50))
-        results = await self.aggregator.search(
-            query,
-            source="all",
-            allow_transcript=allow_transcript,
-        )
-        return [
-            {
-                "title": r.title,
-                "year": r.year,
-                "media_type": r.media_type,
-                "source": r.source,
-                "format": r.format,
-                "url": r.url,
-            }
-            for r in results[:capped]
-        ]
-
-    async def get_script_overview(
-        self,
-        query_or_url: str,
-        source: str | None = None,
-    ) -> dict[str, Any]:
-        doc = await self._resolve_document(query_or_url, source=source)
-        stats = compute_stats(doc, top_n=15)
-        meta = doc.metadata
-        return {
-            "metadata": {
-                "title": meta.title,
-                "year": meta.year,
-                "media_type": meta.media_type,
-                "writers": meta.writers,
-                "source": meta.source,
-                "format": meta.format,
-                "url": meta.url,
-            },
-            "total_scenes": len(doc.scenes),
-            "top_characters": [
-                {
-                    "character": c.character,
-                    "dialogue_turns": c.dialogue_turns,
-                    "word_count": c.word_count,
-                }
-                for c in stats.top_characters
-            ],
-            "scene_index": [
-                {
-                    "scene_number": s.scene_number,
-                    "heading": s.heading,
-                }
-                for s in doc.scenes
-            ],
-        }
-
-    async def get_scenes(
-        self,
-        query_or_url: str,
-        start_scene: int,
-        end_scene: int | None = None,
-        format: Literal["fountain", "json", "fdx"] = "fountain",
-    ) -> str | dict[str, Any]:
-        target_end = start_scene if end_scene is None else end_scene
-        if start_scene < 1 or target_end < start_scene:
-            raise ValueError(
-                f"Invalid scene range: start_scene={start_scene}, end_scene={target_end}. "
-                "Scene numbers are 1-indexed and end_scene must be >= start_scene."
-            )
-
-        requested_count = target_end - start_scene + 1
-        if requested_count > MAX_SCENE_RANGE:
-            raise ValueError(
-                f"Requested {requested_count} scenes ({start_scene}..{target_end}), "
-                f"which exceeds the maximum of {MAX_SCENE_RANGE} scenes per call. "
-                "Fetch a smaller range to protect context window limits."
-            )
-
-        doc = await self._resolve_document(query_or_url)
-        total = len(doc.scenes)
-        selected = [s for s in doc.scenes if start_scene <= s.scene_number <= target_end]
-        if not selected:
-            raise ValueError(
-                f"No scenes found in range {start_scene}..{target_end} (script has {total} scenes)."
-            )
-
-        sliced_doc = ScriptDocument(metadata=doc.metadata, scenes=selected)
-        if format == "json":
-            return {
-                "metadata": sliced_doc.metadata.model_dump(mode="json"),
-                "start_scene": selected[0].scene_number,
-                "end_scene": selected[-1].scene_number,
-                "total_scenes_in_script": total,
-                "scenes": [s.model_dump(mode="json") for s in selected],
-            }
-        if format == "fdx":
-            return export_fdx(sliced_doc)
-        return export_fountain(sliced_doc)
-
-    async def search_dialogue(
-        self,
-        query_or_url: str,
-        character: str | None = None,
-        keyword: str | None = None,
-        limit: int = 30,
-    ) -> list[dict[str, Any]]:
-        char_filter = (character or "").strip().lower()
-        kw_filter = (keyword or "").strip().lower()
-        if not char_filter and not kw_filter:
-            raise ValueError("At least one of 'character' or 'keyword' must be provided.")
-
-        capped = max(1, min(limit, 100))
-        doc = await self._resolve_document(query_or_url)
-        matches: list[dict[str, Any]] = []
-
-        for scene in doc.scenes:
-            for elem in scene.elements:
-                if not isinstance(elem, Dialogue):
-                    continue
-                if char_filter and char_filter not in elem.character.lower():
-                    continue
-                if kw_filter and kw_filter not in elem.lines.lower():
-                    continue
-                matches.append(
-                    {
-                        "scene_number": scene.scene_number,
-                        "heading": scene.heading,
-                        "character": elem.character,
-                        "modifiers": elem.modifiers,
-                        "parenthetical": elem.parenthetical,
-                        "lines": elem.lines,
-                    }
-                )
-                if len(matches) >= capped:
-                    return matches
-
-        return matches
-
-    async def get_script_stats(self, query_or_url: str) -> dict[str, Any]:
-        doc = await self._resolve_document(query_or_url)
-        stats = compute_stats(doc, top_n=15)
-        return asdict(stats)
-
-    async def get_full_fountain_resource(self, source: str, slug: str) -> str:
-        query = slug.replace("-", " ").strip()
-        doc = await self._resolve_document(query, source=source)
-        return export_fountain(doc)
-
-    async def close(self) -> None:
-        self._parsed_docs.clear()
-        if self._owns_aggregator:
-            await self.aggregator.close()
 
 
 _default_service: MCPService | None = None
@@ -230,6 +33,7 @@ def _get_service(cache: CacheBackend | str | None = None) -> MCPService:
 
 async def search_scripts(
     query: str,
+    source: str = "all",
     allow_transcript: bool = False,
     limit: int = 10,
     service: MCPService | None = None,
@@ -238,6 +42,7 @@ async def search_scripts(
     svc = service or _get_service()
     return await svc.search_scripts(
         query=query,
+        source=source,
         allow_transcript=allow_transcript,
         limit=limit,
     )
@@ -257,7 +62,8 @@ async def get_scenes(
     query_or_url: str,
     start_scene: int,
     end_scene: int | None = None,
-    format: Literal["fountain", "json", "fdx"] = "fountain",
+    format: Literal["fountain", "json", "fdx", "txt"] = "fountain",
+    source: str | None = None,
     service: MCPService | None = None,
 ) -> str | dict[str, Any]:
     """Return a single scene or inclusive scene range (max 10 scenes per call)."""
@@ -267,6 +73,7 @@ async def get_scenes(
         start_scene=start_scene,
         end_scene=end_scene,
         format=format,
+        source=source,
     )
 
 
@@ -275,6 +82,7 @@ async def search_dialogue(
     character: str | None = None,
     keyword: str | None = None,
     limit: int = 30,
+    source: str | None = None,
     service: MCPService | None = None,
 ) -> list[dict[str, Any]]:
     """Filter dialogue turns in a script by character name and/or keyword."""
@@ -284,16 +92,118 @@ async def search_dialogue(
         character=character,
         keyword=keyword,
         limit=limit,
+        source=source,
+    )
+
+
+async def search_action(
+    query_or_url: str,
+    keyword: str,
+    limit: int = 30,
+    source: str | None = None,
+    service: MCPService | None = None,
+) -> list[dict[str, Any]]:
+    """Search action lines in a script by keyword."""
+    svc = service or _get_service()
+    return await svc.search_action(
+        query_or_url=query_or_url,
+        keyword=keyword,
+        limit=limit,
+        source=source,
+    )
+
+
+async def get_character_profile(
+    query_or_url: str,
+    character: str,
+    sample_limit: int = 5,
+    source: str | None = None,
+    service: MCPService | None = None,
+) -> dict[str, Any]:
+    """Return turns, word count, scene appearances, modifiers, and co-occurring characters."""
+    svc = service or _get_service()
+    return await svc.get_character_profile(
+        query_or_url=query_or_url,
+        character=character,
+        sample_limit=sample_limit,
+        source=source,
     )
 
 
 async def get_script_stats(
     query_or_url: str,
+    source: str | None = None,
     service: MCPService | None = None,
 ) -> dict[str, Any]:
     """Compute scene breakdown, INT/EXT ratio, dialogue-to-action ratio, and character stats."""
     svc = service or _get_service()
-    return await svc.get_script_stats(query_or_url=query_or_url)
+    return await svc.get_script_stats(query_or_url=query_or_url, source=source)
+
+
+async def get_production_breakdown(
+    query_or_url: str,
+    source: str | None = None,
+    service: MCPService | None = None,
+) -> dict[str, Any]:
+    """Compute production breakdown (locations, INT/EXT, character continuity, ~1pg/min)."""
+    svc = service or _get_service()
+    return await svc.get_production_breakdown(query_or_url=query_or_url, source=source)
+
+
+async def parse_local_script(
+    path: str,
+    ocr: bool = False,
+    service: MCPService | None = None,
+) -> dict[str, Any]:
+    """Parse a local screenplay file offline, cache its AST, and return its overview."""
+    svc = service or _get_service()
+    return await svc.parse_local_script(path=path, ocr=ocr)
+
+
+async def search_scenes_semantic(
+    query_or_url: str,
+    query: str,
+    top_k: int = 5,
+    source: str | None = None,
+    service: MCPService | None = None,
+) -> list[dict[str, Any]]:
+    """Semantic scene search, capped at 10 scenes."""
+    svc = service or _get_service()
+    return await svc.search_scenes_semantic(
+        query_or_url=query_or_url,
+        query=query,
+        top_k=top_k,
+        source=source,
+    )
+
+
+async def diff_scripts(
+    query_or_url_a: str,
+    query_or_url_b: str,
+    source_a: str | None = None,
+    source_b: str | None = None,
+    service: MCPService | None = None,
+) -> str:
+    """Compare two scripts at the scene and normalized dialogue level."""
+    svc = service or _get_service()
+    return await svc.diff_scripts(
+        query_or_url_a=query_or_url_a,
+        query_or_url_b=query_or_url_b,
+        source_a=source_a,
+        source_b=source_b,
+    )
+
+
+async def list_providers(service: MCPService | None = None) -> list[dict[str, Any]]:
+    """List active screenplay providers and their primary format."""
+    svc = service or _get_service()
+    return await svc.list_providers()
+
+
+async def get_cache_info(service: MCPService | None = None) -> dict[str, Any]:
+    """Return cache backend diagnostics and in-memory AST cache usage."""
+    svc = service or _get_service()
+    return await svc.get_cache_info()
 
 
 def create_mcp_server(
@@ -302,7 +212,7 @@ def create_mcp_server(
     port: int = 8000,
     service: MCPService | None = None,
 ) -> Any:
-    """Create and configure the FastMCP server instance with tools and resources."""
+    """Create and configure the FastMCP server instance with tools, resources, and prompts."""
     fastmcp_cls = _import_fastmcp()
     svc = service or MCPService(cache=cache)
     mcp = fastmcp_cls("rtfs", host=host, port=port)
@@ -310,12 +220,14 @@ def create_mcp_server(
     @mcp.tool()
     async def search_scripts(
         query: str,
+        source: str = "all",
         allow_transcript: bool = False,
         limit: int = 10,
     ) -> list[dict[str, Any]]:
         """Search across screenplay providers and return concise metadata."""
         return await svc.search_scripts(
             query=query,
+            source=source,
             allow_transcript=allow_transcript,
             limit=limit,
         )
@@ -333,7 +245,8 @@ def create_mcp_server(
         query_or_url: str,
         start_scene: int,
         end_scene: int | None = None,
-        format: Literal["fountain", "json", "fdx"] = "fountain",
+        format: Literal["fountain", "json", "fdx", "txt"] = "fountain",
+        source: str | None = None,
     ) -> str | dict[str, Any]:
         """Fetch a single scene or range of scenes (capped at 10 scenes per call)."""
         return await svc.get_scenes(
@@ -341,6 +254,7 @@ def create_mcp_server(
             start_scene=start_scene,
             end_scene=end_scene,
             format=format,
+            source=source,
         )
 
     @mcp.tool()
@@ -349,6 +263,7 @@ def create_mcp_server(
         character: str | None = None,
         keyword: str | None = None,
         limit: int = 30,
+        source: str | None = None,
     ) -> list[dict[str, Any]]:
         """Search dialogue lines by character name, keyword, or both."""
         return await svc.search_dialogue(
@@ -356,41 +271,112 @@ def create_mcp_server(
             character=character,
             keyword=keyword,
             limit=limit,
+            source=source,
         )
 
     @mcp.tool()
-    async def get_script_stats(query_or_url: str) -> dict[str, Any]:
+    async def search_action(
+        query_or_url: str,
+        keyword: str,
+        limit: int = 30,
+        source: str | None = None,
+    ) -> list[dict[str, Any]]:
+        """Search action/description lines by keyword."""
+        return await svc.search_action(
+            query_or_url=query_or_url,
+            keyword=keyword,
+            limit=limit,
+            source=source,
+        )
+
+    @mcp.tool()
+    async def get_character_profile(
+        query_or_url: str,
+        character: str,
+        sample_limit: int = 5,
+        source: str | None = None,
+    ) -> dict[str, Any]:
+        """Return character dialogue stats, scene numbers, modifiers, and co-occurring cast."""
+        return await svc.get_character_profile(
+            query_or_url=query_or_url,
+            character=character,
+            sample_limit=sample_limit,
+            source=source,
+        )
+
+    @mcp.tool()
+    async def get_script_stats(
+        query_or_url: str,
+        source: str | None = None,
+    ) -> dict[str, Any]:
         """Compute scene counts, INT/EXT breakdown, dialogue/action ratio, and character stats."""
-        return await svc.get_script_stats(query_or_url=query_or_url)
+        return await svc.get_script_stats(query_or_url=query_or_url, source=source)
+
+    @mcp.tool()
+    async def get_production_breakdown(
+        query_or_url: str,
+        source: str | None = None,
+    ) -> dict[str, Any]:
+        """Export production breakdown (locations, character continuity, ~1pg/min estimate)."""
+        return await svc.get_production_breakdown(query_or_url=query_or_url, source=source)
+
+    @mcp.tool()
+    async def parse_local_script(
+        path: str,
+        ocr: bool = False,
+    ) -> dict[str, Any]:
+        """Parse a local .pdf, .fdx, .fountain, .xml, .html, or .txt script offline."""
+        return await svc.parse_local_script(path=path, ocr=ocr)
 
     @mcp.tool()
     async def search_scenes_semantic(
         query_or_url: str,
         query: str,
         top_k: int = 5,
+        source: str | None = None,
     ) -> list[dict[str, Any]]:
         """Semantic scene search (e.g. 'argument in the rain'), capped at 10 scenes."""
-        from rtfs.core.semantic import search_scenes_semantic as _semantic_search
-
-        doc = await svc._resolve_document(query_or_url=query_or_url)
-        return _semantic_search(doc, query, top_k=top_k)
+        return await svc.search_scenes_semantic(
+            query_or_url=query_or_url,
+            query=query,
+            top_k=top_k,
+            source=source,
+        )
 
     @mcp.tool()
     async def diff_scripts(
         query_or_url_a: str,
         query_or_url_b: str,
+        source_a: str | None = None,
+        source_b: str | None = None,
     ) -> str:
-        """Compare two scripts at the scene and normalized dialogue level."""
-        from rtfs.core.diff import diff_documents
+        """Compare two scripts (remote or local) at the scene and normalized dialogue level."""
+        return await svc.diff_scripts(
+            query_or_url_a=query_or_url_a,
+            query_or_url_b=query_or_url_b,
+            source_a=source_a,
+            source_b=source_b,
+        )
 
-        doc_a = await svc._resolve_document(query_or_url=query_or_url_a)
-        doc_b = await svc._resolve_document(query_or_url=query_or_url_b)
-        return diff_documents(doc_a, doc_b) or "No scene or dialogue differences found."
+    @mcp.tool()
+    async def list_providers() -> list[dict[str, Any]]:
+        """List active screenplay providers and their formats."""
+        return await svc.list_providers()
+
+    @mcp.tool()
+    async def get_cache_info() -> dict[str, Any]:
+        """Return cache backend diagnostics and in-memory AST cache usage."""
+        return await svc.get_cache_info()
 
     @mcp.resource("rtfs://script/{source}/{slug}/fountain")
     async def script_fountain_resource(source: str, slug: str) -> str:
         """Full Fountain screenplay text resource for a given provider source and slug."""
         return await svc.get_full_fountain_resource(source=source, slug=slug)
+
+    @mcp.resource("rtfs://script/{source}/{slug}/overview")
+    async def script_overview_resource(source: str, slug: str) -> dict[str, Any]:
+        """Script metadata, top characters, and scene index resource."""
+        return await svc.get_overview_resource(source=source, slug=slug)
 
     @mcp.resource("rtfs://script/{source}/{slug}/scenes/{offset}/{limit}")
     async def script_scenes_chunk_resource(
@@ -400,26 +386,102 @@ def create_mcp_server(
         limit: int,
     ) -> str | dict[str, Any]:
         """Paginated scene chunk resource for bounded-context LLM workflows."""
-        return await svc.get_scenes(
-            query_or_url=f"{source}:{slug}",
-            start_scene=max(1, offset + 1),
-            end_scene=max(1, offset + limit),
+        return await svc.get_scenes_chunk_resource(
+            source=source,
+            slug=slug,
+            offset=offset,
+            limit=limit,
         )
 
     @mcp.resource("rtfs://script/{source}/{slug}/stats")
     async def script_stats_resource(source: str, slug: str) -> dict[str, Any]:
         """Scene, character, interaction matrix, and pacing analytics resource."""
-        return await svc.get_script_stats(query_or_url=f"{source}:{slug}")
+        return await svc.get_stats_resource(source=source, slug=slug)
+
+    @mcp.resource("rtfs://script/{source}/{slug}/breakdown")
+    async def script_breakdown_resource(source: str, slug: str) -> dict[str, Any]:
+        """Production breakdown resource (locations, cast continuity, ~1pg/min)."""
+        return await svc.get_breakdown_resource(source=source, slug=slug)
+
+    @mcp.resource("rtfs://schema/script-document")
+    async def script_document_schema_resource() -> dict[str, Any]:
+        """Canonical ScriptDocument JSON Schema."""
+        return svc.get_schema_resource()
+
+    @mcp.prompt()
+    def script_coverage(title_or_path: str) -> str:
+        """Studio-grade screenplay coverage and pacing audit workflow."""
+        return build_script_coverage_prompt(title_or_path)
+
+    @mcp.prompt()
+    def table_read(
+        title_or_path: str,
+        character: str,
+        start_scene: int = 1,
+        end_scene: int = 5,
+    ) -> str:
+        """Interactive line-by-line table read workflow."""
+        return build_table_read_prompt(
+            title_or_path=title_or_path,
+            character=character,
+            start_scene=start_scene,
+            end_scene=end_scene,
+        )
+
+    @mcp.prompt()
+    def shot_list(
+        title_or_path: str,
+        start_scene: int = 1,
+        end_scene: int = 5,
+    ) -> str:
+        """Pre-production stripboard and shot list generation workflow."""
+        return build_shot_list_prompt(
+            title_or_path=title_or_path,
+            start_scene=start_scene,
+            end_scene=end_scene,
+        )
+
+    @mcp.prompt()
+    def draft_comparison(draft_a: str, draft_b: str) -> str:
+        """Forensic screenplay draft comparison workflow."""
+        return build_draft_comparison_prompt(draft_a=draft_a, draft_b=draft_b)
+
+    @mcp.prompt()
+    def character_study(title_or_path: str, character: str) -> str:
+        """Deep character arc and voice study workflow."""
+        return build_character_study_prompt(title_or_path=title_or_path, character=character)
 
     return mcp
 
 
 def run_mcp_server(
-    transport: Literal["stdio", "sse"] = "stdio",
+    transport: Literal["stdio", "sse", "streamable-http"] = "stdio",
     host: str = "127.0.0.1",
     port: int = 8000,
     cache_url: str | None = None,
 ) -> None:
-    """Start the FastMCP server on stdio or sse without polluting stdout."""
+    """Start the FastMCP server on stdio, sse, or streamable-http without polluting stdout."""
     mcp = create_mcp_server(cache=cache_url, host=host, port=port)
     mcp.run(transport=transport)
+
+
+__all__ = [
+    "DEFAULT_MAX_CACHED_DOCS",
+    "MAX_SCENE_RANGE",
+    "MCPService",
+    "create_mcp_server",
+    "diff_scripts",
+    "get_cache_info",
+    "get_character_profile",
+    "get_production_breakdown",
+    "get_scenes",
+    "get_script_overview",
+    "get_script_stats",
+    "list_providers",
+    "parse_local_script",
+    "run_mcp_server",
+    "search_action",
+    "search_dialogue",
+    "search_scenes_semantic",
+    "search_scripts",
+]

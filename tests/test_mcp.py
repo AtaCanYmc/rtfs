@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -12,13 +13,28 @@ from rtfs.core.models import (
     ScriptMetadata,
     SearchResult,
 )
+from rtfs.mcp.prompts import (
+    _get_jinja_env,
+    build_character_study_prompt,
+    build_draft_comparison_prompt,
+    build_script_coverage_prompt,
+    build_shot_list_prompt,
+    build_table_read_prompt,
+)
 from rtfs.mcp.server import (
     MAX_SCENE_RANGE,
     MCPService,
     create_mcp_server,
+    diff_scripts,
+    get_cache_info,
+    get_character_profile,
+    get_production_breakdown,
     get_scenes,
     get_script_overview,
     get_script_stats,
+    list_providers,
+    parse_local_script,
+    search_action,
     search_dialogue,
     search_scripts,
 )
@@ -229,3 +245,144 @@ async def test_mcp_get_script_stats_and_resource() -> None:
     assert "INT. LOCATION 1 - NIGHT" in fountain_res
 
     await service.close()
+
+
+async def test_mcp_search_action_and_character_profile() -> None:
+    service, _ = _build_test_service()
+
+    action_hits = await search_action("The Matrix", keyword="scene 5", service=service)
+    assert len(action_hits) == 1
+    assert action_hits[0]["scene_number"] == 5
+    assert "Action in scene 5" in action_hits[0]["text"]
+
+    with pytest.raises(ValueError, match="non-empty"):
+        await search_action("The Matrix", keyword="   ", service=service)
+
+    profile = await get_character_profile(
+        "The Matrix",
+        character="neo",
+        sample_limit=3,
+        service=service,
+    )
+    assert profile["character"] == "NEO"
+    assert profile["total_turns"] == 12
+    assert profile["scene_count"] == 12
+    assert profile["modifiers"] == ["V.O."]
+    assert profile["co_occurring_characters"][0]["character"] == "MORPHEUS"
+    assert len(profile["sample_lines"]) == 3
+
+    with pytest.raises(ValueError, match="not found"):
+        await get_character_profile("The Matrix", character="AGENT SMITH", service=service)
+
+    await service.close()
+
+
+async def test_mcp_production_breakdown_and_resources() -> None:
+    service, _ = _build_test_service()
+
+    breakdown = await get_production_breakdown("The Matrix", service=service)
+    assert breakdown["title"] == "The Matrix"
+    assert breakdown["total_scenes"] == 12
+    assert len(breakdown["locations"]) == 12
+    assert "MORPHEUS" in breakdown["characters"]
+
+    overview_res = await service.get_overview_resource("scriptslug", "the-matrix")
+    assert overview_res["total_scenes"] == 12
+
+    chunk_res = await service.get_scenes_chunk_resource(
+        "scriptslug",
+        "the-matrix",
+        offset=0,
+        limit=2,
+    )
+    assert isinstance(chunk_res, str)
+    assert "INT. LOCATION 1 - NIGHT" in chunk_res
+    assert "EXT. LOCATION 2 - NIGHT" in chunk_res
+
+    stats_res = await service.get_stats_resource("scriptslug", "the-matrix")
+    assert stats_res["total_scenes"] == 12
+
+    breakdown_res = await service.get_breakdown_resource("scriptslug", "the-matrix")
+    assert breakdown_res["total_scenes"] == 12
+
+    schema_res = service.get_schema_resource()
+    assert schema_res["title"] == "ScriptDocument"
+    assert "scenes" in schema_res["properties"]
+
+    await service.close()
+
+
+async def test_mcp_parse_local_script_and_diff_scripts(tmp_path: Path) -> None:
+    draft_a = tmp_path / "draft_a.fountain"
+    draft_b = tmp_path / "draft_b.fountain"
+    draft_a.write_text(
+        "Title: Local Test\n\nINT. ROOM - DAY\n\nALICE\nHello world.\n",
+        encoding="utf-8",
+    )
+    draft_b.write_text(
+        "Title: Local Test\n\nINT. ROOM - DAY\n\nALICE\nHello revised world.\n",
+        encoding="utf-8",
+    )
+
+    service, _ = _build_test_service()
+
+    overview = await parse_local_script(str(draft_a), service=service)
+    assert overview["metadata"]["title"] == "Local Test"
+    assert overview["total_scenes"] == 1
+
+    txt_scene = await get_scenes(str(draft_a), start_scene=1, format="txt", service=service)
+    assert isinstance(txt_scene, str)
+    assert "Hello world." in txt_scene
+
+    diff_out = await diff_scripts(str(draft_a), str(draft_b), service=service)
+    assert "Hello" in diff_out
+
+    with pytest.raises(FileNotFoundError):
+        await parse_local_script(str(tmp_path / "missing.fountain"), service=service)
+
+    await service.close()
+
+
+async def test_mcp_providers_cache_info_and_lru_eviction(tmp_path: Path) -> None:
+    http = HttpClient()
+    cache = MemoryCacheBackend()
+    provider = _MockMatrixProvider(http, cache)
+    agg = ScriptAggregator(http=http, cache=cache, providers={"scriptslug": provider})
+    service = MCPService(aggregator=agg, max_cached_docs=2)
+
+    providers = await list_providers(service=service)
+    assert providers == [{"name": "scriptslug", "format": "screenplay"}]
+
+    for i in range(3):
+        p = tmp_path / f"s{i}.fountain"
+        p.write_text(f"INT. ROOM {i} - DAY\n\nAction {i}.\n", encoding="utf-8")
+        await parse_local_script(str(p), service=service)
+
+    info = await get_cache_info(service=service)
+    assert info["in_memory_ast_count"] == 2
+    assert info["in_memory_ast_capacity"] == 2
+
+    await service.close()
+
+
+def test_mcp_prompts_render() -> None:
+    assert "get_script_overview" in build_script_coverage_prompt("The Matrix")
+    assert "NEO" in build_table_read_prompt("The Matrix", "NEO", 1, 3)
+    assert "get_production_breakdown" in build_shot_list_prompt("The Matrix", 1, 4)
+    assert "diff_scripts" in build_draft_comparison_prompt("v1.fountain", "v2.fountain")
+    assert "get_character_profile" in build_character_study_prompt("The Matrix", "TRINITY")
+
+
+def test_mcp_prompts_missing_jinja2_raises_helpful_importerror(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _get_jinja_env.cache_clear()
+    monkeypatch.setitem(sys.modules, "jinja2", None)
+    try:
+        with pytest.raises(
+            ImportError,
+            match=r"MCP prompts require jinja2: pip install pyrtfs\[mcp\]",
+        ):
+            build_script_coverage_prompt("The Matrix")
+    finally:
+        _get_jinja_env.cache_clear()

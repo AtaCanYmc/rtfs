@@ -664,7 +664,7 @@ def breakdown_cmd(
 def mcp_cmd(
     transport: Annotated[
         str,
-        typer.Option("--transport", "-t", help="MCP transport: stdio|sse"),
+        typer.Option("--transport", "-t", help="MCP transport: stdio|sse|streamable-http"),
     ] = "stdio",
     host: Annotated[
         str,
@@ -688,8 +688,10 @@ def mcp_cmd(
 ) -> None:
     """Start the FastMCP server for progressive screenplay exploration."""
     transport_lower = transport.lower()
-    if transport_lower not in {"stdio", "sse"}:
-        err_console.print("[red]Error:[/red] Invalid transport. Choose from: stdio, sse")
+    if transport_lower not in {"stdio", "sse", "streamable-http"}:
+        err_console.print(
+            "[red]Error:[/red] Invalid transport. Choose from: stdio, sse, streamable-http"
+        )
         raise typer.Exit(code=2)
 
     resolved = _resolve_cache_url(cache_url, no_cache)

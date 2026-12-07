@@ -10,13 +10,23 @@
 - **HTTP API**: Optional FastAPI service (`rtfs serve`) with API-key auth, rate limiting, and Prometheus metrics.
 - **Security**: SSRF protection, host allowlists, DNS resolution pinning, and XXE-hardened XML parsing.
 
-## Installation
+## Installation & Optional Extras
 - `pip install pyrtfs` (or `pip install "pyrtfs[all]"`)
 - `uv tool install pyrtfs`
 - `brew install AtaCanYmc/tap/rtfs`
 - `docker compose up -d` (HTTP API with Redis cache)
+- **Extras**: `mcp` (`rtfs mcp`), `api` (`rtfs serve`), `redis` (`redis://` cache), `ocr` (`rtfs parse --ocr`), `semantic` (`fastembed` scene search), `tui` (`rtfs view`), `all`.
+
+## Environment Variables
+- `RTFS_CACHE_URL`: Cache backend URI (`disk://~/.cache/rtfs`, `redis://`, `rediss://`, `memory://`, `none://`).
+- `RTFS_API_KEYS` / `API_KEYS`: Comma-separated API keys for `rtfs serve`.
+- `RTFS_RATE_LIMIT`: Sliding-window requests per minute for `rtfs serve`.
+
+## Agent Skills Suite
+- [Skills Index](https://github.com/AtaCanYmc/rtfs/blob/main/skills/README.md): `rtfs`, `script-doctor`, `table-read`, `shot-list`, `draft-diff`, `script-corpus`.
 
 ## Documentation
+- [Documentation Hub](https://github.com/AtaCanYmc/rtfs/blob/main/docs/README.md)
 - [Core Architecture](https://github.com/AtaCanYmc/rtfs/blob/main/docs/core.md)
 - [Parsers](https://github.com/AtaCanYmc/rtfs/blob/main/docs/parsers.md)
 - [OCR & Scanned PDFs](https://github.com/AtaCanYmc/rtfs/blob/main/docs/ocr.md)

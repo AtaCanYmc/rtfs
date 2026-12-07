@@ -83,12 +83,17 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-## MCP Resources & Tools
+## MCP Resources, Tools & Prompts
 
-- **Tools**: `search_scripts`, `get_script_overview`, `get_scenes`, `search_dialogue`, `get_script_stats`.
-- **Resources**:
+- **Tools (12)**: `search_scripts`, `get_script_overview`, `get_scenes`, `search_dialogue`, `search_action`, `get_character_profile`, `get_script_stats`, `get_production_breakdown`, `parse_local_script`, `search_scenes_semantic`, `diff_scripts`, `list_providers`, `get_cache_info`.
+- **Resources (6)**:
   - `rtfs://script/{source}/{slug}/fountain`
+  - `rtfs://script/{source}/{slug}/overview`
   - `rtfs://script/{source}/{slug}/scenes/{offset}/{limit}`
+  - `rtfs://script/{source}/{slug}/stats`
+  - `rtfs://script/{source}/{slug}/breakdown`
+  - `rtfs://schema/script-document`
+- **Prompts (5)**: `script_coverage`, `table_read`, `shot_list`, `draft_comparison`, `character_study`.
 
 ## Companion Skills
 

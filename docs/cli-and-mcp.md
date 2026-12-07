@@ -22,6 +22,22 @@ This guide covers `rtfs.cli.main` and `rtfs.mcp.server`.
 
 ## 1. CLI Cookbook (`rtfs.cli.main`)
 
+| Command | Purpose | Mode |
+| :--- | :--- | :--- |
+| `rtfs search` | Search providers and rank screenplay candidates | Online |
+| `rtfs get` | Fetch, parse, filter, and export a screenplay | Online |
+| `rtfs parse` | Parse a local `.pdf`, `.fdx`, `.fountain`, `.xml`, `.html`, or `.txt` file | Offline |
+| `rtfs batch` | Batch fetch, parse, and export queries from a file | Online |
+| `rtfs stats` | Compute scene, INT/EXT, and character dialogue analytics | Online / Offline |
+| `rtfs diff` | Compare two local scripts at scene and dialogue level | Offline |
+| `rtfs breakdown` | Export production breakdown (locations, continuity, `~1pg/min`) | Offline |
+| `rtfs schema` | Print canonical `ScriptDocument` JSON Schema | Offline |
+| `rtfs view` | Open interactive Textual screenplay viewer (`pyrtfs[tui]`) | Offline |
+| `rtfs serve` | Start FastAPI HTTP server (`pyrtfs[api]`) | Online / Offline |
+| `rtfs mcp` | Start FastMCP server (`pyrtfs[mcp]`) | Online / Offline |
+| `rtfs doctor` | Check Python, cache backend, optional extras, and `tesseract` | Offline |
+| `rtfs cache` | Inspect (`info`) or clear (`clear`) the script cache | Offline |
+
 ### Search Providers (`rtfs search`)
 
 ```bash
@@ -159,6 +175,22 @@ rtfs mcp --transport sse --host 127.0.0.1 --port 8000 --cache-url "redis://local
 ```
 
 ## 2. Programmatic FastMCP Server & `MCPService` (`rtfs.mcp.server`)
+
+```mermaid
+sequenceDiagram
+    participant Agent as AI Agent
+    participant MCP as MCPService
+    participant Cache as CacheBackend / AST Cache
+    participant Agg as ScriptAggregator
+    Agent->>MCP: get_script_overview("The Matrix")
+    MCP->>Agg: fetch & parse (on cache miss)
+    Agg-->>MCP: ScriptDocument
+    MCP->>Cache: store AST
+    MCP-->>Agent: metadata, top characters, scene_index
+    Agent->>MCP: get_scenes("The Matrix", 1, 10)
+    MCP->>Cache: read cached AST
+    MCP-->>Agent: Fountain/JSON/FDX (max 10 scenes)
+```
 
 `MCPService` provides progressive-disclosure screenplay exploration for AI agents and caches parsed `ScriptDocument` ASTs both in-process and in the configured `CacheBackend` so sequential tool calls never re-download or re-parse the same script.
 
