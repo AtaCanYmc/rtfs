@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.1.11](https://github.com/AtaCanYmc/rtfs/compare/v0.1.10...v0.1.11) (2026-12-07)
+
+
+### Features
+
+* add read-only mode to FastMCP server, omitting filesystem tools for public demos ([2503c4d](https://github.com/AtaCanYmc/rtfs/commit/2503c4dc0759ee99841b3b78a3dcd65ad6768ba2))
+* add read-only option to FastMCP server and related tools ([059fcac](https://github.com/AtaCanYmc/rtfs/commit/059fcac48143c8b48753f069a6c51d41ac1d7437))
+* **docker-compose.yml:** add rtfs-mcp service with configuration for streaming transport ([dc42b79](https://github.com/AtaCanYmc/rtfs/commit/dc42b79f1234e0829435e6061ac29779a807d029))
+* **docs:** update README and index.html with npm installation instructions and badges ([137e9a5](https://github.com/AtaCanYmc/rtfs/commit/137e9a55631952a0a89fbaa5d61f17f4aa2b27f1))
+* enhance Pyodide integration with live parsing tests and update dependencies ([c1d489c](https://github.com/AtaCanYmc/rtfs/commit/c1d489ca0630e0e222e619f95250fd15e53d3b04))
+* **index.html:** add Skills Suite section with specialized screenplay workflows ([c2491ec](https://github.com/AtaCanYmc/rtfs/commit/c2491ec002fc6f3c1ece6cd4649de92695999c24))
+* **playground:** enhance WASM playground and update worker to use module type ([977908f](https://github.com/AtaCanYmc/rtfs/commit/977908f3e0f241adaad3d17ae789e329380268dc))
+
+
+### Documentation
+
+* **AGENTS.md:** update documentation for clarity and additional details on setup and structure ([90bbe5f](https://github.com/AtaCanYmc/rtfs/commit/90bbe5f36d540c59a48e797f3c4d86805176a1cd))
+* **ROADMAP.md:** add pre-launch checklist for Product Hunt release ([f3eb047](https://github.com/AtaCanYmc/rtfs/commit/f3eb047d82ec571be010685ddd31c03376093b3d))
+
 ## [0.1.10](https://github.com/AtaCanYmc/rtfs/compare/v0.1.9...v0.1.10) (2026-12-07)
 
 
