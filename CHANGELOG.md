@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.1.10](https://github.com/AtaCanYmc/rtfs/compare/v0.1.9...v0.1.10) (2026-12-07)
+
+
+### Features
+
+* **makefile:** add wasm build and smoke test targets for parser-wasm ([eec32a1](https://github.com/AtaCanYmc/rtfs/commit/eec32a13fc6ccecd780ee9ba2f3586febd063052))
+* **parser-wasm:** add CI workflow for TypeScript build and Playwright smoke tests ([7db9c90](https://github.com/AtaCanYmc/rtfs/commit/7db9c902ba6491748b7309e365c592ddc017b7b8))
+* **parser-wasm:** add WebAssembly screenplay parser and export functionalities ([5c56099](https://github.com/AtaCanYmc/rtfs/commit/5c560993261d29bec0bd17cd2c5a85ab31fb2688))
+* **parser-wasm:** rename package to @atacanymc/parser-wasm in Makefile, README, and CI configuration ([78bb45f](https://github.com/AtaCanYmc/rtfs/commit/78bb45fcfb3dc4c242b4a05d78f2c906b5a691b9))
+* **parser-wasm:** rename package to rtfs-parser-wasm in Makefile, README, and CI configuration ([ff91383](https://github.com/AtaCanYmc/rtfs/commit/ff913836222fa5dbacccd87a7d9fad90a0b25a26))
+
+
+### Documentation
+
+* update command and tool counts in index.html ([78963ff](https://github.com/AtaCanYmc/rtfs/commit/78963ff3344176c38dd0e449287f76b947dfbe65))
+* update roadmap for v2.1.0 and v3.0.0 targets and features ([216ecca](https://github.com/AtaCanYmc/rtfs/commit/216ecca7e701b1f8232c51193e817cd6ee912f5e))
+
 ## [0.1.9](https://github.com/AtaCanYmc/rtfs/compare/v0.1.8...v0.1.9) (2026-12-07)
 
 
