@@ -36,7 +36,7 @@
 | [AI Agent Skill & MCP](guides/skills.md) | `npx skills` installation, included skill suite, manual symlinks, and `claude_desktop_config.json` setup. |
 | [Plugin Developer Kit](guides/plugin-kit.md) | Single-file `BaseProvider` template and 15-minute `rtfs.providers` guide. |
 | [Live Web Playground](playground.html) | Client-side Pyodide WASM playground for `.fountain`, `.fdx`, and `.txt` scripts. |
-| [`@rtfs/parser-wasm`](../packages/parser-wasm/README.md) | Zero-backend WebAssembly (Pyodide) npm package for browser editors. |
+| [`@atacanymc/parser-wasm`](../packages/parser-wasm/README.md) | Zero-backend WebAssembly (Pyodide) npm package for browser editors. |
 | [Provider Index](providers-index.json) | Signed community provider registry (`CommunityProviderIndex`). |
 
 ## Workflows & Reference

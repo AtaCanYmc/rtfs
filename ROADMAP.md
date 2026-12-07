@@ -7,7 +7,7 @@
 | **MCP** | 16 tools (`compare_filmography`, `find_recurring_motifs`, `sample_coverage`), 6 resources, 5 Jinja2 prompts, `allowed_roots`, OTel spans, Registry publish | Resource subscriptions (`notifications/resources/updated`), OAuth 2.1 middleware for `streamable-http` |
 | **CLI** | 15 Typer commands (`export --pdf`, `patch --color`, `diff/breakdown --watch`), uniform `--json`, shell completion & Rich snapshots | `rtfs lint` screenplay formatter/continuity linter with SARIF output |
 | **Skills** | 9-skill suite (`rtfs`, `script-doctor`, `table-read`, `shot-list`, `draft-diff`, `script-corpus`, `tv-bible`, `pitch-deck`, `continuity-check`) | Automated multi-turn agent eval harness & storyboard skill pack |
-| **Package** | `pyrtfs` on PyPI (OIDC + PEP 740), wheel smoke tests, Homebrew tap bumps, `@rtfs/parser-wasm` scaffold | Automated npm publish for `@rtfs/parser-wasm` + Playwright browser WASM CI |
+| **Package** | `pyrtfs` on PyPI (OIDC + PEP 740), wheel smoke tests, Homebrew tap bumps, `@atacanymc/parser-wasm` scaffold | Automated npm publish for `@atacanymc/parser-wasm` + Playwright browser WASM CI |
 | **SDK** | Frozen `RTFSClient` v1, `ScriptDocument` v1 schema, `iter_batch_export`, `export_parquet`, `align_dialogue_to_srt`, `create_patch`/`apply_patch` | Note/comment round-trip (`[[note]]`/`<ScriptNote>`), GraphML export, Whisper/ASR dailies alignment |
 | **GitHub Repository** | CI matrix (3.11–3.13), `ruff`, `mypy`, `pytest`, Release Please, benchmark baselines, signed `providers-index.json` | Automated docs link-checker, `well-document` Markdown gate, Yjs/WebSocket writers' room sync |
 
@@ -102,7 +102,7 @@
 
 ## v2.0.0: Distributed Screenplay Platform
 
-- [x] **Ecosystem**: Official WebAssembly (`pyodide`) npm package (`@rtfs/parser-wasm`) for zero-backend browser editors (VS Code Web, Obsidian, Notion).
+- [x] **Ecosystem**: Official WebAssembly (`pyodide`) npm package (`@atacanymc/parser-wasm`) for zero-backend browser editors (VS Code Web, Obsidian, Notion).
 - [x] **Collaboration**: CRDT/patch-based screenplay revision history (`rtfs patch`) compatible with Final Draft revision colors (Blue, Pink, Yellow, Green).
 - [x] **Providers**: Signed community provider index with automated health probes and schema contract validation.
 
@@ -112,11 +112,11 @@
 
 - [ ] **MCP**: Streaming scene-level resource subscriptions (`notifications/resources/updated`) and multi-tenant OAuth 2.1 / bearer-token middleware for `streamable-http`.
 - [ ] **CLI**: `rtfs lint` screenplay formatting and continuity linter (configurable ruleset for scene headings, orphaned dual dialogue, and pacing thresholds) with SARIF output for GitHub Code Scanning.
-- [x] **Package**: Automated npm publishing for `@rtfs/parser-wasm` with TypeScript build and Playwright browser WASM smoke tests in CI.
+- [x] **Package**: Automated npm publishing for `@atacanymc/parser-wasm` with TypeScript build and Playwright browser WASM smoke tests in CI.
 - [ ] **SDK**: Fountain and FDX round-trip comment/note preservation (`[[note]]`, `<ScriptNote>`) and character-graph export to GraphML / Cytoscape JSON.
 
 ## v3.0.0: Multimodal Screenplay Studio
 
 - [ ] **Audio & Video Alignment**: Whisper/ASR transcript ingestion aligning raw dailies audio directly to `ScriptDocument` scenes and generating timecoded script supervisor logs.
 - [ ] **Storyboard & Pre-Vis**: Scene-to-shotlist structured JSON schema (`rtfs.storyboard.v1`) for downstream video/image generation pipelines and animatic tools.
-- [ ] **Real-Time Writers' Room**: WebSocket/Yjs CRDT sync bridge between `@rtfs/parser-wasm` browser editors and `rtfs serve` / `rtfs patch`.
+- [ ] **Real-Time Writers' Room**: WebSocket/Yjs CRDT sync bridge between `@atacanymc/parser-wasm` browser editors and `rtfs serve` / `rtfs patch`.

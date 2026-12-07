@@ -23,7 +23,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 def test_parser_wasm_package_exists() -> None:
     pkg_dir = REPO_ROOT / "packages" / "parser-wasm"
     pkg_json = json.loads((pkg_dir / "package.json").read_text(encoding="utf-8"))
-    assert pkg_json["name"] == "@rtfs/parser-wasm"
+    assert pkg_json["name"] == "@atacanymc/parser-wasm"
     assert (pkg_dir / "src" / "index.ts").is_file()
     assert (pkg_dir / "README.md").is_file()
 

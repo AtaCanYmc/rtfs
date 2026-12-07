@@ -83,10 +83,10 @@ skills-test: ## Verify agent skills frontmatter and MCP prompt parity
 wheel-test: ## Verify built wheel includes py.typed and MCP templates
 	$(PYTEST) tests/unit/test_wheel_contents.py -v
 
-wasm-build: ## Build @rtfs/parser-wasm TypeScript package
+wasm-build: ## Build @atacanymc/parser-wasm TypeScript package
 	cd packages/parser-wasm && npm install && npm run build
 
-wasm-smoke: ## Run Playwright browser WASM smoke test for @rtfs/parser-wasm
+wasm-smoke: ## Run Playwright browser WASM smoke test for @atacanymc/parser-wasm
 	cd packages/parser-wasm && npm run test:smoke
 
 check: lint format-check typecheck test ## Run all quality gates (ruff + format-check + mypy + pytest)

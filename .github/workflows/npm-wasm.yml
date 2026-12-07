@@ -46,7 +46,7 @@ jobs:
         run: npm run test:smoke
 
   publish-npm:
-    name: Publish @rtfs/parser-wasm via npm Trusted Publisher (OIDC)
+    name: Publish @atacanymc/parser-wasm via npm Trusted Publisher (OIDC)
     needs:
       - build-and-smoke
     if: ${{ github.event_name == 'release' || github.event_name == 'workflow_dispatch' }}
