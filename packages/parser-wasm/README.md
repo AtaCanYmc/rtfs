@@ -76,3 +76,24 @@ Every parser returns a strict `ScriptDocument` JSON object:
 | Fountain & FDX export | Yes | Yes |
 | PDF parsing & Tesseract OCR | No | Yes (`pymupdf`, `pyrtfs[ocr]`) |
 | Provider search & FastMCP server | No | Yes (`rtfs search`, `rtfs mcp`) |
+
+## Runtime Dependency
+
+`createRTFSParser()` installs `pyrtfs` from PyPI at runtime (micropip, `deps=False`), so the browser package always executes the **published** Python parser, not the source tree. A parser fix ships in a new PyPI release first; the npm package only changes the JS wrapper.
+
+## Testing
+
+```bash
+npm run build
+npm run test:smoke     # headless Chromium, fake Pyodide: JS wiring + result shape only
+npm run test:pyodide   # real Pyodide, real parsing: needs network
+```
+
+`test:pyodide` loads the PyPI release. To test a local parser change before it is published, build a wheel and point the test at it:
+
+```bash
+RTFS_WHEEL=/tmp/pyrtfs-0.1.11-py3-none-any.whl npm run test:pyodide
+```
+
+From the repo root, `make wasm-live` does exactly that using the current checkout.
+

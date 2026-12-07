@@ -15,10 +15,11 @@
 
 ## Pre-Launch Checklist (Dec 15 Product Hunt)
 
-- [ ] **Distribution Sync (`PyPI` + `homebrew-tap`)**: Verify latest `pyrtfs` release on PyPI and bump `AtaCanYmc/homebrew-tap` (`Formula/rtfs.rb`) to match so macOS users do not install stale `0.1.2`.
-- [ ] **Real Pyodide WASM Integration Test**: Add a live Pyodide test in `packages/parser-wasm` exercising real `parseFountain` and `parseFdx` parsing (beyond the mocked `smoke.mjs` wiring test) and verify `docs/playground.html` end-to-end.
-- [ ] **Agent Docs Single Source of Truth**: Replace stale `.github/copilot-instructions.md` rules with a concise pointer to `AGENTS.md`.
-- [ ] **Zero-Install Launch Surface**: Verify `docs/playground.html` live on GitHub Pages (`rtfs-parser-wasm`) and prepare an optional hosted read-only MCP endpoint for instant Product Hunt demos.
+- [x] **Distribution Sync (`PyPI` + `homebrew-tap`)**: PyPI latest is `0.1.10`; `AtaCanYmc/homebrew-tap` `main` is on `v0.1.10` with a matching SHA256 (`17fdf7fb…`). Local tap clones must `git pull`; no formula bump was needed.
+- [x] **Real Pyodide WASM Integration Test**: `packages/parser-wasm/tests/pyodide.mjs` (`make wasm-live`) runs real Pyodide against a wheel built from the checkout and asserts Fountain parse, FDX round-trip, and Fountain export. `docs/playground.html` was exercised live end-to-end (Diner sample → `ScriptDocument` AST).
+- [x] **Agent Docs Single Source of Truth**: `.github/copilot-instructions.md` now only points at `AGENTS.md`.
+- [x] **Zero-Install Launch Surface**: `docs/playground.html` is live and parses client-side; `rtfs mcp --read-only` (and `docker compose --profile mcp`) provides a filesystem-free hosted MCP surface for demos.
+- [ ] **Release gate before Pages deploy**: `docs/playground-worker.js` pins `rtfs-parser-wasm@0.1.10`, but npm only has `0.1.0`, so that pin 404s on jsDelivr. PyPI `0.1.10` also predates the lazy `selectolax` import in `parsers/transcript.py`, which breaks `.txt` parsing in WASM. Cut `0.1.11` (PyPI + npm) and let the worker pin follow the release, or repin to an existing npm version first.
 
 ---
 

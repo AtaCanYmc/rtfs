@@ -169,9 +169,9 @@ pip install "pyrtfs[all]"
 | `search_action` | `query_or_url`, `keyword`, `limit=30` | Search action/description lines by keyword. |
 | `get_character_profile` | `query_or_url`, `character`, `sample_limit=5` | Returns turns, word count, scene numbers, modifiers, and co-occurring cast. |
 | `get_production_breakdown` | `query_or_url`, `source=None` | Locations, `INT`/`EXT`, character continuity, and `~1pg/min` runtime estimate. |
-| `parse_local_script` | `path`, `ocr=False` | Parse local `.pdf`/`.fdx`/`.fountain`/`.html`/`.txt` offline with `allowed_roots` sandboxing and progress notifications. |
-| `compare_filmography` | `queries_or_paths`, `source=None` | Cross-script pacing, `INT`/`EXT`, and dialogue-to-action comparison. |
-| `find_recurring_motifs` | `queries_or_paths`, `min_scripts=2`, `top_n=20` | Detect recurring lexical motifs across multiple scripts. |
+| `parse_local_script` | `path`, `ocr=False` | Parse local `.pdf`/`.fdx`/`.fountain`/`.html`/`.txt` offline with `allowed_roots` sandboxing and progress notifications. Omitted with `--read-only`. |
+| `compare_filmography` | `queries_or_paths`, `source=None` | Cross-script pacing, `INT`/`EXT`, and dialogue-to-action comparison. Omitted with `--read-only`. |
+| `find_recurring_motifs` | `queries_or_paths`, `min_scripts=2`, `top_n=20` | Detect recurring lexical motifs across multiple scripts. Omitted with `--read-only`. |
 | `sample_coverage` | `query_or_url`, `max_tokens=800` | Generate screenplay coverage via MCP Sampling when supported by the client. |
 | `list_providers` / `get_cache_info` | — | List active providers and inspect cache backend diagnostics. |
 | `rtfs://script/{source}/{slug}/fountain` | `source`, `slug` | MCP resource returning the complete Fountain screenplay when a client explicitly attaches it. |
@@ -182,6 +182,16 @@ pip install "pyrtfs[all]"
 | `rtfs://schema/script-document` | — | Canonical `ScriptDocument` JSON Schema. |
 
 Built-in Jinja2 prompts (`script_coverage`, `table_read`, `shot_list`, `draft_comparison`, `character_study`), `allowed_roots` / `RTFS_MCP_ALLOWED_ROOTS` directory sandboxing, optional OpenTelemetry spans, and `stdio` / `sse` / `streamable-http` transports are included. See [skills/README.md](skills/README.md) for the 9-skill AI agent suite.
+
+### Hosted Read-Only Endpoint (demo surface)
+
+`--read-only` omits every tool that can touch the local filesystem (`parse_local_script`, `diff_scripts`, `compare_filmography`, `find_recurring_motifs`), leaving search, overview, scenes, dialogue, stats, and resources. That is the safe surface for a public demo:
+
+```bash
+rtfs mcp --transport streamable-http --read-only --host 0.0.0.0 --port 8001
+```
+
+`docker compose --profile mcp up -d` runs the same service from `docker-compose.yml`. Add `--read-only` there before exposing port `8001` publicly. The `mcp` extra is pinned to `mcp>=1.2.0,<2`; MCP 2.x renamed `mcp.server.fastmcp` to `mcp.server.mcpserver` and is not supported yet.
 
 ### Client Configuration (`claude_desktop_config.json` / Cursor)
 
@@ -395,11 +405,13 @@ rtfs/
 | `rtfs serve` | `--host` | `127.0.0.1` | Bind host for the HTTP API. Requires `pyrtfs[api]`. |
 | `rtfs serve` | `--port` | `8000` | Bind port for the HTTP API. |
 | `rtfs serve` | `--cache-url` | `None` | Cache backend URI. Overrides `RTFS_CACHE_URL`. |
-| `rtfs mcp` | `--transport`, `-t` | `stdio` | MCP transport protocol: `stdio` or `sse`. |
-| `rtfs mcp` | `--host` | `127.0.0.1` | Bind host when running SSE transport. |
-| `rtfs mcp` | `--port` | `8000` | Bind port when running SSE transport. |
+| `rtfs mcp` | `--transport`, `-t` | `stdio` | MCP transport protocol: `stdio`, `sse`, or `streamable-http`. |
+| `rtfs mcp` | `--host` | `127.0.0.1` | Bind host for network transports. |
+| `rtfs mcp` | `--port` | `8000` | Bind port for network transports. |
 | `rtfs mcp` | `--cache-url` | `None` | Cache backend URI. Overrides `RTFS_CACHE_URL`. |
 | `rtfs mcp` | `--no-cache` | `False` | Disable caching (`none://`). |
+| `rtfs mcp` | `--allowed-root` | `None` | Restrict local parsing to a directory (repeatable). |
+| `rtfs mcp` | `--read-only` | `False` | Omit tools that can touch the local filesystem (hosted demo). |
 
 ## Python SDK
 

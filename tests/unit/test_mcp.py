@@ -127,6 +127,23 @@ async def test_mcp_missing_dependency_raises_helpful_importerror(
         create_mcp_server(cache="memory://")
 
 
+async def test_mcp_read_only_omits_filesystem_tools() -> None:
+    filesystem_tools = {
+        "parse_local_script",
+        "diff_scripts",
+        "compare_filmography",
+        "find_recurring_motifs",
+    }
+    full = {tool.name for tool in await create_mcp_server(cache="memory://").list_tools()}
+    read_only_server = create_mcp_server(cache="memory://", read_only=True)
+    read_only = {tool.name for tool in await read_only_server.list_tools()}
+
+    assert filesystem_tools <= full
+    assert not (read_only & filesystem_tools)
+    assert "search_scripts" in read_only
+    assert len(read_only) == len(full) - len(filesystem_tools)
+
+
 async def test_mcp_search_scripts() -> None:
     service, _ = _build_test_service()
     results = await search_scripts("Matrix", limit=1, service=service)

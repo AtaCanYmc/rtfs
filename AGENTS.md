@@ -43,17 +43,18 @@ make check                 # lint -> format-check -> typecheck -> test (exact or
 - `make pyodide-test` (`tests/unit/test_pyodide_safe.py`): spawns a subprocess that blocks optional + core-heavy imports and asserts pure-Python parsers/exporters still import & run.
 - `make skills-test` (`tests/unit/test_skills_parity.py`): agent-skill frontmatter + MCP-prompt/fixture parity. `make wheel-test` (`tests/unit/test_wheel_contents.py`): built wheel contains `py.typed` and MCP templates.
 - `make wasm-build` / `make wasm-smoke`: build TS and run the Playwright WASM smoke test (see WASM section).
+- `make wasm-live`: build the TS package, build a `pyrtfs` wheel from this checkout, and run `tests/pyodide.mjs` in real Pyodide (needs network). This is the only check that proves actual Fountain/FDX parsing in WASM.
 - `make bench`: `scripts/benchmark.py`. `make bruno-test`: Bruno HTTP collection in `bruno/`, needs `rtfs serve` + `npx @usebruno/cli`. `make docker-up/down`: `docker compose` API + Redis. `make docs-serve`: static `docs/` on :8765. `make build`: `uv build`. `make clean`.
 - Running locally (not part of checks): `make mcp-stdio`, `make mcp-sse`, `make serve`, `make doctor`, `make cache-clear`. `rtfs doctor` checks Python, cache, extras, `tesseract`.
 
 ## CI / releases
 
 - `.github/workflows/ci.yml`: matrix Python **3.11/3.12/3.13**, `uv` install `-e ".[dev]"`, then `ruff check .`, **`ruff format --check .`**, `mypy src/rtfs`, `pytest -v --cov=rtfs --cov-report=xml` + Codecov. Local venv here is Python 3.14; support floor is 3.11. Mypy pins `python_version = 3.11`.
-- `.github/workflows/npm-wasm.yml` is **path-filtered** to `packages/parser-wasm/**` (+ the workflow file). It builds with Node 22, installs Chromium, runs the smoke test, and publishes to npm via OIDC trusted publisher on a GitHub `release` or `workflow_dispatch`.
+- `.github/workflows/npm-wasm.yml` is **path-filtered** to `packages/parser-wasm/**` + parser/exporter sources (and the workflow file). It builds with Node 22, installs Chromium, runs the smoke test **and the live Pyodide test against a wheel built from the checkout**, and publishes to npm via OIDC trusted publisher on a GitHub `release` or `workflow_dispatch`.
 - Releases are automated with **release-please** (`.github/workflows/release-please.yml`, `release-please-config.json`, `.release-please-manifest.json`, package `pyrtfs`). **Do not hand-edit `CHANGELOG.md`, bump `version`, or edit release tags**; use Conventional Commits. release-please extra-files: `pyproject.toml`, `src/rtfs/__init__.py`, `docs/index.html`, `server.json` (`$.version` and `$.packages[0].version`), and `packages/parser-wasm/package.json`.
 - `.pre-commit-config.yaml` runs trailing-whitespace/EOF/yaml/json/toml/large-file checks, `ruff` (`--fix`), `ruff-format`, and local `mypy src/rtfs`.
 - `.editorconfig` (LF, final newline, trim trailing ws; 4-space Python, 2-space other; 100 col; tabs in Makefile); `.gitattributes` LF + `*.pdf binary`; `.markdownlint.json` for docs. `.gitignore` excludes `.venv`, `.env*`, caches, `.idea`, `.vscode`, `.DS_Store`, `brag-output/`, and `packages/*/dist/`. See `CONTRIBUTING.md`, `.github/PULL_REQUEST_TEMPLATE/`, `.github/CODEOWNERS` (`@AtaCanYmc`).
-- `.github/copilot-instructions.md` exists but is **stale** (claims no format-check gate and pre-split test paths). Trust this file and CI config over it.
+- `.github/copilot-instructions.md` is now a short pointer to this file; it holds no independent rules.
 
 ## Commit & PR conventions (CONTRIBUTING.md)
 
@@ -66,15 +67,15 @@ Conventional Commits `<type>(<scope>): summary`, types `feat|fix|refactor|test|d
 - `parsers/`: `BaseParser`; `pdf_screenplay.py`->`parsers/pdf/`, `fdx.py`, `fountain.py`, `html_screenplay.py`, `transcript.py`. `parsers/base.py` shared scene-heading/transition/noise heuristics, `normalize_character_name`, `cluster_x_positions`.
 - `providers/`: `BaseProvider`, built-ins `imsdb`, `scriptslug`, `tvwriting`, `subslikescript`; plugin entry-point group `rtfs.providers`. `SOURCE_PRIORITY_BONUS` in `aggregator.py`.
 - `exporters/`: `json`, `jsonl`, `fountain`, `fdx`, `txt`, `stats`, `breakdown`, plus `pdf_exp.export_pdf` (PyMuPDF, used by `rtfs export --pdf`) and `parquet_exp.export_parquet` (library-only, lazy `pyarrow` import). `render_document` only handles `json,jsonl,fountain,txt,fdx`.
-- `mcp/` `MCPService`+`create_mcp_server` (FastMCP, lazily imported `mcp.server.fastmcp`; tools + `rtfs://` resources; `MAX_SCENE_RANGE=10`). `api/` `create_app` (FastAPI lazily imported; `/health`,`/metrics`,`/search`,`/parse`,`/stats`; `RTFS_API_KEYS`/`API_KEYS`, `RTFS_RATE_LIMIT`, `hmac.compare_digest`, sliding-window limiter; `/health`+`/metrics` stay public).
+- `mcp/` `MCPService`+`create_mcp_server` (FastMCP, lazily imported `mcp.server.fastmcp`; tools + `rtfs://` resources; `MAX_SCENE_RANGE=10`; `read_only=True`/`--read-only` omits the four filesystem-touching tools). `api/` `create_app` (FastAPI lazily imported; `/health`,`/metrics`,`/search`,`/parse`,`/stats`; `RTFS_API_KEYS`/`API_KEYS`, `RTFS_RATE_LIMIT`, `hmac.compare_digest`, sliding-window limiter; `/health`+`/metrics` stay public).
 - Root: `scripts/benchmark.py`, `skills/*/SKILL.md` (shipped agent skills), `docs/` (Pages site + `llms.txt`, `plugin-kit.md`, WASM playground), `bruno/`, `server.json`, `Dockerfile`, `docker-compose.yml`, `assets/`, `packages/parser-wasm/`.
 
 ## `packages/parser-wasm` (browser/WASM package)
 
 - `src/index.ts` exports `createRTFSParser(pyodide)` → `parseFountain/parseFdx/parseTranscript/exportFountain/exportFdx`.
-- It installs **`pyrtfs` from PyPI via micropip with `deps=False`** at runtime and imports `rtfs.*` from that install. **Local `src/rtfs` edits are not exercised by the WASM package** until a new PyPI release is out.
-- `tests/smoke.mjs` loads `dist/index.js` in headless Chromium but injects a **fake Pyodide** object; it verifies JS wiring/results shape only, not real parsing. A green `make wasm-smoke` does **not** validate parser correctness. `dist/` is gitignored, so build before smoke.
-- `docs/playground-worker.js` pins CDN imports `rtfs-parser-wasm@0.1.0` and Pyodide `v0.27.2`; bump those deliberately alongside the npm version.
+- It installs **`pyrtfs` from PyPI via micropip with `deps=False`** at runtime and imports `rtfs.*` from that install. **Local `src/rtfs` edits are not exercised by the WASM package** until a new PyPI release is out, and a bad release cannot be overwritten on PyPI — cut a patch release instead.
+- `tests/smoke.mjs` loads `dist/index.js` in headless Chromium but injects a **fake Pyodide** object; it verifies JS wiring/results shape only, not real parsing. `tests/pyodide.mjs` (`npm run test:pyodide`, `make wasm-live`) runs real Pyodide and asserts Fountain parse, FDX round-trip, and Fountain export; set `RTFS_WHEEL=/path/to/pyrtfs.whl` to test the checkout instead of PyPI.
+- `docs/playground-worker.js` pins CDN imports `rtfs-parser-wasm@<version>` and Pyodide `v0.27.2`. **Publish the npm version before deploying a worker pin that references it** (jsDelivr 404s unpublished versions), and keep the pin in sync with `packages/parser-wasm/package.json`. release-please rewrites this pin automatically; verify npm has the version before merging the release.
 - Package constraints: `"type": "module"`, ESM only, `tsc` emit (`strict`), no bundler, `publishConfig.provenance = true`.
 
 ## Core invariants (easy to break)
