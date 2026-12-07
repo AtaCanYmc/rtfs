@@ -49,3 +49,9 @@ Allowed types: `feat`, `fix`, `refactor`, `test`, `docs`, `ci`, `chore`.
 - [ ] `.venv/bin/pytest -v` passes all unit tests.
 - [ ] No live network calls occur during unit test execution.
 - [ ] Public models in `src/rtfs/core/models.py` retain `ConfigDict(strict=True)`.
+
+## Extending MCP (`src/rtfs/mcp/`)
+
+- **Tools**: Implement new methods on `MCPService` (`src/rtfs/mcp/service.py`) and register `@mcp.tool()` wrappers in `src/rtfs/mcp/server.py`. Preserve `MAX_SCENE_RANGE = 10` and `_validate_local_path` (`allowed_roots`) for any local file access.
+- **Prompts**: Add Jinja2 templates under `src/rtfs/mcp/templates/*.j2`, expose builders in `src/rtfs/mcp/prompts.py`, and register `@mcp.prompt()` in `server.py`.
+- **Verification**: Run `.venv/bin/pytest tests/test_mcp.py tests/test_skills_parity.py -v` and `.venv/bin/python scripts/benchmark.py --json`.

@@ -58,6 +58,9 @@ jobs:
       - name: Verify wheel contents (py.typed and MCP templates)
         run: .venv/bin/pytest tests/test_wheel_contents.py -v
 
+      - name: Record benchmark latency and memory baseline
+        run: .venv/bin/python scripts/benchmark.py --json > dist/benchmark-baseline.json
+
       - name: Upload distribution artifacts for PyPI job
         uses: actions/upload-artifact@v7
         with:

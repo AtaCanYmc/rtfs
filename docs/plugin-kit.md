@@ -56,3 +56,10 @@ Once installed (`pip install -e .`), `ScriptAggregator` discovers `my_archive` a
 ```bash
 rtfs search "Interstellar" --source my_archive
 ```
+
+## MCP Integration for Custom Providers
+
+Any provider registered under `[project.entry-points."rtfs.providers"]` is automatically discovered by `ScriptAggregator` and exposed through `MCPService`:
+
+- `list_providers` returns your plugin's `name` and `format`.
+- `search_scripts` and `get_script_overview` route queries to your plugin when `source="<provider_name>"` or `source="all"`.

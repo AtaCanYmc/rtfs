@@ -1,8 +1,11 @@
 from __future__ import annotations
 
 import asyncio
+import json
+import sys
 import tempfile
 import time
+import tracemalloc
 from pathlib import Path
 
 import pymupdf
@@ -104,9 +107,31 @@ async def bench_caches() -> list[tuple[str, float, float]]:
 
 
 if __name__ == "__main__":
-    print("=== Parser Benchmark ===")
-    for name, ms, status in bench_parsers():
-        print(f"{name}: {ms} ms/doc ({status})")
-    print("=== Cache Benchmark ===")
-    for name, w_ms, r_ms in asyncio.run(bench_caches()):
-        print(f"{name}: write={w_ms} ms, read={r_ms} ms")
+    tracemalloc.start()
+    parser_results = bench_parsers()
+    cache_results = asyncio.run(bench_caches())
+    _, peak_bytes = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
+    peak_kib = round(peak_bytes / 1024, 2)
+
+    if "--json" in sys.argv[1:]:
+        payload = {
+            "parsers": [
+                {"name": name, "ms_per_doc": ms, "status": status}
+                for name, ms, status in parser_results
+            ],
+            "caches": [
+                {"name": name, "write_ms": w_ms, "read_ms": r_ms}
+                for name, w_ms, r_ms in cache_results
+            ],
+            "peak_memory_kib": peak_kib,
+        }
+        print(json.dumps(payload, indent=2))
+    else:
+        print("=== Parser Benchmark ===")
+        for name, ms, status in parser_results:
+            print(f"{name}: {ms} ms/doc ({status})")
+        print("=== Cache Benchmark ===")
+        for name, w_ms, r_ms in cache_results:
+            print(f"{name}: write={w_ms} ms, read={r_ms} ms")
+        print(f"Peak memory: {peak_kib} KiB")
