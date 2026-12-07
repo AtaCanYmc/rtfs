@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.9](https://github.com/AtaCanYmc/rtfs/compare/v0.1.8...v0.1.9) (2026-12-07)
+
+
+### Bug Fixes
+
+* **mcp:** add mcp-name ownership marker to README for MCP Registry ([08b5339](https://github.com/AtaCanYmc/rtfs/commit/08b533946a04d65449711b9704c23c6e82dcfb6c))
+
 ## [0.1.8](https://github.com/AtaCanYmc/rtfs/compare/v0.1.7...v0.1.8) (2026-12-07)
 
 
