@@ -15,5 +15,29 @@ services:
     ports:
       - "8000:8000"
 
+  rtfs-mcp:
+    build: .
+    profiles: ["mcp"]
+    restart: unless-stopped
+    depends_on:
+      - redis
+    environment:
+      RTFS_CACHE_URL: redis://redis:6379/0
+    command:
+      [
+        "rtfs",
+        "mcp",
+        "--transport",
+        "streamable-http",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8001",
+        "--allowed-root",
+        "/app/scripts",
+      ]
+    ports:
+      - "8001:8001"
+
 volumes:
   redis_data:
