@@ -34,3 +34,8 @@ htmlcov/
 # Launch video render output (/brag skill)
 /brag-output/
 /brag-output-*/
+
+# Node / TypeScript WASM package
+node_modules/
+packages/*/dist/
+npm-debug.log*
