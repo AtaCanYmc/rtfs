@@ -2,14 +2,14 @@
 
 ## Product Track Matrix
 
-| Track | Current Baseline | v1.0.0 Target |
+| Track | Current Baseline | v2.1+ / v3.0 Target |
 | :--- | :--- | :--- |
-| **MCP** | FastMCP server (`stdio`/`sse`/`streamable-http`), 13 tools, 6 resources, 5 Jinja2 prompts, `allowed_roots`, progress notifications, Registry publish | Multi-script cross-reference tools, MCP Sampling, OpenTelemetry latency traces |
-| **CLI** | 13 Typer commands, uniform `--json` output, shell completion tests (`zsh`/`bash`/`fish`), Rich snapshot suite | Watch mode (`rtfs diff --watch`, `rtfs breakdown --watch`), formatted screenplay PDF export |
-| **Skills** | 6-skill suite (`rtfs`, `script-doctor`, `table-read`, `shot-list`, `draft-diff`, `script-corpus`), CI parity & multilingual evals | Domain packs (`tv-bible`, `pitch-deck`, `continuity-check`) with eval fixtures |
-| **Package** | `pyrtfs` on PyPI (OIDC + PEP 740), wheel `.j2`/`py.typed` smoke tests, automated Homebrew tap bumps | Official `@rtfs/parser-wasm` npm package for browser/editor extensions |
-| **SDK** | Frozen `RTFSClient` v1 contract, `ScriptDocument` v1 schema, streaming `iter_batch_export`, golden-file parser suite | Parquet/Arrow corpus exporter, deterministic subtitle/SRT dialogue alignment |
-| **GitHub Repository** | CI matrix (Python 3.11/3.12/3.13), `ruff`, `mypy`, `pytest`, Release Please, benchmark baselines, aligned docs | Automated docs link-checker, `well-document` Markdown gate, signed community provider index |
+| **MCP** | 16 tools (`compare_filmography`, `find_recurring_motifs`, `sample_coverage`), 6 resources, 5 Jinja2 prompts, `allowed_roots`, OTel spans, Registry publish | Resource subscriptions (`notifications/resources/updated`), OAuth 2.1 middleware for `streamable-http` |
+| **CLI** | 15 Typer commands (`export --pdf`, `patch --color`, `diff/breakdown --watch`), uniform `--json`, shell completion & Rich snapshots | `rtfs lint` screenplay formatter/continuity linter with SARIF output |
+| **Skills** | 9-skill suite (`rtfs`, `script-doctor`, `table-read`, `shot-list`, `draft-diff`, `script-corpus`, `tv-bible`, `pitch-deck`, `continuity-check`) | Automated multi-turn agent eval harness & storyboard skill pack |
+| **Package** | `pyrtfs` on PyPI (OIDC + PEP 740), wheel smoke tests, Homebrew tap bumps, `@rtfs/parser-wasm` scaffold | Automated npm publish for `@rtfs/parser-wasm` + Playwright browser WASM CI |
+| **SDK** | Frozen `RTFSClient` v1, `ScriptDocument` v1 schema, `iter_batch_export`, `export_parquet`, `align_dialogue_to_srt`, `create_patch`/`apply_patch` | Note/comment round-trip (`[[note]]`/`<ScriptNote>`), GraphML export, Whisper/ASR dailies alignment |
+| **GitHub Repository** | CI matrix (3.11–3.13), `ruff`, `mypy`, `pytest`, Release Please, benchmark baselines, signed `providers-index.json` | Automated docs link-checker, `well-document` Markdown gate, Yjs/WebSocket writers' room sync |
 
 ---
 
@@ -105,3 +105,18 @@
 - [x] **Ecosystem**: Official WebAssembly (`pyodide`) npm package (`@rtfs/parser-wasm`) for zero-backend browser editors (VS Code Web, Obsidian, Notion).
 - [x] **Collaboration**: CRDT/patch-based screenplay revision history (`rtfs patch`) compatible with Final Draft revision colors (Blue, Pink, Yellow, Green).
 - [x] **Providers**: Signed community provider index with automated health probes and schema contract validation.
+
+---
+
+## v2.1.0: Production & Ecosystem Automation
+
+- [ ] **MCP**: Streaming scene-level resource subscriptions (`notifications/resources/updated`) and multi-tenant OAuth 2.1 / bearer-token middleware for `streamable-http`.
+- [ ] **CLI**: `rtfs lint` screenplay formatting and continuity linter (configurable ruleset for scene headings, orphaned dual dialogue, and pacing thresholds) with SARIF output for GitHub Code Scanning.
+- [ ] **Package**: Automated npm publishing for `@rtfs/parser-wasm` with TypeScript build and Playwright browser WASM smoke tests in CI.
+- [ ] **SDK**: Fountain and FDX round-trip comment/note preservation (`[[note]]`, `<ScriptNote>`) and character-graph export to GraphML / Cytoscape JSON.
+
+## v3.0.0: Multimodal Screenplay Studio
+
+- [ ] **Audio & Video Alignment**: Whisper/ASR transcript ingestion aligning raw dailies audio directly to `ScriptDocument` scenes and generating timecoded script supervisor logs.
+- [ ] **Storyboard & Pre-Vis**: Scene-to-shotlist structured JSON schema (`rtfs.storyboard.v1`) for downstream video/image generation pipelines and animatic tools.
+- [ ] **Real-Time Writers' Room**: WebSocket/Yjs CRDT sync bridge between `@rtfs/parser-wasm` browser editors and `rtfs serve` / `rtfs patch`.
