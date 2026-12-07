@@ -612,7 +612,7 @@
               Built for the <span class="text-amberCinema">command line.</span>
             </h2>
             <p class="text-sm text-slateMuted leading-relaxed mb-7">
-              Run parallel async queries across every configured provider, filter by character or scene range, parse local PDFs and Final Draft files offline, batch-export corpora, or spin up a local FastMCP server over stdio.
+              Run 13 Typer commands across providers or offline local files (<code class="font-mono text-xs text-ivory">.pdf</code>, <code class="font-mono text-xs text-ivory">.fdx</code>, <code class="font-mono text-xs text-ivory">.fountain</code>, <code class="font-mono text-xs text-ivory">.html</code>, <code class="font-mono text-xs text-ivory">.txt</code>), emit uniform <code class="font-mono text-xs text-ivory">--json</code> output for scripts and CI, batch-export corpora, or launch a sandboxed FastMCP server.
             </p>
 
             <div class="space-y-2" role="group" aria-label="CLI preset commands">
@@ -653,6 +653,20 @@
               </figcaption>
               <pre id="term-screen" class="p-5 sm:p-6 font-mono text-[11.5px] sm:text-xs leading-[1.7] min-h-[370px] max-h-[420px] overflow-y-auto text-ivory/90 whitespace-pre"></pre>
             </figure>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+              <div class="p-3.5 rounded-md border border-hairline bg-charcoal/40">
+                <div class="font-mono text-[10px] uppercase tracking-wider text-amberCinema mb-1">13 Commands</div>
+                <p class="font-mono text-[11px] text-slateMuted leading-relaxed">search · get · parse · batch · stats · diff · breakdown · schema · serve · view · doctor · mcp · cache</p>
+              </div>
+              <div class="p-3.5 rounded-md border border-hairline bg-charcoal/40">
+                <div class="font-mono text-[10px] uppercase tracking-wider text-amberCinema mb-1">Uniform --json</div>
+                <p class="font-mono text-[11px] text-slateMuted leading-relaxed">Machine-readable JSON output across search, stats, breakdown, and doctor.</p>
+              </div>
+              <div class="p-3.5 rounded-md border border-hairline bg-charcoal/40">
+                <div class="font-mono text-[10px] uppercase tracking-wider text-amberCinema mb-1">Offline &amp; Multilingual</div>
+                <p class="font-mono text-[11px] text-slateMuted leading-relaxed">Zero-network local parsing with English (INT./EXT.) and Turkish (İÇ./DIŞ.) headings.</p>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -748,14 +762,13 @@
             </div>
             <h3 class="font-serif text-3xl text-ivory mb-3">Progressive Disclosure for AI Agents</h3>
             <p class="text-sm text-slateMuted leading-relaxed mb-5">
-              Full screenplays run 30,000+ tokens. Instead of flooding context windows, <code class="font-mono text-xs text-ivory">rtfs mcp</code> exposes 5 surgical tools so Claude Desktop, Cursor, and Claude Code navigate scripts scene-by-scene.
+              Full screenplays run 30,000+ tokens. <code class="font-mono text-xs text-ivory">rtfs mcp</code> exposes 13 tools, 6 resources, and 5 Jinja2 prompts with bounded LRU AST caching, <code class="font-mono text-xs text-ivory">allowed_roots</code> sandboxing, OCR/PDF progress notifications, and <code class="font-mono text-xs text-ivory">stdio</code> / <code class="font-mono text-xs text-ivory">sse</code> / <code class="font-mono text-xs text-ivory">streamable-http</code> transports.
             </p>
             <ul class="space-y-1.5 font-mono text-[11px] text-slateMuted">
-              <li class="flex items-center gap-2"><span class="text-vermilion">-&gt;</span><span class="text-ivory">search_scripts</span><span>Cross-provider discovery</span></li>
-              <li class="flex items-center gap-2"><span class="text-vermilion">-&gt;</span><span class="text-ivory">get_script_overview</span><span>Compact scene &amp; cast index</span></li>
-              <li class="flex items-center gap-2"><span class="text-vermilion">-&gt;</span><span class="text-ivory">get_scenes</span><span>Capped range in Fountain/JSON</span></li>
-              <li class="flex items-center gap-2"><span class="text-vermilion">-&gt;</span><span class="text-ivory">search_dialogue</span><span>Filter by character or keyword</span></li>
-              <li class="flex items-center gap-2"><span class="text-vermilion">-&gt;</span><span class="text-ivory">get_script_stats</span><span>INT/EXT &amp; dialogue analytics</span></li>
+              <li class="flex items-start gap-2"><span class="text-vermilion">-&gt;</span><span><span class="text-ivory">Core &amp; Search:</span> search_scripts, get_script_overview, get_scenes (max 10), search_dialogue, search_action, search_scenes_semantic</span></li>
+              <li class="flex items-start gap-2"><span class="text-vermilion">-&gt;</span><span><span class="text-ivory">Analysis &amp; Local:</span> get_character_profile, get_script_stats, get_production_breakdown, parse_local_script, diff_scripts, list_providers, get_cache_info</span></li>
+              <li class="flex items-start gap-2"><span class="text-vermilion">-&gt;</span><span><span class="text-ivory">Resources (6):</span> fountain, overview, scenes/{offset}/{limit}, stats, breakdown, rtfs://schema/script-document</span></li>
+              <li class="flex items-start gap-2"><span class="text-vermilion">-&gt;</span><span><span class="text-ivory">Jinja2 Prompts (5):</span> script_coverage, table_read, shot_list, draft_comparison, character_study</span></li>
             </ul>
           </div>
 
