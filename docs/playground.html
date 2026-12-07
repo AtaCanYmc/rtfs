@@ -249,7 +249,7 @@
 
     function getWorker() {
       if (worker) return worker;
-      worker = new Worker('playground-worker.js');
+      worker = new Worker('playground-worker.js', { type: 'module' });
       worker.onmessage = (e) => {
         const d = e.data;
         if (d.type === 'status') { badgeEl.textContent = d.message; return; }

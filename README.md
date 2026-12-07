@@ -166,9 +166,22 @@ pip install "pyrtfs[all]"
 | `get_script_stats` | `query_or_url` | Returns scene counts, `INT.` vs. `EXT.` breakdown, dialogue-to-action ratio, and character distribution. |
 | `search_scenes_semantic` | `query_or_url`, `query`, `top_k=5` | Ranks scenes by semantic similarity. Requires `pyrtfs[semantic]`; capped at 10 scenes per call. |
 | `diff_scripts` | `query_or_url_a`, `query_or_url_b` | Scene and normalized dialogue diff between two scripts. |
+| `search_action` | `query_or_url`, `keyword`, `limit=30` | Search action/description lines by keyword. |
+| `get_character_profile` | `query_or_url`, `character`, `sample_limit=5` | Returns turns, word count, scene numbers, modifiers, and co-occurring cast. |
+| `get_production_breakdown` | `query_or_url`, `source=None` | Locations, `INT`/`EXT`, character continuity, and `~1pg/min` runtime estimate. |
+| `parse_local_script` | `path`, `ocr=False` | Parse local `.pdf`/`.fdx`/`.fountain`/`.html`/`.txt` offline with `allowed_roots` sandboxing and progress notifications. |
+| `compare_filmography` | `queries_or_paths`, `source=None` | Cross-script pacing, `INT`/`EXT`, and dialogue-to-action comparison. |
+| `find_recurring_motifs` | `queries_or_paths`, `min_scripts=2`, `top_n=20` | Detect recurring lexical motifs across multiple scripts. |
+| `sample_coverage` | `query_or_url`, `max_tokens=800` | Generate screenplay coverage via MCP Sampling when supported by the client. |
+| `list_providers` / `get_cache_info` | — | List active providers and inspect cache backend diagnostics. |
 | `rtfs://script/{source}/{slug}/fountain` | `source`, `slug` | MCP resource returning the complete Fountain screenplay when a client explicitly attaches it. |
+| `rtfs://script/{source}/{slug}/overview` | `source`, `slug` | Script metadata, top characters, and scene index resource. |
 | `rtfs://script/{source}/{slug}/scenes/{offset}/{limit}` | `source`, `slug`, zero-indexed `offset`, `limit` | Paginated scene chunk resource for bounded-context workflows. |
 | `rtfs://script/{source}/{slug}/stats` | `source`, `slug` | Scene, character, interaction, and pacing analytics as JSON. |
+| `rtfs://script/{source}/{slug}/breakdown` | `source`, `slug` | Production breakdown resource as JSON. |
+| `rtfs://schema/script-document` | — | Canonical `ScriptDocument` JSON Schema. |
+
+Built-in Jinja2 prompts (`script_coverage`, `table_read`, `shot_list`, `draft_comparison`, `character_study`), `allowed_roots` / `RTFS_MCP_ALLOWED_ROOTS` directory sandboxing, optional OpenTelemetry spans, and `stdio` / `sse` / `streamable-http` transports are included. See [skills/README.md](skills/README.md) for the 9-skill AI agent suite.
 
 ### Client Configuration (`claude_desktop_config.json` / Cursor)
 
@@ -335,6 +348,9 @@ rtfs/
 | `rtfs search` | `--allow-transcript` | `False` | Include fallback subtitle transcripts from `subslikescript`. |
 | `rtfs search` | `--cache-url` | `None` | Cache backend URI (`disk://`, `redis://`, `memory://`, `none://`). Overrides `RTFS_CACHE_URL`. |
 | `rtfs search` | `--no-cache` | `False` | Disable caching (`none://`). Takes precedence over `--cache-url`. |
+| `rtfs search` | `--json` | `False` | Emit machine-readable JSON output (also supported on `stats`, `breakdown`, `doctor`). |
+| `rtfs export` | `<script_path> --pdf <out>` | Required | Render a local screenplay into a formatted US Letter PDF. |
+| `rtfs patch` | `<a_path> <b_path> --color` | `Blue` | Generate a Final Draft revision-color (`Blue\|Pink\|Yellow\|Green`) `ScreenplayPatch` JSON. |
 | `rtfs get` | `<query_or_url>` | Required | Title query string or direct script URL. |
 | `rtfs get` | `--format`, `-f` | `fountain` | Output format: `json`, `jsonl`, `fountain`, `txt`, `fdx`. |
 | `rtfs get` | `--output`, `-o` | `None` | Destination file path. Writes to `stdout` when omitted. |

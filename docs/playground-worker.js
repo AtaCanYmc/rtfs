@@ -1,30 +1,34 @@
-/* Pyodide Web Worker for rtfs Live Web Playground */
-/* global importScripts, loadPyodide */
+/* Pyodide Web Worker powered by rtfs-parser-wasm (npm) */
+import { loadPyodide } from "https://cdn.jsdelivr.net/pyodide/v0.27.2/full/pyodide.mjs";
+import { createRTFSParser } from "https://cdn.jsdelivr.net/npm/rtfs-parser-wasm@0.1.0/dist/index.js";
 
-let pyodideReady = null;
+let runtimeReady = null;
 
-async function ensurePyodide() {
-  if (pyodideReady) return pyodideReady;
-  pyodideReady = (async () => {
+async function ensureRuntime() {
+  if (runtimeReady) return runtimeReady;
+  runtimeReady = (async () => {
     self.postMessage({ type: "status", message: "Loading Pyodide WebAssembly..." });
-    importScripts("https://cdn.jsdelivr.net/pyodide/v0.27.2/full/pyodide.js");
     const pyodide = await loadPyodide();
-    self.postMessage({ type: "status", message: "Installing pydantic & pyrtfs (deps=False)..." });
+    self.postMessage({ type: "status", message: "Installing pydantic & rtfs-parser-wasm..." });
     await pyodide.loadPackage("micropip");
     const micropip = pyodide.pyimport("micropip");
     await micropip.install("pydantic");
-    await micropip.install("pyrtfs", { deps: false });
+    const rtfs = await createRTFSParser(pyodide);
+    await pyodide.runPythonAsync(`
+from dataclasses import asdict
+from rtfs.exporters.stats_exp import compute_stats, export_stats_mermaid
+    `);
     self.postMessage({ type: "ready" });
-    return pyodide;
+    return { pyodide, rtfs };
   })();
-  return pyodideReady;
+  return runtimeReady;
 }
 
 self.onmessage = async (event) => {
   const { id, type, content, format, title } = event.data || {};
   if (type === "init") {
     try {
-      await ensurePyodide();
+      await ensureRuntime();
     } catch (err) {
       self.postMessage({ id, ok: false, error: String(err) });
     }
@@ -33,46 +37,45 @@ self.onmessage = async (event) => {
 
   if (type === "parse") {
     try {
-      const pyodide = await ensurePyodide();
-      pyodide.globals.set("_rtfs_content", content || "");
-      pyodide.globals.set("_rtfs_format", format || "fountain");
-      pyodide.globals.set("_rtfs_title", title || "Untitled");
+      const { pyodide, rtfs } = await ensureRuntime();
+      const fmt = (format || "fountain").toLowerCase().strip ? (format || "fountain").toLowerCase().trim() : "fountain";
+      const safeTitle = title || "Untitled";
 
-      const resultJson = await pyodide.runPythonAsync(`
+      let doc;
+      if (fmt === "fdx") {
+        doc = await rtfs.parseFdx(content || "", safeTitle);
+      } else if (fmt === "txt") {
+        doc = await rtfs.parseTranscript(content || "", safeTitle);
+      } else {
+        doc = await rtfs.parseFountain(content || "", safeTitle);
+      }
+
+      const astJson = JSON.stringify(doc, null, 2);
+      const [fountain, fdx] = await Promise.all([
+        rtfs.exportFountain(astJson),
+        rtfs.exportFdx(astJson),
+      ]);
+
+      pyodide.globals.set("_rtfs_ast_json", astJson);
+      const analyticsJson = await pyodide.runPythonAsync(`
 import json
-from dataclasses import asdict
-from rtfs.core.models import RawScript, ScriptMetadata
-from rtfs.parsers.fountain import FountainParser
-from rtfs.parsers.fdx import FdxParser
-from rtfs.parsers.transcript import TranscriptParser
-from rtfs.exporters.json_exp import export_json
-from rtfs.exporters.fountain_exp import export_fountain
-from rtfs.exporters.fdx_exp import export_fdx
-from rtfs.exporters.stats_exp import compute_stats, export_stats_mermaid
+_doc = ScriptDocument.model_validate_json(_rtfs_ast_json)
+_stats = compute_stats(_doc)
+json.dumps({"stats": asdict(_stats), "mermaid": export_stats_mermaid(_stats)}, ensure_ascii=False)
+      `);
+      const analytics = JSON.parse(analyticsJson);
 
-meta = ScriptMetadata(title=_rtfs_title, source="playground", url="playground://local")
-fmt = _rtfs_format.lower().strip()
-if fmt == "fdx":
-    parser = FdxParser()
-    ctype = "fdx"
-elif fmt == "txt":
-    parser = TranscriptParser()
-    ctype = "text"
-else:
-    parser = FountainParser()
-    ctype = "fountain"
-
-doc = parser.parse(RawScript(content=_rtfs_content, content_type=ctype, metadata=meta))
-stats = compute_stats(doc)
-json.dumps({
-    "astJson": export_json(doc),
-    "fountain": export_fountain(doc),
-    "fdx": export_fdx(doc),
-    "stats": asdict(stats),
-    "mermaid": export_stats_mermaid(stats),
-}, ensure_ascii=False)
-`);
-      self.postMessage({ id, ok: true, result: JSON.parse(resultJson) });
+      self.postMessage({
+        id,
+        ok: true,
+        result: {
+          astJson,
+          fountain,
+          fdx,
+          stats: analytics.stats,
+          mermaid: analytics.mermaid,
+        },
+      });
     } catch (err) {
       self.postMessage({ id, ok: false, error: err && err.message ? err.message : String(err) });
     }
