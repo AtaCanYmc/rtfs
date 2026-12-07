@@ -1,6 +1,6 @@
 [← Back to root repository](../../README.md)
 
-# `@atacanymc/parser-wasm`
+# `rtfs-parser-wasm`
 
 Zero-backend WebAssembly (Pyodide) screenplay parser for browser-based editors (VS Code Web, Obsidian, Notion).
 
@@ -8,7 +8,7 @@ Zero-backend WebAssembly (Pyodide) screenplay parser for browser-based editors (
 
 ```ts
 import { loadPyodide } from "pyodide";
-import { createRTFSParser } from "@atacanymc/parser-wasm";
+import { createRTFSParser } from "rtfs-parser-wasm";
 
 const pyodide = await loadPyodide();
 const rtfs = await createRTFSParser(pyodide);

@@ -1,5 +1,5 @@
 {
-  "name": "@atacanymc/parser-wasm",
+  "name": "rtfs-parser-wasm",
   "version": "0.1.0",
   "description": "Zero-backend WebAssembly (Pyodide) screenplay parser for Fountain, Final Draft (.fdx), and transcripts.",
   "type": "module",
