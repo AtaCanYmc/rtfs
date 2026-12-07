@@ -14,7 +14,7 @@ MCP_PORT ?= 8000
 
 .PHONY: help venv install install-redis install-mcp install-all \
         lint format format-check typecheck test test-unit test-e2e test-fast cov \
-        bench bench-json bruno-test pyodide-test skills-test wheel-test check \
+        bench bench-json bruno-test pyodide-test skills-test wheel-test wasm-build wasm-smoke check \
         mcp-stdio mcp-sse mcp-http serve docker-up docker-down docs-serve doctor doctor-json cache-clear build clean
 
 help: ## Display available Make targets
@@ -82,6 +82,12 @@ skills-test: ## Verify agent skills frontmatter and MCP prompt parity
 
 wheel-test: ## Verify built wheel includes py.typed and MCP templates
 	$(PYTEST) tests/unit/test_wheel_contents.py -v
+
+wasm-build: ## Build @rtfs/parser-wasm TypeScript package
+	cd packages/parser-wasm && npm install && npm run build
+
+wasm-smoke: ## Run Playwright browser WASM smoke test for @rtfs/parser-wasm
+	cd packages/parser-wasm && npm run test:smoke
 
 check: lint format-check typecheck test ## Run all quality gates (ruff + format-check + mypy + pytest)
 
