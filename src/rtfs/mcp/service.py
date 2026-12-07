@@ -8,7 +8,7 @@ from collections.abc import Awaitable, Callable, Sequence
 from contextlib import AbstractContextManager, nullcontext
 from dataclasses import asdict
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, cast
 
 from rtfs.core.aggregator import ScriptAggregator, parse_file
 from rtfs.core.cache import CacheBackend, make_cache_key
@@ -64,7 +64,10 @@ def _start_span(name: str, attrs: dict[str, Any] | None = None) -> AbstractConte
         from opentelemetry import trace  # type: ignore[import-not-found]
     except ImportError:
         return nullcontext()
-    return trace.get_tracer("rtfs.mcp").start_as_current_span(name, attributes=attrs or {})
+    return cast(
+        AbstractContextManager[Any],
+        trace.get_tracer("rtfs.mcp").start_as_current_span(name, attributes=attrs or {}),
+    )
 
 
 class MCPService:

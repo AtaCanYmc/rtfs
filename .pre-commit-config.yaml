@@ -6,6 +6,10 @@ repos:
       - id: end-of-file-fixer
       - id: check-yaml
       - id: check-json
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: debug-statements
+      - id: detect-private-key
       - id: check-added-large-files
         args: ["--maxkb=1024"]
 
@@ -13,5 +17,14 @@ repos:
     rev: v0.9.10
     hooks:
       - id: ruff
-        args: [--fix]
+        args: [--fix, --exit-non-zero-on-fix]
       - id: ruff-format
+
+  - repo: local
+    hooks:
+      - id: mypy
+        name: mypy (src/rtfs)
+        entry: .venv/bin/mypy src/rtfs
+        language: system
+        types: [python]
+        pass_filenames: false
