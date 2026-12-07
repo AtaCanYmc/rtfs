@@ -7,6 +7,7 @@
 [![codecov](https://codecov.io/gh/AtaCanYmc/rtfs/graph/badge.svg)](https://codecov.io/gh/AtaCanYmc/rtfs)
 [![Pages](https://github.com/AtaCanYmc/rtfs/actions/workflows/pages.yml/badge.svg)](https://atacanymc.github.io/rtfs/)
 [![PyPI](https://img.shields.io/pypi/v/pyrtfs.svg)](https://pypi.org/project/pyrtfs/)
+[![npm](https://img.shields.io/npm/v/rtfs-parser-wasm?label=npm%20wasm)](https://www.npmjs.com/package/rtfs-parser-wasm)
 [![Homebrew](https://img.shields.io/badge/Homebrew-AtaCanYmc%2Ftap%2Frtfs-FBB040?logo=homebrew&logoColor=white)](https://github.com/AtaCanYmc/homebrew-tap/blob/main/Formula/rtfs.rb)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
