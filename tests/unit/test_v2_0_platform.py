@@ -17,7 +17,7 @@ from rtfs.providers.registry import (
     verify_provider_index,
 )
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 
 
 def test_parser_wasm_package_exists() -> None:

@@ -20,7 +20,7 @@ from rtfs.parsers.html_screenplay import HtmlScreenplayParser
 from rtfs.parsers.pdf_screenplay import PdfScreenplayParser
 from rtfs.parsers.transcript import TranscriptParser
 
-FIXTURES_DIR = Path(__file__).parent / "fixtures"
+FIXTURES_DIR = Path(__file__).resolve().parent.parent / "fixtures"
 
 
 def _make_metadata(fmt: str = "screenplay") -> ScriptMetadata:

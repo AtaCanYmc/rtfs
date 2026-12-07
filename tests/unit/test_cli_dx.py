@@ -45,7 +45,7 @@ def test_cli_doctor_command() -> None:
 
 
 def test_cli_schema_matches_pinned_v1_schema() -> None:
-    pinned = Path(__file__).resolve().parent.parent / "docs" / "schema.v1.json"
+    pinned = Path(__file__).resolve().parent.parent.parent / "docs" / "schema.v1.json"
     runner = CliRunner()
     result = runner.invoke(app, ["schema"])
     assert result.exit_code == 0

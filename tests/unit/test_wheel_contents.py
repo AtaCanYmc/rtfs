@@ -21,7 +21,7 @@ def test_wheel_includes_py_typed_and_mcp_templates(tmp_path: Path) -> None:
     if uv_bin is None:
         pytest.skip("uv binary is required to build wheel")
 
-    repo_root = Path(__file__).resolve().parent.parent
+    repo_root = Path(__file__).resolve().parent.parent.parent
     subprocess.run(
         [uv_bin, "build", "--wheel", "--out-dir", str(tmp_path)],
         cwd=repo_root,

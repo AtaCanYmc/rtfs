@@ -1,6 +1,6 @@
 # Parsers Module (`rtfs.parsers`)
 
-[← Back to Documentation Index](README.md)
+[← Back to Documentation Index](../README.md)
 
 This guide covers `rtfs.parsers.base`, `rtfs.parsers.pdf_screenplay`, `rtfs.parsers.html_screenplay`, `rtfs.parsers.transcript`, and `rtfs.parsers.fdx`.
 

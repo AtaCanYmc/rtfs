@@ -24,7 +24,7 @@ A suite of AI agent skills built on `rtfs` for screenplay analysis, coverage, ta
 npx skills add AtaCanYmc/rtfs
 ```
 
-Or see [Skills Guide](../docs/skills.md) for manual symlink and MCP setup.
+Or see [Skills Guide](../docs/guides/skills.md) for manual symlink and MCP setup.
 
 ## Verification & Parity
 

@@ -1,6 +1,6 @@
 # Exporters & Analytics Module (`rtfs.exporters`)
 
-[← Back to Documentation Index](README.md)
+[← Back to Documentation Index](../README.md)
 
 This guide covers `rtfs.exporters.fountain_exp`, `rtfs.exporters.json_exp`, `rtfs.exporters.fdx_exp`, and `rtfs.exporters.stats_exp`.
 

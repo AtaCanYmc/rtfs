@@ -1,6 +1,6 @@
 # Use Cases & Best Practices
 
-[Back to docs index](README.md)
+[Back to docs index](../README.md)
 
 ## Use Cases
 

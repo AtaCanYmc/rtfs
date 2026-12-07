@@ -1,6 +1,6 @@
 # CLI & FastMCP Server (`rtfs.cli` & `rtfs.mcp`)
 
-[← Back to Documentation Index](README.md)
+[← Back to Documentation Index](../README.md)
 
 This guide covers `rtfs.cli.main` and `rtfs.mcp.server`.
 
@@ -180,7 +180,7 @@ rtfs mcp --transport streamable-http --allowed-root ./scripts
 
 ## 2. Programmatic FastMCP Server & `MCPService` (`rtfs.mcp.server`)
 
-![rtfs Progressive-Disclosure MCP Sequence](diagrams/mcp-sequence.svg)
+![rtfs Progressive-Disclosure MCP Sequence](../diagrams/mcp-sequence.svg)
 
 `MCPService` provides progressive-disclosure screenplay exploration for AI agents and caches parsed `ScriptDocument` ASTs both in-process and in the configured `CacheBackend` so sequential tool calls never re-download or re-parse the same script.
 
@@ -329,4 +329,4 @@ rtfs doctor
 
 ## MCP Registry (`server.json`)
 
-The repository includes [`server.json`](../server.json) (`io.github.atacanymc/rtfs`) for one-click discovery in the official MCP Registry, Smithery, and Glama (`uvx pyrtfs mcp`).
+The repository includes [`server.json`](../../server.json) (`io.github.atacanymc/rtfs`) for one-click discovery in the official MCP Registry, Smithery, and Glama (`uvx pyrtfs mcp`).

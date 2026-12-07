@@ -11,7 +11,7 @@ from rtfs.parsers.fountain import FountainParser
 from rtfs.parsers.html_screenplay import HtmlScreenplayParser
 from rtfs.parsers.pdf_screenplay import PdfScreenplayParser
 
-FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures"
+FIXTURES_DIR = Path(__file__).resolve().parent.parent / "fixtures"
 
 
 def _meta(fmt: str = "screenplay") -> ScriptMetadata:

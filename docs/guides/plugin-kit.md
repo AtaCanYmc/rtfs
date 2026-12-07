@@ -1,6 +1,6 @@
 # Plugin Developer Kit (`rtfs.providers`)
 
-[Back to docs index](README.md)
+[Back to docs index](../README.md)
 
 Add a new screenplay archive to `rtfs` in under 15 minutes using the `rtfs.providers` entry-point registry.
 

@@ -7,7 +7,7 @@ from rtfs.core.models import RawScript, ScriptMetadata
 from rtfs.exporters.breakdown_exp import compute_breakdown
 from rtfs.parsers.fountain import FountainParser
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 SKILLS_DIR = REPO_ROOT / "skills"
 TEMPLATES_DIR = REPO_ROOT / "src" / "rtfs" / "mcp" / "templates"
 FIXTURES_DIR = REPO_ROOT / "tests" / "fixtures"

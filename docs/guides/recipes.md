@@ -1,6 +1,6 @@
 # Recipes
 
-[Back to docs index](README.md)
+[Back to docs index](../README.md)
 
 ## 1. Stream JSONL Corpora for ML / NLP Pipelines
 

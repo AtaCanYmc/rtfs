@@ -1,6 +1,6 @@
 # Core Modules: Models, HTTP, Cache & Aggregator
 
-[← Back to Documentation Index](README.md)
+[← Back to Documentation Index](../README.md)
 
 This guide covers `rtfs.core.models`, `rtfs.core.http`, `rtfs.core.cache`, and `rtfs.core.aggregator`.
 
@@ -11,7 +11,7 @@ This guide covers `rtfs.core.models`, `rtfs.core.http`, `rtfs.core.cache`, and `
 - [3. Pluggable Cache Layer (`rtfs.core.cache`)](#3-pluggable-cache-layer-rtfscorecache)
 - [4. Aggregator, Scene Filtering & Local Parsing (`rtfs.core.aggregator`)](#4-aggregator-scene-filtering--local-parsing-rtfscoreaggregator)
 
-![rtfs Core Request Pipeline](diagrams/core-pipeline.svg)
+![rtfs Core Request Pipeline](../diagrams/core-pipeline.svg)
 
 ## 1. Canonical AST Models (`rtfs.core.models`)
 

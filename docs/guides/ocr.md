@@ -1,6 +1,6 @@
 # OCR & Scanned PDFs (`pyrtfs[ocr]`)
 
-[Back to docs index](README.md)
+[Back to docs index](../README.md)
 
 `rtfs` detects image-only / scanned PDFs automatically and supports both a plug-and-play local Tesseract adapter (`pyrtfs[ocr]`) and custom `ocr_hook` callables.
 

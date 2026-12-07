@@ -1,6 +1,6 @@
 # Examples
 
-[Back to docs index](README.md)
+[Back to docs index](../README.md)
 
 Verified, runnable examples using a sample `.fountain` screenplay (`diner_v1.fountain`).
 

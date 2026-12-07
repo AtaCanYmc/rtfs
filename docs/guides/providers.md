@@ -1,6 +1,6 @@
 # Providers Module (`rtfs.providers`)
 
-[← Back to Documentation Index](README.md)
+[← Back to Documentation Index](../README.md)
 
 This guide covers `rtfs.providers.base`, `rtfs.providers.imsdb`, `rtfs.providers.scriptslug`, `rtfs.providers.tvwriting`, and `rtfs.providers.subslikescript`.
 

@@ -62,7 +62,7 @@ jobs:
         run: uv build
 
       - name: Verify wheel contents (py.typed and MCP templates)
-        run: .venv/bin/pytest tests/test_wheel_contents.py -v
+        run: .venv/bin/pytest tests/unit/test_wheel_contents.py -v
 
       - name: Record benchmark latency and memory baseline
         run: .venv/bin/python scripts/benchmark.py --json > benchmark-baseline.json

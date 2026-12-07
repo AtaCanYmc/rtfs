@@ -6,4 +6,4 @@ Documents the core `rtfs` agent skill ([`SKILL.md`](SKILL.md)) for AI coding ass
 
 ## Installation & Usage
 
-Install the skill from the repository root or copy `skills/rtfs/` into your agent's skills directory. See [Skills Guide](../../docs/skills.md) for supported clients and invocation details.
+Install the skill from the repository root or copy `skills/rtfs/` into your agent's skills directory. See [Skills Guide](../../docs/guides/skills.md) for supported clients and invocation details.

@@ -89,7 +89,7 @@
 ### GitHub Repository
 - [ ] Add a CI docs link-checker and `well-document` Markdown lint gate on pull requests.
 - [x] Track `scripts/benchmark.py` latency and memory baselines across releases.
-- [x] Keep `CONTRIBUTING.md` and `docs/plugin-kit.md` aligned with new provider and MCP extension points.
+- [x] Keep `CONTRIBUTING.md` and `docs/guides/plugin-kit.md` aligned with new provider and MCP extension points.
 
 ---
 

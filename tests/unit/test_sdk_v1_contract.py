@@ -44,7 +44,7 @@ def test_sdk_v1_public_api_contract() -> None:
 
 
 def test_script_document_schema_v1_parity() -> None:
-    schema_path = Path(__file__).resolve().parent.parent / "docs" / "schema.v1.json"
+    schema_path = Path(__file__).resolve().parent.parent.parent / "docs" / "schema.v1.json"
     assert schema_path.is_file()
     saved_schema = json.loads(schema_path.read_text(encoding="utf-8"))
     live_schema = ScriptDocument.model_json_schema()

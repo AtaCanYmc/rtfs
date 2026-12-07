@@ -59,7 +59,7 @@ curl -s http://127.0.0.1:8000/health
 curl -s http://127.0.0.1:8000/metrics | head
 ```
 
-The container installs the `api`, `redis`, and `ocr` extras and serves `/search`, `/parse`, `/stats`, and `/metrics` on port 8000. See [HTTP API Server](docs/api.md) for requests, API keys, and rate limits. To run the published image without building:
+The container installs the `api`, `redis`, and `ocr` extras and serves `/search`, `/parse`, `/stats`, and `/metrics` on port 8000. See [HTTP API Server](docs/guides/api.md) for requests, API keys, and rate limits. To run the published image without building:
 
 ```bash
 docker run -d --name rtfs-api -p 8000:8000 -e RTFS_CACHE_URL=memory:// ghcr.io/atacanymc/rtfs:latest
@@ -140,7 +140,7 @@ rtfs doctor
 3. **HTML Indentation & Tag Parsing (`HtmlScreenplayParser`)**: Extracts `<td class="scrtext"><pre>` blocks from IMSDb documents. Handles both `<b>`-delimited character cues and whitespace-indented scripts through 1D margin clustering.
 4. **Fountain (`FountainParser`)**: Parses title-page metadata, forced scene headings, transitions, character cues, parentheticals, and `^` dual dialogue into the same AST.
 5. **Transcript Normalization (`TranscriptParser`)**: Parses `SPEAKER: line` patterns and bracketed stage directions from HTML or plain-text transcripts into `ScriptDocument` scenes.
-6. **Scanned PDFs (`ScannedPdfError`)**: Detects image-only pages and raises `ScannedPdfError` unless `ocr_hook` or `--ocr` supplies extracted text. See [OCR & Scanned PDFs](docs/ocr.md).
+6. **Scanned PDFs (`ScannedPdfError`)**: Detects image-only pages and raises `ScannedPdfError` unless `ocr_hook` or `--ocr` supplies extracted text. See [OCR & Scanned PDFs](docs/guides/ocr.md).
 
 ## MCP Server
 
@@ -221,7 +221,7 @@ curl -s -X POST "http://127.0.0.1:8000/parse" \
 | `RTFS_API_KEYS` | Comma-separated keys accepted through `X-API-Key` or `Authorization: Bearer`. Unset disables auth for `/search`, `/parse`, and `/stats`. |
 | `RTFS_RATE_LIMIT` | Requests per minute per client. Default `60`, `0` disables the limiter. |
 
-`/health` and `/metrics` remain public when API keys are configured. Request and response details live in [HTTP API Server](docs/api.md).
+`/health` and `/metrics` remain public when API keys are configured. Request and response details live in [HTTP API Server](docs/guides/api.md).
 
 ## Caching
 
@@ -422,16 +422,16 @@ asyncio.run(main())
 
 Detailed runnable examples for every package module live under [`docs/`](docs/README.md):
 
-- **[Core Models, HTTP, Cache & Aggregator](docs/core.md)**: Strict Pydantic v2 AST construction, DNS-pinned `HttpClient`, `CacheBackend` implementations (`disk://`, `redis://`, `memory://`, `none://`), `ScriptAggregator`, `filter_scenes`, and `parse_file`.
-- **[Providers](docs/providers.md)**: Direct provider usage (`ScriptSlugProvider`, `TVWritingProvider`, `IMSDbProvider`, `SubsLikeScriptProvider`), domain allowlists, stopword-safe title similarity, and custom provider authoring.
-- **[Parsers](docs/parsers.md)**: `PdfScreenplayParser` with dual-column simultaneous dialogue detection, `FdxParser` (Final Draft XML), `FountainParser`, `HtmlScreenplayParser`, and `TranscriptParser`.
-- **[OCR & Scanned PDFs](docs/ocr.md)**: `ScannedPdfError`, the `pyrtfs[ocr]` Tesseract adapter, `rtfs parse --ocr`, and custom `ocr_hook` implementations.
-- **[Exporters & Analytics](docs/exporters.md)**: `export_fountain` (`^` dual dialogue), `export_fdx` (`<DualDialogue>`), `export_json`, streaming `export_jsonl`, plain text, `compute_stats`, and production breakdowns.
-- **[CLI & FastMCP Server](docs/cli-and-mcp.md)**: Full CLI command cookbook (`search`, `get`, `parse`, `diff`, `view`, `breakdown`, `batch`, `cache`, `stats`, `schema`, `doctor`, `serve`, `mcp`) and programmatic `MCPService` usage.
-- **[HTTP API Server](docs/api.md)**: Optional `pyrtfs[api]` FastAPI server (`rtfs serve`) with `/health`, `/metrics`, `/search`, `/parse`, and `/stats` endpoints, API-key auth, and rate limiting.
-- **[AI Agent Skill & MCP Setup](docs/skills.md)**: Install the `rtfs` agent skill via `npx skills add AtaCanYmc/rtfs` or configure `claude_desktop_config.json`.
-- **[Recipes](docs/recipes.md)**: Copy-paste workflows for streaming JSONL corpora, `rtfs diff`, scanned PDF OCR hooks, and `rtfs.providers` plugins.
-- **[Use Cases](docs/use-cases.md)**: LLM context bounding, corpus pipelines, script doctoring, and self-hosted deployment patterns.
+- **[Core Models, HTTP, Cache & Aggregator](docs/guides/core.md)**: Strict Pydantic v2 AST construction, DNS-pinned `HttpClient`, `CacheBackend` implementations (`disk://`, `redis://`, `memory://`, `none://`), `ScriptAggregator`, `filter_scenes`, and `parse_file`.
+- **[Providers](docs/guides/providers.md)**: Direct provider usage (`ScriptSlugProvider`, `TVWritingProvider`, `IMSDbProvider`, `SubsLikeScriptProvider`), domain allowlists, stopword-safe title similarity, and custom provider authoring.
+- **[Parsers](docs/guides/parsers.md)**: `PdfScreenplayParser` with dual-column simultaneous dialogue detection, `FdxParser` (Final Draft XML), `FountainParser`, `HtmlScreenplayParser`, and `TranscriptParser`.
+- **[OCR & Scanned PDFs](docs/guides/ocr.md)**: `ScannedPdfError`, the `pyrtfs[ocr]` Tesseract adapter, `rtfs parse --ocr`, and custom `ocr_hook` implementations.
+- **[Exporters & Analytics](docs/guides/exporters.md)**: `export_fountain` (`^` dual dialogue), `export_fdx` (`<DualDialogue>`), `export_json`, streaming `export_jsonl`, plain text, `compute_stats`, and production breakdowns.
+- **[CLI & FastMCP Server](docs/guides/cli-and-mcp.md)**: Full CLI command cookbook (`search`, `get`, `parse`, `diff`, `view`, `breakdown`, `batch`, `cache`, `stats`, `schema`, `doctor`, `serve`, `mcp`) and programmatic `MCPService` usage.
+- **[HTTP API Server](docs/guides/api.md)**: Optional `pyrtfs[api]` FastAPI server (`rtfs serve`) with `/health`, `/metrics`, `/search`, `/parse`, and `/stats` endpoints, API-key auth, and rate limiting.
+- **[AI Agent Skill & MCP Setup](docs/guides/skills.md)**: Install the `rtfs` agent skill via `npx skills add AtaCanYmc/rtfs` or configure `claude_desktop_config.json`.
+- **[Recipes](docs/guides/recipes.md)**: Copy-paste workflows for streaming JSONL corpora, `rtfs diff`, scanned PDF OCR hooks, and `rtfs.providers` plugins.
+- **[Use Cases](docs/guides/use-cases.md)**: LLM context bounding, corpus pipelines, script doctoring, and self-hosted deployment patterns.
 
 ## FAQ
 

@@ -13,8 +13,9 @@ MCP_HOST ?= 127.0.0.1
 MCP_PORT ?= 8000
 
 .PHONY: help venv install install-redis install-mcp install-all \
-        lint format format-check typecheck test test-fast cov bench bruno-test pyodide-test check \
-        mcp-stdio mcp-sse serve docker-up docker-down docs-serve doctor cache-clear build clean
+        lint format format-check typecheck test test-unit test-e2e test-fast cov \
+        bench bench-json bruno-test pyodide-test skills-test wheel-test check \
+        mcp-stdio mcp-sse mcp-http serve docker-up docker-down docs-serve doctor doctor-json cache-clear build clean
 
 help: ## Display available Make targets
 	@awk 'BEGIN {FS = ":.*##"; printf "\nUsage:\n  make \033[36m<target>\033[0m\n"} /^##@/ { printf "\n\033[1m%s\033[0m\n", substr($$0, 5) } /^[a-zA-Z0-9_-]+:.*?##/ { printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -52,6 +53,12 @@ typecheck: ## Run Mypy static type checker on src/rtfs
 test: ## Run full pytest suite with verbose output
 	$(PYTEST) -v
 
+test-unit: ## Run unit test suite (tests/unit)
+	$(PYTEST) tests/unit -v
+
+test-e2e: ## Run end-to-end test suite (tests/e2e)
+	$(PYTEST) tests/e2e -v
+
 test-fast: ## Run pytest suite stopping on first failure
 	$(PYTEST) -x -q
 
@@ -61,11 +68,20 @@ cov: ## Run pytest with terminal coverage report
 bench: ## Run parser and cache latency benchmarks
 	$(PYTHON) scripts/benchmark.py
 
+bench-json: ## Run benchmarks and emit JSON with peak memory
+	$(PYTHON) scripts/benchmark.py --json
+
 bruno-test: ## Run Bruno API collection tests against local rtfs serve
 	cd bruno && npx @usebruno/cli run --env local
 
 pyodide-test: ## Verify pure-Python Pyodide-safe imports without optional deps
-	$(PYTEST) tests/test_pyodide_safe.py -v
+	$(PYTEST) tests/unit/test_pyodide_safe.py -v
+
+skills-test: ## Verify agent skills frontmatter and MCP prompt parity
+	$(PYTEST) tests/unit/test_skills_parity.py -v
+
+wheel-test: ## Verify built wheel includes py.typed and MCP templates
+	$(PYTEST) tests/unit/test_wheel_contents.py -v
 
 check: lint format-check typecheck test ## Run all quality gates (ruff + format-check + mypy + pytest)
 
@@ -75,6 +91,9 @@ mcp-stdio: ## Run the FastMCP server over stdio transport
 
 mcp-sse: ## Run the FastMCP server over SSE transport (MCP_HOST, MCP_PORT)
 	$(RTFS) mcp --transport sse --host $(MCP_HOST) --port $(MCP_PORT)
+
+mcp-http: ## Run the FastMCP server over streamable-http transport
+	$(RTFS) mcp --transport streamable-http --host $(MCP_HOST) --port $(MCP_PORT)
 
 serve: ## Run the optional FastAPI HTTP server (pyrtfs[api])
 	$(RTFS) serve --host $(MCP_HOST) --port $(MCP_PORT)
@@ -91,6 +110,9 @@ docs-serve: ## Serve docs/ and Live WASM Playground locally on port 8765
 ##@ Utilities
 doctor: ## Check Python, cache config, optional extras, and tesseract binary
 	$(RTFS) doctor
+
+doctor-json: ## Emit doctor diagnostics as machine-readable JSON
+	$(RTFS) doctor --json
 
 cache-clear: ## Clear the local SQLite disk cache (~/.cache/rtfs)
 	rm -rf $(CACHE_DIR)

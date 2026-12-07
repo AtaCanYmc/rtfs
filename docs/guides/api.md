@@ -1,6 +1,6 @@
 # HTTP API Server (`pyrtfs[api]`)
 
-[Back to docs index](README.md)
+[Back to docs index](../README.md)
 
 `rtfs` includes an optional FastAPI microservice wrapper for self-hosted deployments.
 
