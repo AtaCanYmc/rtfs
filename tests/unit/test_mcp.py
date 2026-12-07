@@ -128,6 +128,8 @@ async def test_mcp_missing_dependency_raises_helpful_importerror(
 
 
 async def test_mcp_read_only_omits_filesystem_tools() -> None:
+    pytest.importorskip("mcp.server.fastmcp")
+
     filesystem_tools = {
         "parse_local_script",
         "diff_scripts",
