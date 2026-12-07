@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.8](https://github.com/AtaCanYmc/rtfs/compare/v0.1.7...v0.1.8) (2026-12-07)
+
+
+### Bug Fixes
+
+* **release:** match GitHub OIDC casing in server.json and guard homebrew tap bump ([518786d](https://github.com/AtaCanYmc/rtfs/commit/518786da4a6756af326dcc079cf68aa8db78a0c5))
+
 ## [0.1.7](https://github.com/AtaCanYmc/rtfs/compare/v0.1.6...v0.1.7) (2026-12-07)
 
 
