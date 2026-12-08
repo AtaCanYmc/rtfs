@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 from typing import Annotated, Any, Literal
 
@@ -187,8 +188,15 @@ class ParseResult(_StrictModel):
     diagnostics: list[ParseDiagnostic] = Field(default_factory=list)
     parser_name: str
     parser_version: str = "1.0"
+    native_v2: bool = False
     completeness: float | None = Field(default=None, ge=0.0, le=1.0)
     confidence: float | None = Field(default=None, ge=0.0, le=1.0)
+
+
+def make_deterministic_id(prefix: str, index: int, content: str) -> str:
+    """Create a deterministic SHA-256-based ID independent of UUID/time/PYTHONHASHSEED."""
+    digest = hashlib.sha256(f"{prefix}:{index}:{content}".encode()).hexdigest()[:12]
+    return f"{prefix}-{index}-{digest}"
 
 
 class DowngradeLoss(_StrictModel):
@@ -348,6 +356,27 @@ def serialize_v2_deterministic(doc: ScriptDocumentV2) -> str:
     return json.dumps(doc.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
 
 
+def _validate_span(span: SourceSpan | None, owner_id: str, errors: list[str]) -> None:
+    if span is None:
+        return
+    if (
+        span.line_start is not None
+        and span.line_end is not None
+        and span.line_end < span.line_start
+    ):
+        errors.append(f"Invalid line span on '{owner_id}': {span.line_start}..{span.line_end}")
+    if (
+        span.char_start is not None
+        and span.char_end is not None
+        and span.char_end < span.char_start
+    ):
+        errors.append(f"Invalid char span on '{owner_id}': {span.char_start}..{span.char_end}")
+    if span.bbox is not None:
+        x0, y0, x1, y1 = span.bbox
+        if x1 < x0 or y1 < y0:
+            errors.append(f"Invalid bbox on '{owner_id}': {span.bbox}")
+
+
 def validate_ast_v2(doc: ScriptDocumentV2) -> list[str]:
     errors: list[str] = []
     seen_ids: set[str] = set()
@@ -355,10 +384,18 @@ def validate_ast_v2(doc: ScriptDocumentV2) -> list[str]:
         if scene.id in seen_ids:
             errors.append(f"Duplicate scene id: {scene.id}")
         seen_ids.add(scene.id)
+        _validate_span(scene.span, scene.id, errors)
         for el in scene.elements:
             if el.id in seen_ids:
                 errors.append(f"Duplicate element id: {el.id}")
             seen_ids.add(el.id)
-            if isinstance(el, DualDialogueGroup) and len(el.turns) < 2:
-                errors.append(f"DualDialogueGroup '{el.id}' has fewer than 2 turns")
+            _validate_span(el.span, el.id, errors)
+            if isinstance(el, DualDialogueGroup):
+                if len(el.turns) < 2:
+                    errors.append(f"DualDialogueGroup '{el.id}' has fewer than 2 turns")
+                for turn in el.turns:
+                    if turn.id in seen_ids:
+                        errors.append(f"Duplicate nested turn id: {turn.id}")
+                    seen_ids.add(turn.id)
+                    _validate_span(turn.span, turn.id, errors)
     return errors

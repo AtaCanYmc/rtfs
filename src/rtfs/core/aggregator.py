@@ -24,7 +24,7 @@ from rtfs.core.models import (
     ScriptMetadata,
     SearchResult,
 )
-from rtfs.core.models_v2 import ParseResult, v1_to_v2
+from rtfs.core.models_v2 import ParseDiagnostic, ParseResult, v1_to_v2
 from rtfs.parsers.base import BaseParser, normalize_character_name
 from rtfs.parsers.fdx import FdxParser
 from rtfs.parsers.fountain import FountainParser
@@ -409,6 +409,10 @@ class ScriptAggregator:
         return parser.parse(raw)
 
     def parse_raw_v2(self, raw: RawScript) -> ParseResult:
+        if raw.content_type == "fountain":
+            from rtfs.parsers.fountain_v2 import FountainParserV2
+
+            return FountainParserV2().parse_v2(raw)
         parser = self._parsers.get(raw.content_type)
         if parser is None:
             raise UnsupportedFormatError(f"Unsupported content_type: {raw.content_type}")
@@ -416,7 +420,18 @@ class ScriptAggregator:
         doc_v2 = v1_to_v2(doc_v1)
         return ParseResult(
             document=doc_v2,
+            diagnostics=[
+                ParseDiagnostic(
+                    severity="info",
+                    code="v1_adapter_used",
+                    message=(
+                        f"Format '{raw.content_type}' parsed via v1 compatibility adapter; "
+                        "native v2 source spans are unavailable."
+                    ),
+                )
+            ],
             parser_name=type(parser).__name__,
+            native_v2=False,
             completeness=None,
         )
 
