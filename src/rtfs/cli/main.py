@@ -893,5 +893,61 @@ def mcp_cmd(
         raise typer.Exit(code=1) from exc
 
 
+@app.command()
+def lint(
+    file_path: Annotated[Path, typer.Argument(help="Path to local screenplay file.")],
+    fmt: Annotated[
+        str, typer.Option("--format", help="Output format: rich|json|sarif|github")
+    ] = "rich",
+    ignore: Annotated[
+        list[str] | None,
+        typer.Option("--ignore", help="Rule IDs to suppress (e.g. RTFS003)"),
+    ] = None,
+    max_dialogue_words: Annotated[int, typer.Option("--max-dialogue-words", min=1)] = 200,
+) -> None:
+    """Lint a local screenplay file and emit diagnostics."""
+    from rtfs.core.aggregator import parse_file
+    from rtfs.core.linter import (
+        LintConfig,
+        format_lint_github,
+        format_lint_json,
+        format_lint_sarif,
+        lint_document,
+    )
+
+    fmt_lower = fmt.lower().strip()
+    if fmt_lower not in {"rich", "json", "sarif", "github"}:
+        err_console.print(
+            "[red]Error:[/red] Invalid format. Choose from: rich, json, sarif, github"
+        )
+        raise typer.Exit(code=2)
+
+    try:
+        doc = parse_file(file_path)
+    except Exception as exc:
+        err_console.print(f"[red]Error:[/red] {exc}")
+        raise typer.Exit(code=1) from exc
+
+    cfg = LintConfig(disabled_rules=set(ignore or ()), max_dialogue_words=max_dialogue_words)
+    diags = lint_document(doc, config=cfg, file_path=str(file_path))
+
+    if fmt_lower == "json":
+        typer.echo(format_lint_json(diags))
+    elif fmt_lower == "sarif":
+        typer.echo(format_lint_sarif(diags))
+    elif fmt_lower == "github":
+        out = format_lint_github(diags)
+        if out:
+            typer.echo(out)
+    else:
+        if not diags:
+            console.print("[green]No lint issues found.[/green]")
+        for d in diags:
+            console.print(f"[{d.severity.upper()}] {d.rule_id}: {d.message}")
+
+    if any(d.severity == "error" for d in diags):
+        raise typer.Exit(code=1)
+
+
 if __name__ == "__main__":
     app()
