@@ -46,6 +46,10 @@
 | [Recipes](guides/recipes.md) | Copy-paste workflows for ML/NLP JSONL corpora, OCR hooks, draft diffing, and custom provider plugins. |
 | [Examples](guides/examples.md) | Verified CLI command runs and outputs for JSONL, FDX conversion, and `rtfs diff`. |
 | [Use Cases & Best Practices](guides/use-cases.md) | Recommended architectures, LLM context bounding, caching, and corpus tips. |
+| [Quick Start](quickstart.md) | 5-minute Python SDK and MCP setup, error catalog, and demo sequence. |
+| [Parser Capability Matrix](parser-capability-matrix.md) | Feature support and security guards across Fountain, FDX, PDF, HTML, and Transcript. |
+| [Production MCP Guide](mcp-production.md) | Transport security defaults, response byte budgets, and `server.json` configuration. |
+| [AST v2 ADR](adr-ast-v2.md) | Architecture decision record for `ScriptDocumentV2` ([`schema.v2.json`](schema.v2.json)). |
 | [llms.txt](llms.txt) | Machine-readable repository summary and documentation index for LLM agents. |
 
 ## Environment Variables
@@ -57,6 +61,7 @@
 | `API_KEYS` | Unset (open) | HTTP API (`rtfs serve`) | Fallback alias for `RTFS_API_KEYS`. |
 | `RTFS_RATE_LIMIT` | `60` | HTTP API (`rtfs serve`) | Sliding-window request limit per client key/IP per minute. |
 | `RTFS_MCP_ALLOWED_ROOTS` | Unset (unrestricted) | MCP (`rtfs mcp`) | Path-separated allowed root directories for local script parsing. |
+| `RTFS_METRICS_PUBLIC` | `true` | HTTP API (`rtfs serve`) | Set to `false` to require API-key auth and rate limiting on `/metrics`. |
 
 ## Distribution & Release Channels
 
