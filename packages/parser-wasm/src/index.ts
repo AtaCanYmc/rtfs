@@ -6,15 +6,79 @@ export interface PyodideLike {
   };
 }
 
+export interface ScriptMetadata {
+  title: string;
+  year?: number | null;
+  media_type?: "movie" | "tv";
+  writers?: string[];
+  source: string;
+  format?: "screenplay" | "transcript";
+  url: string;
+}
+
+export interface ActionElement {
+  type: "action";
+  text: string;
+}
+
+export interface DialogueElement {
+  type: "dialogue";
+  character: string;
+  parenthetical?: string | null;
+  lines: string;
+  dual?: boolean;
+}
+
+export interface TransitionElement {
+  type: "transition";
+  text: string;
+}
+
+export type SceneElement = ActionElement | DialogueElement | TransitionElement;
+
+export interface Scene {
+  scene_number: number;
+  heading: string;
+  location?: string | null;
+  time_of_day?: string | null;
+  elements: SceneElement[];
+}
+
+export interface ScriptDocument {
+  metadata: ScriptMetadata;
+  scenes: Scene[];
+}
+
+export class RTFSWasmError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "RTFSWasmError";
+  }
+}
+
+export interface RTFSWasmOptions {
+  maxInputBytes?: number;
+}
+
+export interface ParseOptions {
+  signal?: AbortSignal;
+}
+
 export interface RTFSWasmParser {
-  parseFountain(content: string, title?: string): Promise<Record<string, unknown>>;
-  parseFdx(xmlContent: string, title?: string): Promise<Record<string, unknown>>;
-  parseTranscript(content: string, title?: string): Promise<Record<string, unknown>>;
+  parseFountain(content: string, title?: string, opts?: ParseOptions): Promise<ScriptDocument>;
+  parseFdx(xmlContent: string, title?: string, opts?: ParseOptions): Promise<ScriptDocument>;
+  parseTranscript(content: string, title?: string, opts?: ParseOptions): Promise<ScriptDocument>;
   exportFountain(docJson: string): Promise<string>;
   exportFdx(docJson: string): Promise<string>;
 }
 
-export async function createRTFSParser(pyodide: PyodideLike): Promise<RTFSWasmParser> {
+const DEFAULT_MAX_INPUT_BYTES = 10 * 1024 * 1024;
+
+export async function createRTFSParser(
+  pyodide: PyodideLike,
+  options: RTFSWasmOptions = {},
+): Promise<RTFSWasmParser> {
+  const maxInputBytes = options.maxInputBytes ?? DEFAULT_MAX_INPUT_BYTES;
   await pyodide.loadPackage("micropip");
   await pyodide.runPythonAsync(`
 import importlib.util
@@ -47,7 +111,17 @@ from rtfs.exporters.fdx_exp import export_fdx
     contentType: string,
     content: string,
     title: string,
-  ): Promise<Record<string, unknown>> {
+    opts?: ParseOptions,
+  ): Promise<ScriptDocument> {
+    if (opts?.signal?.aborted) {
+      throw new RTFSWasmError("Parse aborted");
+    }
+    const byteLen = new TextEncoder().encode(content).byteLength;
+    if (byteLen > maxInputBytes) {
+      throw new RTFSWasmError(
+        `Input size (${byteLen} bytes) exceeds maxInputBytes (${maxInputBytes})`,
+      );
+    }
     pyodide.globals.set("_rtfs_input", content);
     pyodide.globals.set("_rtfs_title", title);
     const jsonStr = (await pyodide.runPythonAsync(`
@@ -55,16 +129,19 @@ meta = ScriptMetadata(title=_rtfs_title, source="wasm", url="wasm://local")
 doc = ${parserClass}().parse(RawScript(content=_rtfs_input, content_type="${contentType}", metadata=meta))
 doc.model_dump_json()
     `)) as string;
-    return JSON.parse(jsonStr) as Record<string, unknown>;
+    if (opts?.signal?.aborted) {
+      throw new RTFSWasmError("Parse aborted");
+    }
+    return JSON.parse(jsonStr) as ScriptDocument;
   }
 
   return {
-    parseFountain: (content, title = "Untitled") =>
-      runParse("FountainParser", "fountain", content, title),
-    parseFdx: (xmlContent, title = "Untitled") =>
-      runParse("FdxParser", "fdx", xmlContent, title),
-    parseTranscript: (content, title = "Untitled") =>
-      runParse("TranscriptParser", "text", content, title),
+    parseFountain: (content, title = "Untitled", opts) =>
+      runParse("FountainParser", "fountain", content, title, opts),
+    parseFdx: (xmlContent, title = "Untitled", opts) =>
+      runParse("FdxParser", "fdx", xmlContent, title, opts),
+    parseTranscript: (content, title = "Untitled", opts) =>
+      runParse("TranscriptParser", "text", content, title, opts),
     async exportFountain(docJson: string): Promise<string> {
       pyodide.globals.set("_rtfs_doc_json", docJson);
       return (await pyodide.runPythonAsync(

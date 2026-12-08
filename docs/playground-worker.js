@@ -12,7 +12,13 @@ async function ensureRuntime() {
     self.postMessage({ type: "status", message: "Installing pydantic & rtfs-parser-wasm..." });
     await pyodide.loadPackage("micropip");
     const micropip = pyodide.pyimport("micropip");
-    await micropip.install("pydantic");
+    try {
+      await micropip.install("pydantic");
+    } finally {
+      if (typeof micropip.destroy === "function") {
+        micropip.destroy();
+      }
+    }
     const rtfs = await createRTFSParser(pyodide);
     await pyodide.runPythonAsync(`
 from dataclasses import asdict
@@ -20,7 +26,10 @@ from rtfs.exporters.stats_exp import compute_stats, export_stats_mermaid
     `);
     self.postMessage({ type: "ready" });
     return { pyodide, rtfs };
-  })();
+  })().catch((err) => {
+    runtimeReady = null;
+    throw err;
+  });
   return runtimeReady;
 }
 
@@ -38,7 +47,7 @@ self.onmessage = async (event) => {
   if (type === "parse") {
     try {
       const { pyodide, rtfs } = await ensureRuntime();
-      const fmt = (format || "fountain").toLowerCase().strip ? (format || "fountain").toLowerCase().trim() : "fountain";
+      const fmt = String(format || "fountain").trim().toLowerCase();
       const safeTitle = title || "Untitled";
 
       let doc;
