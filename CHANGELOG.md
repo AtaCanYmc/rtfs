@@ -1,5 +1,39 @@
 # Changelog
 
+## [0.1.12](https://github.com/AtaCanYmc/rtfs/compare/v0.1.11...v0.1.12) (2026-12-08)
+
+
+### Features
+
+* **aggregator:** implement transcript policy and enhance search diagnostics ([9b63b48](https://github.com/AtaCanYmc/rtfs/commit/9b63b48441076a0e48c130213af4e584455decde))
+* **aggregator:** update completeness field to allow None value ([ca97b6b](https://github.com/AtaCanYmc/rtfs/commit/ca97b6b454e279ff69708c20edde221d9e866802))
+* **ast:** introduce ScriptDocumentV2 with enhanced structure and diagnostics ([8e5946c](https://github.com/AtaCanYmc/rtfs/commit/8e5946c57ab9c80319c396ceed2f30a3d0df7e37))
+* **cache:** implement LRU eviction and metrics for memory cache backend ([eca2fff](https://github.com/AtaCanYmc/rtfs/commit/eca2fff411376b777a73e3779d7e0549acb50e4f))
+* **ci:** add extras integration workflow for API and MCP testing ([03c6334](https://github.com/AtaCanYmc/rtfs/commit/03c6334b5c4317bcd32df3f663206191adbdae60))
+* **ci:** update CI configuration to support multiple OS and Python versions ([bc9ff3c](https://github.com/AtaCanYmc/rtfs/commit/bc9ff3c8064c4ed321d317f1617f9d68262ddb20))
+* **docs:** add quick start guide and consistency tests for documentation ([fc10230](https://github.com/AtaCanYmc/rtfs/commit/fc10230ff89b4ca8439fad20a4d649af3965d5f0))
+* **docs:** update README with new quick start guide, parser capability matrix, production MCP guide, and AST v2 ADR ([ab0912c](https://github.com/AtaCanYmc/rtfs/commit/ab0912c06d9eb6fc130b1123a3a375c34ab726ea))
+* **http:** enhance _parse_retry_after to handle HTTP date format and improve readability ([ca97b6b](https://github.com/AtaCanYmc/rtfs/commit/ca97b6b454e279ff69708c20edde221d9e866802))
+* **http:** enhance request handling with retry logic and response size limits ([86df667](https://github.com/AtaCanYmc/rtfs/commit/86df667b8dced7547422a3939f26126c8d99e972))
+* **intelligence:** implement character graph and narrative analysis features ([71f2b0b](https://github.com/AtaCanYmc/rtfs/commit/71f2b0b1284b87c7ffda4952f090dfe2055d7df7))
+* **linter:** add screenplay linting functionality with configurable rules and output formats ([f97b8db](https://github.com/AtaCanYmc/rtfs/commit/f97b8dbd39aa884edd0fccad435ca442d73925af))
+* **mcp:** add paginated scene retrieval and parse diagnostics with byte budget enforcement ([aa4f3e6](https://github.com/AtaCanYmc/rtfs/commit/aa4f3e6cd022f76fd1c985ab94c7e0d357b49c1f))
+* **parser:** enhance Fountain and FDX parsing with depth and size limits ([4832171](https://github.com/AtaCanYmc/rtfs/commit/483217182a4567c8fb642f20e8f4655718704e16))
+* **parser:** enhance parsing interfaces with options for input size and abort signal ([0bfc4cf](https://github.com/AtaCanYmc/rtfs/commit/0bfc4cfc8ff9273953f9f87081ade0bf8125245f))
+* **pdf:** enhance PdfWorkerManager to support closure and handle queued requests ([6bdf7d7](https://github.com/AtaCanYmc/rtfs/commit/6bdf7d73556156911f1aad3d47013441ba7404fe))
+* **pdf:** implement PdfWorkerManager for isolated PDF parsing with timeout and cancellation ([6f613ad](https://github.com/AtaCanYmc/rtfs/commit/6f613ade7941af1cb58d9970299c1b9651151787))
+* **server:** dynamically set API version based on package metadata ([bc9ff3c](https://github.com/AtaCanYmc/rtfs/commit/bc9ff3c8064c4ed321d317f1617f9d68262ddb20))
+* **service:** enforce read-only mode restrictions on filesystem access ([ca97b6b](https://github.com/AtaCanYmc/rtfs/commit/ca97b6b454e279ff69708c20edde221d9e866802))
+* **tests:** add tests for read-only mode and HTTP retry-after parsing ([ca97b6b](https://github.com/AtaCanYmc/rtfs/commit/ca97b6b454e279ff69708c20edde221d9e866802))
+* **tests:** replace direct TestClient import with dynamic import in test files ([f51e1a9](https://github.com/AtaCanYmc/rtfs/commit/f51e1a9cfc142f76c09d0b2785f0c5fbcfce0590))
+
+
+### Documentation
+
+* add design system reference ([5f3d007](https://github.com/AtaCanYmc/rtfs/commit/5f3d007c2076eb6ed9b1f7d66672232a7f8dd7ac))
+* DESIGN.md ([a4cbf7a](https://github.com/AtaCanYmc/rtfs/commit/a4cbf7af644f77012207d76aa00c4207f37300f5))
+* **roadmap:** close 0.1.11 release gate ([4bb0511](https://github.com/AtaCanYmc/rtfs/commit/4bb0511c285397d5557b97990a97bdc82c31e46c))
+
 ## [0.1.11](https://github.com/AtaCanYmc/rtfs/compare/v0.1.10...v0.1.11) (2026-12-07)
 
 
