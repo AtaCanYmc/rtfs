@@ -1,0 +1,42 @@
+{
+  "title": "Night Shift",
+  "writers": [
+    "Jane Doe"
+  ],
+  "scenes": [
+    {
+      "heading": "INT. SERVER ROOM - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "text": "LEDs blink in the dark."
+        },
+        {
+          "type": "dialogue",
+          "character": "ALICE",
+          "parenthetical": "quietly",
+          "text": "We are live."
+        },
+        {
+          "type": "dialogue",
+          "character": "BOB",
+          "dual": true,
+          "text": "Copy that."
+        },
+        {
+          "type": "transition",
+          "text": "CUT TO:"
+        }
+      ]
+    },
+    {
+      "heading": "EXT. ROOFTOP - DAWN",
+      "elements": [
+        {
+          "type": "action",
+          "text": "The city wakes up."
+        }
+      ]
+    }
+  ]
+}

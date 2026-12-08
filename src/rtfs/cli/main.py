@@ -949,5 +949,56 @@ def lint(
         raise typer.Exit(code=1)
 
 
+benchmark_app = typer.Typer(help="Run and compare offline screenplay parser benchmarks.")
+app.add_typer(benchmark_app, name="benchmark")
+
+
+@benchmark_app.command("run")
+def benchmark_run(
+    corpus_dir: Annotated[Path, typer.Option("--corpus", help="Benchmark corpus directory")] = Path(
+        "benchmarks/corpus"
+    ),
+    fmt: Annotated[str | None, typer.Option("--format", help="Filter by format")] = None,
+    language: Annotated[str | None, typer.Option("--language", help="Filter by language")] = None,
+    output: Annotated[Path | None, typer.Option("--output", help="Write JSON report")] = None,
+    markdown: Annotated[
+        Path | None, typer.Option("--markdown", help="Write Markdown summary")
+    ] = None,
+    repeats: Annotated[int, typer.Option("--repeats", min=1)] = 3,
+) -> None:
+    """Execute the versioned screenplay benchmark corpus offline."""
+    from rtfs.benchmark import render_markdown_report, run_benchmark
+
+    report = run_benchmark(
+        corpus_dir,
+        fmt_filter=fmt,
+        language_filter=language,
+        repeats=repeats,
+    )
+    md = render_markdown_report(report)
+    if output is not None:
+        output.write_text(report.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    if markdown is not None:
+        markdown.write_text(md, encoding="utf-8")
+    typer.echo(md)
+
+
+@benchmark_app.command("compare")
+def benchmark_compare(
+    baseline: Annotated[Path, typer.Argument(help="Baseline JSON report")],
+    current: Annotated[Path, typer.Argument(help="Current JSON report")],
+    max_drop: Annotated[float, typer.Option("--max-drop", min=0.0)] = 0.02,
+) -> None:
+    """Compare two benchmark JSON reports and fail on regressions beyond --max-drop."""
+    from rtfs.benchmark import BenchmarkReport, compare_reports
+
+    base_rep = BenchmarkReport.model_validate_json(baseline.read_text(encoding="utf-8"))
+    curr_rep = BenchmarkReport.model_validate_json(current.read_text(encoding="utf-8"))
+    cmp = compare_reports(base_rep, curr_rep, max_drop=max_drop)
+    typer.echo(cmp.model_dump_json(indent=2))
+    if not cmp.passed:
+        raise typer.Exit(code=1)
+
+
 if __name__ == "__main__":
     app()

@@ -1,0 +1,20 @@
+{
+  "title": "Gece Vardiyası",
+  "writers": [],
+  "scenes": [
+    {
+      "heading": "İÇ. İSTANBUL KAFE - GECE",
+      "elements": [
+        {
+          "type": "action",
+          "text": "Yağmur cama vurur."
+        },
+        {
+          "type": "dialogue",
+          "character": "ALİ",
+          "text": "Merhaba dünya."
+        }
+      ]
+    }
+  ]
+}

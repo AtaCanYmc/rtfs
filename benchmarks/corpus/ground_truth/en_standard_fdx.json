@@ -1,0 +1,20 @@
+{
+  "title": "en_standard_fdx",
+  "writers": [],
+  "scenes": [
+    {
+      "heading": "INT. LAB - DAY",
+      "elements": [
+        {
+          "type": "action",
+          "text": "A quiet room."
+        },
+        {
+          "type": "dialogue",
+          "character": "ALICE",
+          "text": "Ready."
+        }
+      ]
+    }
+  ]
+}

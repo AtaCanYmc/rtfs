@@ -1,0 +1,21 @@
+{
+  "title": "en_transcript",
+  "writers": [],
+  "scenes": [
+    {
+      "heading": "TRANSCRIPT",
+      "elements": [
+        {
+          "type": "dialogue",
+          "character": "ALICE",
+          "text": "Hello there."
+        },
+        {
+          "type": "dialogue",
+          "character": "BOB",
+          "text": "General Kenobi."
+        }
+      ]
+    }
+  ]
+}

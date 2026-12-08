@@ -1,0 +1,20 @@
+{
+  "title": "en_standard_pdf",
+  "writers": [],
+  "scenes": [
+    {
+      "heading": "INT. STUDIO - DAY",
+      "elements": [
+        {
+          "type": "action",
+          "text": "Camera rolls."
+        },
+        {
+          "type": "dialogue",
+          "character": "DIRECTOR",
+          "text": "Action!"
+        }
+      ]
+    }
+  ]
+}

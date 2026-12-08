@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0",
+  "corpus_version": "1.0.0",
+  "cases": [
+    {
+      "fixture_id": "en_standard_fountain",
+      "format": "fountain",
+      "language": "en",
+      "source_file": "fixtures/en_standard.fountain",
+      "ground_truth_file": "ground_truth/en_standard.json",
+      "difficulty": "medium",
+      "characteristics": [
+        "dual_dialogue",
+        "vo",
+        "scene_numbers"
+      ],
+      "sha256": "fbd065a9fca9281884f715f3a00e5595c5b4f46b2891b59e4e3b295b8a9d7359"
+    },
+    {
+      "fixture_id": "tr_multilingual_fountain",
+      "format": "fountain",
+      "language": "tr",
+      "source_file": "fixtures/tr_multilingual.fountain",
+      "ground_truth_file": "ground_truth/tr_multilingual.json",
+      "difficulty": "medium",
+      "characteristics": [
+        "turkish_headings",
+        "unicode"
+      ],
+      "sha256": "1ee094078e7cad11f403404557f60ccac52ba41386368f19dd67112542e8df30"
+    },
+    {
+      "fixture_id": "en_standard_fdx",
+      "format": "fdx",
+      "language": "en",
+      "source_file": "fixtures/en_standard.fdx",
+      "ground_truth_file": "ground_truth/en_standard_fdx.json",
+      "difficulty": "easy",
+      "characteristics": [
+        "fdx_v5"
+      ],
+      "sha256": "5aa63bfcf9e7b41150bc1bc9e7170f9ba708e8efc8e74866712e246c8bdc9323"
+    },
+    {
+      "fixture_id": "en_transcript",
+      "format": "text",
+      "language": "en",
+      "source_file": "fixtures/en_transcript.txt",
+      "ground_truth_file": "ground_truth/en_transcript.json",
+      "difficulty": "easy",
+      "characteristics": [
+        "transcript"
+      ],
+      "sha256": "5be09f6d021baee10de213ffcdc3ed7bc228ec0e4dc40ecd4e331bcac08a5ae4"
+    },
+    {
+      "fixture_id": "en_standard_pdf",
+      "format": "pdf",
+      "language": "en",
+      "source_file": "fixtures/en_standard.pdf",
+      "ground_truth_file": "ground_truth/en_standard_pdf.json",
+      "difficulty": "medium",
+      "characteristics": [
+        "pdf_layout"
+      ],
+      "sha256": "8f522c5056a4c4bef7f6b5aaea9f73ea6b8dea14cfef74d483aabc830a2669a1"
+    },
+    {
+      "fixture_id": "en_malformed_fdx",
+      "format": "fdx",
+      "language": "en",
+      "source_file": "fixtures/en_malformed.fdx",
+      "ground_truth_file": null,
+      "difficulty": "hard",
+      "characteristics": [
+        "malformed_xml"
+      ],
+      "expect_error": true,
+      "sha256": "7867b5bbbf648758a7a46f3560d99775857fb0d6fb0911484b6361e03fec6c59"
+    },
+    {
+      "fixture_id": "en_empty_fountain",
+      "format": "fountain",
+      "language": "en",
+      "source_file": "fixtures/en_empty.fountain",
+      "ground_truth_file": "ground_truth/en_empty.json",
+      "difficulty": "easy",
+      "characteristics": [
+        "empty"
+      ],
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}
