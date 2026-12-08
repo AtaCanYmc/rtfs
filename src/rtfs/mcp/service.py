@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import os
 import re
 from collections import Counter, OrderedDict
@@ -14,6 +15,7 @@ from rtfs.core.aggregator import ScriptAggregator, parse_file
 from rtfs.core.cache import CacheBackend, make_cache_key
 from rtfs.core.cache.base import make_ast_cache_key
 from rtfs.core.client import render_document
+from rtfs.core.exceptions import ResourceLimitError
 from rtfs.core.models import Action, Dialogue, ScriptDocument
 from rtfs.core.models_v2 import v1_to_v2, validate_ast_v2
 from rtfs.exporters.breakdown_exp import compute_breakdown
@@ -325,10 +327,18 @@ class MCPService:
         source: str | None = None,
         max_bytes: int = DEFAULT_MAX_RESPONSE_BYTES,
     ) -> dict[str, Any]:
+        if max_bytes < 1:
+            raise ValueError("max_bytes must be >= 1")
         capped_size = max(1, min(page_size, MAX_SCENE_RANGE))
         doc = await self._resolve_document(query_or_url, source=source)
         total = len(doc.scenes)
         end_scene = min(total, start_scene + capped_size - 1) if total > 0 else start_scene
+
+        def _encoded_size(val: str | dict[str, Any]) -> int:
+            if isinstance(val, str):
+                return len(val.encode("utf-8"))
+            return len(json.dumps(val, ensure_ascii=False).encode("utf-8"))
+
         payload = await self.get_scenes(
             query_or_url=query_or_url,
             start_scene=start_scene,
@@ -336,9 +346,25 @@ class MCPService:
             format=format,
             source=source,
         )
+        while end_scene > start_scene and _encoded_size(payload) > max_bytes:
+            end_scene -= 1
+            payload = await self.get_scenes(
+                query_or_url=query_or_url,
+                start_scene=start_scene,
+                end_scene=end_scene,
+                format=format,
+                source=source,
+            )
+
         truncated = False
-        if isinstance(payload, str) and format in {"fountain", "txt"}:
-            payload, truncated = truncate_to_byte_budget(payload, max_bytes=max_bytes)
+        if _encoded_size(payload) > max_bytes:
+            if isinstance(payload, str) and format in {"fountain", "txt"}:
+                payload, truncated = truncate_to_byte_budget(payload, max_bytes=max_bytes)
+            else:
+                raise ResourceLimitError(
+                    f"Single scene {start_scene} serialized as '{format}' "
+                    f"({_encoded_size(payload)} bytes) exceeds max_bytes ({max_bytes})."
+                )
         has_more = end_scene < total
         return {
             "content": payload,

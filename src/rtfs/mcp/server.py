@@ -391,7 +391,7 @@ def create_mcp_server(
         """Export production breakdown (locations, character continuity, ~1pg/min estimate)."""
         return await svc.get_production_breakdown(query_or_url=query_or_url, source=source)
 
-    if not read_only:
+    if not effective_read_only:
 
         @mcp.tool()
         async def parse_local_script(
@@ -425,7 +425,7 @@ def create_mcp_server(
             source=source,
         )
 
-    if not read_only:
+    if not effective_read_only:
 
         @mcp.tool()
         async def diff_scripts(
@@ -447,7 +447,7 @@ def create_mcp_server(
         """List active screenplay providers and their formats."""
         return await svc.list_providers()
 
-    if not read_only:
+    if not effective_read_only:
 
         @mcp.tool()
         async def compare_filmography(

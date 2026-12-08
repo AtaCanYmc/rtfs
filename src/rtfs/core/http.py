@@ -149,8 +149,25 @@ class HttpClient:
     async def request(self, method: str, url: str, **kwargs: object) -> httpx.Response:
         validate_public_http_url(url)
         client = await self._get_client()
+        overall_timeout = max(self.timeout * max(1, self.max_retries), self.timeout + 0.05)
+        try:
+            async with asyncio.timeout(overall_timeout):
+                return await self._request_with_retries(
+                    client, method, url, overall_timeout, **kwargs
+                )
+        except TimeoutError as exc:
+            raise httpx.TimeoutException(f"Overall request deadline exceeded for '{url}'") from exc
+
+    async def _request_with_retries(
+        self,
+        client: httpx.AsyncClient,
+        method: str,
+        url: str,
+        overall_timeout: float,
+        **kwargs: object,
+    ) -> httpx.Response:
         last_exc: Exception | None = None
-        deadline = time.monotonic() + max(self.timeout, self.timeout * max(1, self.max_retries))
+        deadline = time.monotonic() + overall_timeout
 
         for attempt in range(self.max_retries):
             current_url = url
