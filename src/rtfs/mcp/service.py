@@ -79,10 +79,12 @@ class MCPService:
         cache: CacheBackend | str | None = None,
         max_cached_docs: int = DEFAULT_MAX_CACHED_DOCS,
         allowed_roots: Sequence[str | Path] | None = None,
+        read_only: bool = False,
     ) -> None:
         self._owns_aggregator = aggregator is None
         self.aggregator = aggregator or ScriptAggregator(cache=cache)
         self._max_cached_docs = max(1, max_cached_docs)
+        self.read_only = read_only
         if allowed_roots is None:
             env_roots = os.environ.get("RTFS_MCP_ALLOWED_ROOTS", "").strip()
             roots: Sequence[str | Path] | None = (
@@ -117,6 +119,8 @@ class MCPService:
             self._parsed_docs.popitem(last=False)
 
     def _validate_local_path(self, raw_path: str) -> Path:
+        if self.read_only:
+            raise PermissionError("Local filesystem access is disabled in read-only mode.")
         resolved = Path(raw_path.strip()).expanduser().resolve()
         if self._allowed_roots is not None and not any(
             resolved.is_relative_to(root) for root in self._allowed_roots

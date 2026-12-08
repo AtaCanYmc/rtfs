@@ -255,7 +255,12 @@ def create_mcp_server(
     safe surface for a hosted demo endpoint.
     """
     fastmcp_cls = _import_fastmcp()
-    svc = service or MCPService(cache=cache, allowed_roots=allowed_roots)
+    effective_read_only = read_only or (host not in {"127.0.0.1", "localhost", "::1"})
+    svc = service or MCPService(
+        cache=cache,
+        allowed_roots=allowed_roots,
+        read_only=effective_read_only,
+    )
     mcp = fastmcp_cls("rtfs", host=host, port=port)
 
     @mcp.tool()

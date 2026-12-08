@@ -103,22 +103,42 @@ class HttpClient:
                 await asyncio.sleep(self.min_interval - elapsed)
             self._last_request[host] = time.monotonic()
 
-    def _enforce_size_limit(self, response: httpx.Response) -> None:
+    def _parse_retry_after(self, response: httpx.Response, attempt: int) -> float:
+        default_delay = float(min(self.backoff_base * (2**attempt), 30.0))
+        raw = response.headers.get("retry-after")
+        if raw and raw.strip().isdigit():
+            return min(float(int(raw.strip())), 30.0)
+        return default_delay
+
+    async def _read_bounded_response(self, response: httpx.Response) -> httpx.Response:
         content_len = response.headers.get("content-length")
-        if content_len and content_len.isdigit() and int(content_len) > self.max_response_bytes:
-            raise ValueError(
-                f"Response Content-Length ({content_len}) exceeds limit ({self.max_response_bytes})"
-            )
-        if len(response.content) > self.max_response_bytes:
-            size = len(response.content)
-            raise ValueError(
-                f"Response payload ({size} bytes) exceeds limit ({self.max_response_bytes})"
-            )
+        if content_len and content_len.strip().isdigit():
+            if int(content_len.strip()) > self.max_response_bytes:
+                raise ValueError(
+                    f"Response Content-Length ({content_len}) exceeds limit "
+                    f"({self.max_response_bytes})"
+                )
+
+        buf = bytearray()
+        async for chunk in response.aiter_bytes():
+            buf.extend(chunk)
+            if len(buf) > self.max_response_bytes:
+                raise ValueError(
+                    f"Response payload ({len(buf)} bytes) exceeds limit ({self.max_response_bytes})"
+                )
+
+        return httpx.Response(
+            status_code=response.status_code,
+            headers=response.headers,
+            content=bytes(buf),
+            request=response.request,
+        )
 
     async def request(self, method: str, url: str, **kwargs: object) -> httpx.Response:
         validate_public_http_url(url)
         client = await self._get_client()
         last_exc: Exception | None = None
+        deadline = time.monotonic() + max(self.timeout, self.timeout * max(1, self.max_retries))
 
         for attempt in range(self.max_retries):
             current_url = url
@@ -126,37 +146,88 @@ class HttpClient:
             current_kwargs: dict[str, Any] = dict(kwargs)
             try:
                 for _hop in range(self.max_redirects + 1):
+                    if time.monotonic() >= deadline:
+                        raise httpx.TimeoutException(
+                            f"Overall request deadline exceeded for '{url}'"
+                        )
                     validate_public_http_url(current_url)
                     await self._throttle(current_url)
-                    response = await client.request(current_method, current_url, **current_kwargs)
 
-                    if response.status_code in {301, 302, 303, 307, 308}:
-                        location = response.headers.get("location")
-                        if not location:
-                            break
-                        current_url = validate_public_http_url(urljoin(current_url, location))
-                        if response.status_code in {301, 302, 303} and current_method == "POST":
-                            current_method = "GET"
-                            current_kwargs.pop("data", None)
-                            current_kwargs.pop("content", None)
-                        continue
-                    break
+                    if isinstance(client, httpx.AsyncClient):
+                        async with client.stream(
+                            current_method, current_url, **current_kwargs
+                        ) as response:
+                            if response.status_code in {301, 302, 303, 307, 308}:
+                                location = response.headers.get("location")
+                                if not location:
+                                    return await self._read_bounded_response(response)
+                                current_url = validate_public_http_url(
+                                    urljoin(current_url, location)
+                                )
+                                if (
+                                    response.status_code in {301, 302, 303}
+                                    and current_method == "POST"
+                                ):
+                                    current_method = "GET"
+                                    current_kwargs.pop("data", None)
+                                    current_kwargs.pop("content", None)
+                                continue
+
+                            if response.status_code in {429, 500, 502, 503, 504}:
+                                if attempt < self.max_retries - 1:
+                                    delay = self._parse_retry_after(response, attempt)
+                                    remaining = deadline - time.monotonic()
+                                    if remaining <= 0:
+                                        raise httpx.TimeoutException(
+                                            f"Overall request deadline exceeded for '{url}'"
+                                        )
+                                    await asyncio.sleep(min(delay, remaining))
+                                    break
+                                response.raise_for_status()
+
+                            response.raise_for_status()
+                            return await self._read_bounded_response(response)
+                    else:
+                        response = await client.request(
+                            current_method, current_url, **current_kwargs
+                        )
+                        if response.status_code in {301, 302, 303, 307, 308}:
+                            location = response.headers.get("location")
+                            if not location:
+                                return await self._read_bounded_response(response)
+                            current_url = validate_public_http_url(urljoin(current_url, location))
+                            if response.status_code in {301, 302, 303} and current_method == "POST":
+                                current_method = "GET"
+                                current_kwargs.pop("data", None)
+                                current_kwargs.pop("content", None)
+                            continue
+
+                        if response.status_code in {429, 500, 502, 503, 504}:
+                            if attempt < self.max_retries - 1:
+                                delay = self._parse_retry_after(response, attempt)
+                                remaining = deadline - time.monotonic()
+                                if remaining <= 0:
+                                    raise httpx.TimeoutException(
+                                        f"Overall request deadline exceeded for '{url}'"
+                                    )
+                                await asyncio.sleep(min(delay, remaining))
+                                break
+                            response.raise_for_status()
+
+                        response.raise_for_status()
+                        return await self._read_bounded_response(response)
                 else:
                     raise httpx.TooManyRedirects(
                         f"Exceeded max_redirects ({self.max_redirects}) for '{url}'"
                     )
-
-                if response.status_code in {429, 500, 502, 503, 504}:
-                    if attempt < self.max_retries - 1:
-                        await asyncio.sleep(self.backoff_base * (2**attempt))
-                        continue
-                response.raise_for_status()
-                self._enforce_size_limit(response)
-                return response
-            except (httpx.HTTPError, httpx.TimeoutException) as exc:
+            except (httpx.TimeoutException, httpx.TransportError) as exc:
                 last_exc = exc
                 if attempt < self.max_retries - 1:
-                    await asyncio.sleep(self.backoff_base * (2**attempt))
+                    delay = min(self.backoff_base * (2**attempt), 30.0)
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        raise
+                    await asyncio.sleep(min(delay, remaining))
 
         assert last_exc is not None
         raise last_exc
