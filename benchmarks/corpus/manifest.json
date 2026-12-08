@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "corpus_version": "1.0.0",
+  "corpus_version": "2.0.0",
   "cases": [
     {
       "fixture_id": "en_standard_fountain",
@@ -89,6 +89,180 @@
         "empty"
       ],
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "fixture_id": "en_html_imsdb",
+      "format": "html",
+      "language": "en",
+      "source_file": "fixtures/en_html_imsdb.html",
+      "ground_truth_file": "ground_truth/en_html_imsdb.json",
+      "difficulty": "medium",
+      "characteristics": [
+        "html_screenplay"
+      ],
+      "expect_error": false,
+      "sha256": "0a1b2a3a9ccb08e3deaa5b7653967c2eba15fe604cc4ca65d256abd843d7058d"
+    },
+    {
+      "fixture_id": "en_repeated_headings",
+      "format": "fountain",
+      "language": "en",
+      "source_file": "fixtures/en_repeated_headings.fountain",
+      "ground_truth_file": "ground_truth/en_repeated_headings.json",
+      "difficulty": "medium",
+      "characteristics": [
+        "repeated_headings"
+      ],
+      "expect_error": false,
+      "sha256": "29fc96a7c26cd4169809517b09afe7ed4d05c1bf6f9d6f9c36f643e0c8b120a5"
+    },
+    {
+      "fixture_id": "en_repeated_dialogue",
+      "format": "fountain",
+      "language": "en",
+      "source_file": "fixtures/en_repeated_dialogue.fountain",
+      "ground_truth_file": "ground_truth/en_repeated_dialogue.json",
+      "difficulty": "medium",
+      "characteristics": [
+        "repeated_dialogue"
+      ],
+      "expect_error": false,
+      "sha256": "5af2c10120df1e15c60bdd9f4753b6bd9f258ecbbfc3c941017dfbafc29b69b3"
+    },
+    {
+      "fixture_id": "en_forced_fountain",
+      "format": "fountain",
+      "language": "en",
+      "source_file": "fixtures/en_forced_fountain.fountain",
+      "ground_truth_file": "ground_truth/en_forced_fountain.json",
+      "difficulty": "hard",
+      "characteristics": [
+        "forced_heading",
+        "forced_character",
+        "forced_transition"
+      ],
+      "expect_error": false,
+      "sha256": "4a2a4e6eea33405b480735048409313c0431d8f5d71fc8832711cf3bc4ef47c1"
+    },
+    {
+      "fixture_id": "en_multi_parenthetical",
+      "format": "fountain",
+      "language": "en",
+      "source_file": "fixtures/en_multi_parenthetical.fountain",
+      "ground_truth_file": "ground_truth/en_multi_parenthetical.json",
+      "difficulty": "hard",
+      "characteristics": [
+        "multiple_parentheticals"
+      ],
+      "expect_error": false,
+      "sha256": "c46b83d9936ae38802498b6febdd8280141689699cafbe2c1befd34598ac634b"
+    },
+    {
+      "fixture_id": "en_inline_emphasis",
+      "format": "fountain",
+      "language": "en",
+      "source_file": "fixtures/en_inline_emphasis.fountain",
+      "ground_truth_file": "ground_truth/en_inline_emphasis.json",
+      "difficulty": "medium",
+      "characteristics": [
+        "inline_emphasis",
+        "boneyard"
+      ],
+      "expect_error": false,
+      "sha256": "be671adc704d14a6bacd4036eb50f94277160c77037a3862d77e1ba72c3a544c"
+    },
+    {
+      "fixture_id": "en_fdx_dual",
+      "format": "fdx",
+      "language": "en",
+      "source_file": "fixtures/en_fdx_dual.fdx",
+      "ground_truth_file": "ground_truth/en_fdx_dual.json",
+      "difficulty": "hard",
+      "characteristics": [
+        "fdx_dual_dialogue"
+      ],
+      "expect_error": false,
+      "sha256": "fe7c2df6e559db3f5fb0c17dc969bf90208d1cd7e1d43c3af027c354564ef1c9"
+    },
+    {
+      "fixture_id": "tr_unicode_emoji",
+      "format": "fountain",
+      "language": "tr",
+      "source_file": "fixtures/tr_unicode_emoji.fountain",
+      "ground_truth_file": "ground_truth/tr_unicode_emoji.json",
+      "difficulty": "hard",
+      "characteristics": [
+        "turkish",
+        "cjk",
+        "emoji"
+      ],
+      "expect_error": false,
+      "sha256": "e84349a85299ed0d3517de9ed6ebdd2f2b19a54d4789ead11771c57de19763fb"
+    },
+    {
+      "fixture_id": "en_pdf_headers_footers",
+      "format": "pdf",
+      "language": "en",
+      "source_file": "fixtures/en_pdf_hf.pdf",
+      "ground_truth_file": "ground_truth/en_pdf_headers_footers.json",
+      "difficulty": "medium",
+      "characteristics": [
+        "pdf_headers_footers"
+      ],
+      "expect_error": false,
+      "sha256": "2dd0eb9d732aff45aa75f1cfeb62afcbbb274a78048444b2782119fe1315e8f8"
+    },
+    {
+      "fixture_id": "en_pdf_multipage",
+      "format": "pdf",
+      "language": "en",
+      "source_file": "fixtures/en_pdf_multi.pdf",
+      "ground_truth_file": "ground_truth/en_pdf_multipage.json",
+      "difficulty": "medium",
+      "characteristics": [
+        "pdf_multipage"
+      ],
+      "expect_error": false,
+      "sha256": "54a36cb22af1083bf73fc91698cb97a3e5c6699397106c1d83e13c74f0513fa0"
+    },
+    {
+      "fixture_id": "en_pdf_dual_column",
+      "format": "pdf",
+      "language": "en",
+      "source_file": "fixtures/en_pdf_dual.pdf",
+      "ground_truth_file": "ground_truth/en_pdf_dual_column.json",
+      "difficulty": "hard",
+      "characteristics": [
+        "pdf_dual_column"
+      ],
+      "expect_error": false,
+      "sha256": "e2870d099171429ee8274ddee068850a8facbde3344a09e44027a4a8ac11415d"
+    },
+    {
+      "fixture_id": "en_pdf_scanned",
+      "format": "pdf",
+      "language": "en",
+      "source_file": "fixtures/en_pdf_scanned.pdf",
+      "ground_truth_file": null,
+      "difficulty": "hard",
+      "characteristics": [
+        "scanned_pdf"
+      ],
+      "expect_error": true,
+      "sha256": "10b3f98bfd3808741efb7efc9ee3774ebfad58dd31231a782b3286c80b57a315"
+    },
+    {
+      "fixture_id": "en_malformed_pdf",
+      "format": "pdf",
+      "language": "en",
+      "source_file": "fixtures/en_malformed.pdf",
+      "ground_truth_file": null,
+      "difficulty": "hard",
+      "characteristics": [
+        "malformed_pdf"
+      ],
+      "expect_error": true,
+      "sha256": "e9a84f6dbe3177bcf32ca2de17ed51fe7396e48beda05bfe185278e745332f2a"
     }
   ]
 }

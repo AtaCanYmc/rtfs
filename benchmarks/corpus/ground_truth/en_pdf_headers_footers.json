@@ -1,0 +1,15 @@
+{
+  "title": "en_pdf_headers_footers",
+  "writers": [],
+  "scenes": [
+    {
+      "heading": "INT. ARCHIVE - DAY",
+      "elements": [
+        {
+          "type": "action",
+          "text": "Dust motes float."
+        }
+      ]
+    }
+  ]
+}

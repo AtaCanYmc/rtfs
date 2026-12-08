@@ -1,0 +1,20 @@
+{
+  "title": "en_forced_fountain",
+  "writers": [],
+  "scenes": [
+    {
+      "heading": "FLASHBACK - 1999",
+      "elements": [
+        {
+          "type": "dialogue",
+          "character": "McCLANE",
+          "text": "Yippee."
+        },
+        {
+          "type": "transition",
+          "text": "FADE OUT."
+        }
+      ]
+    }
+  ]
+}

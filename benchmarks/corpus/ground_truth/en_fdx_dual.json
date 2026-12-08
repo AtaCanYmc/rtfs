@@ -1,0 +1,23 @@
+{
+  "title": "en_fdx_dual",
+  "writers": [],
+  "scenes": [
+    {
+      "heading": "INT. COURT - DAY",
+      "elements": [
+        {
+          "type": "dialogue",
+          "character": "ALICE",
+          "dual": true,
+          "text": "Objection!"
+        },
+        {
+          "type": "dialogue",
+          "character": "BOB",
+          "dual": true,
+          "text": "Overruled!"
+        }
+      ]
+    }
+  ]
+}

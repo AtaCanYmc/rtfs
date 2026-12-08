@@ -1,0 +1,16 @@
+{
+  "title": "tr_unicode_emoji",
+  "writers": [],
+  "scenes": [
+    {
+      "heading": "DIŞ. BOĞAZİÇİ - ŞAFAK",
+      "elements": [
+        {
+          "type": "dialogue",
+          "character": "ÖĞRETMEN",
+          "text": "Günaydın 東京 🎬"
+        }
+      ]
+    }
+  ]
+}

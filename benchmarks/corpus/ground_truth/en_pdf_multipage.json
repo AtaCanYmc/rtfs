@@ -1,0 +1,24 @@
+{
+  "title": "en_pdf_multipage",
+  "writers": [],
+  "scenes": [
+    {
+      "heading": "INT. PAGE ONE - DAY",
+      "elements": [
+        {
+          "type": "action",
+          "text": "First page action."
+        }
+      ]
+    },
+    {
+      "heading": "EXT. PAGE TWO - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "text": "Second page action."
+        }
+      ]
+    }
+  ]
+}

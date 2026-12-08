@@ -1,0 +1,24 @@
+{
+  "title": "en_repeated_headings",
+  "writers": [],
+  "scenes": [
+    {
+      "heading": "INT. HALLWAY - DAY",
+      "elements": [
+        {
+          "type": "action",
+          "text": "Alice walks."
+        }
+      ]
+    },
+    {
+      "heading": "INT. HALLWAY - DAY",
+      "elements": [
+        {
+          "type": "action",
+          "text": "Bob runs."
+        }
+      ]
+    }
+  ]
+}

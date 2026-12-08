@@ -1,0 +1,23 @@
+{
+  "title": "en_pdf_dual_column",
+  "writers": [],
+  "scenes": [
+    {
+      "heading": "INT. STUDIO - NIGHT",
+      "elements": [
+        {
+          "type": "dialogue",
+          "character": "ALICE",
+          "dual": true,
+          "text": "Left line."
+        },
+        {
+          "type": "dialogue",
+          "character": "BOB",
+          "dual": true,
+          "text": "Right line."
+        }
+      ]
+    }
+  ]
+}

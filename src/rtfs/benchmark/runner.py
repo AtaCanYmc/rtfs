@@ -10,7 +10,7 @@ from importlib.metadata import version as pkg_version
 from pathlib import Path
 from typing import cast
 
-from rtfs.benchmark.metrics import evaluate_document
+from rtfs.benchmark.metrics import evaluate_document, evaluate_roundtrip
 from rtfs.benchmark.models import (
     BenchmarkCaseResult,
     BenchmarkComparison,
@@ -49,28 +49,22 @@ def _get_parser(fmt: str) -> BaseParser:
     return parsers[fmt]
 
 
-def _check_roundtrip(fmt: str, doc: ScriptDocument) -> bool | None:
+def _check_roundtrip(fmt: str, doc: ScriptDocument) -> tuple[bool | None, float | None]:
     if fmt == "fountain":
         exported = export_fountain(doc)
         reparsed = FountainParser().parse(
-            RawScript(
-                content=exported,
-                content_type="fountain",
-                metadata=doc.metadata,
-            )
+            RawScript(content=exported, content_type="fountain", metadata=doc.metadata)
         )
-        return len(reparsed.scenes) == len(doc.scenes)
+        rt = evaluate_roundtrip(doc, reparsed)
+        return (rt.f1 == 1.0 if rt.f1 is not None else True), rt.f1
     if fmt == "fdx":
         exported = export_fdx(doc)
         reparsed = FdxParser().parse(
-            RawScript(
-                content=exported,
-                content_type="fdx",
-                metadata=doc.metadata,
-            )
+            RawScript(content=exported, content_type="fdx", metadata=doc.metadata)
         )
-        return len(reparsed.scenes) == len(doc.scenes)
-    return None
+        rt = evaluate_roundtrip(doc, reparsed)
+        return (rt.f1 == 1.0 if rt.f1 is not None else True), rt.f1
+    return None, None
 
 
 def _mean(vals: list[float]) -> float | None:
@@ -101,6 +95,8 @@ def run_benchmark(
     valid_ok = 0
     malformed_total = 0
     malformed_rejected = 0
+    fp_hasher = hashlib.sha256()
+    selected_ids: list[str] = []
 
     for case in manifest.cases:
         if fmt_filter and case.format != fmt_filter:
@@ -110,6 +106,7 @@ def run_benchmark(
         if fixture_ids and case.fixture_id not in fixture_ids:
             continue
 
+        selected_ids.append(case.fixture_id)
         src_path = root / case.source_file
         raw_bytes = src_path.read_bytes()
         actual_sha = hashlib.sha256(raw_bytes).hexdigest()
@@ -117,6 +114,10 @@ def run_benchmark(
             raise ValueError(
                 f"Checksum mismatch for {case.fixture_id}: expected {case.sha256}, got {actual_sha}"
             )
+        fp_hasher.update(f"{case.fixture_id}:{actual_sha}".encode())
+        if case.ground_truth_file:
+            gt_bytes = (root / case.ground_truth_file).read_bytes()
+            fp_hasher.update(hashlib.sha256(gt_bytes).hexdigest().encode())
 
         parser = _get_parser(case.format)
         content: bytes | str = raw_bytes if case.format == "pdf" else raw_bytes.decode("utf-8")
@@ -175,6 +176,7 @@ def run_benchmark(
                 (root / case.ground_truth_file).read_text(encoding="utf-8")
             )
             metrics = evaluate_document(expected, doc)
+            rt_preserved, rt_f1 = _check_roundtrip(case.format, doc)
             case_res = case_res.model_copy(
                 update={
                     "scene_metrics": cast(MetricResult | None, metrics["scene_metrics"]),
@@ -186,13 +188,20 @@ def run_benchmark(
                     "text_similarity": cast(float | None, metrics["text_similarity"]),
                     "reading_order_score": cast(float | None, metrics["reading_order_score"]),
                     "metadata_accuracy": cast(float | None, metrics["metadata_accuracy"]),
-                    "roundtrip_scene_preserved": _check_roundtrip(case.format, doc),
+                    "roundtrip_scene_preserved": rt_preserved,
+                    "roundtrip_f1": rt_f1,
                 }
             )
         results.append(case_res)
 
     scene_f1s = [
         r.scene_metrics.f1 for r in results if r.scene_metrics and r.scene_metrics.f1 is not None
+    ]
+    e2e_scene_f1s = [
+        (r.scene_metrics.f1 if r.scene_metrics and r.scene_metrics.f1 is not None else 0.0)
+        for r in results
+        if not r.expected_error
+        and (not r.parsed_ok or (r.scene_metrics and r.scene_metrics.f1 is not None))
     ]
     char_f1s = [
         r.character_metrics.f1
@@ -202,11 +211,25 @@ def run_benchmark(
     elem_f1s = [
         r.element_micro.f1 for r in results if r.element_micro and r.element_micro.f1 is not None
     ]
+    e2e_elem_f1s = [
+        (r.element_micro.f1 if r.element_micro and r.element_micro.f1 is not None else 0.0)
+        for r in results
+        if not r.expected_error
+        and (not r.parsed_ok or (r.element_micro and r.element_micro.f1 is not None))
+    ]
+    dlg_accs = [
+        r.dialogue_attribution_accuracy
+        for r in results
+        if r.dialogue_attribution_accuracy is not None
+    ]
     text_sims = [r.text_similarity for r in results if r.text_similarity is not None]
     order_scores = [r.reading_order_score for r in results if r.reading_order_score is not None]
+    rt_f1s = [r.roundtrip_f1 for r in results if r.roundtrip_f1 is not None]
 
     return BenchmarkReport(
         corpus_version=manifest.corpus_version,
+        corpus_fingerprint=fp_hasher.hexdigest(),
+        selected_fixture_ids=selected_ids,
         rtfs_version=rtfs_ver,
         python_version=sys.version.split()[0],
         platform=platform.platform(),
@@ -217,10 +240,14 @@ def run_benchmark(
             round(malformed_rejected / malformed_total, 4) if malformed_total else None
         ),
         mean_scene_f1=_mean(scene_f1s),
+        end_to_end_scene_f1=_mean(e2e_scene_f1s),
         mean_character_f1=_mean(char_f1s),
         mean_element_f1=_mean(elem_f1s),
+        end_to_end_element_f1=_mean(e2e_elem_f1s),
+        mean_dialogue_attribution=_mean(dlg_accs),
         mean_text_similarity=_mean(text_sims),
         mean_reading_order=_mean(order_scores),
+        mean_roundtrip_f1=_mean(rt_f1s),
         cases=results,
     )
 
@@ -231,25 +258,44 @@ def compare_reports(
     *,
     max_drop: float = 0.02,
 ) -> BenchmarkComparison:
-    """Compare two benchmark reports and flag regressions beyond max_drop."""
+    """Compare two benchmark reports strictly and flag regressions beyond max_drop."""
+    if not (0.0 <= max_drop <= 1.0):
+        raise ValueError(f"max_drop must be in [0.0, 1.0], got {max_drop}")
+    if baseline.total_cases == 0 or current.total_cases == 0:
+        raise ValueError("Cannot compare empty benchmark reports")
     if baseline.corpus_version != current.corpus_version:
         raise ValueError(
             f"Incompatible corpus versions: baseline={baseline.corpus_version} "
             f"vs current={current.corpus_version}"
         )
+    if baseline.corpus_fingerprint and current.corpus_fingerprint:
+        if baseline.corpus_fingerprint != current.corpus_fingerprint:
+            raise ValueError("Incompatible corpus fingerprints between baseline and current")
+    if baseline.selected_fixture_ids != current.selected_fixture_ids:
+        raise ValueError("Incompatible selected_fixture_ids between baseline and current")
 
     regressions: list[BenchmarkRegression] = []
     improvements: list[BenchmarkRegression] = []
     for metric_name in (
         "valid_parse_success_rate",
+        "malformed_rejection_rate",
         "mean_scene_f1",
+        "end_to_end_scene_f1",
         "mean_character_f1",
         "mean_element_f1",
+        "end_to_end_element_f1",
+        "mean_dialogue_attribution",
         "mean_text_similarity",
         "mean_reading_order",
+        "mean_roundtrip_f1",
     ):
         b_val = getattr(baseline, metric_name)
         c_val = getattr(current, metric_name)
+        if b_val is not None and c_val is None:
+            regressions.append(
+                BenchmarkRegression(metric=metric_name, baseline=b_val, current=0.0, delta=-b_val)
+            )
+            continue
         if b_val is None or c_val is None:
             continue
         delta = round(c_val - b_val, 4)
@@ -293,11 +339,11 @@ def render_markdown_report(report: BenchmarkReport) -> str:
         f"- **RTFS**: `{report.rtfs_version}` | **Python**: `{report.python_version}`",
         f"- **Valid Parse Rate**: `{report.valid_parse_success_rate}` | "
         f"**Malformed Rejection**: `{report.malformed_rejection_rate}`",
-        f"- **Mean Scene F1**: `{report.mean_scene_f1}` | "
-        f"**Mean Character F1**: `{report.mean_character_f1}` | "
-        f"**Mean Element F1**: `{report.mean_element_f1}`",
+        f"- **End-to-End Scene F1**: `{report.end_to_end_scene_f1}` | "
+        f"**End-to-End Element F1**: `{report.end_to_end_element_f1}` | "
+        f"**Round-Trip F1**: `{report.mean_roundtrip_f1}`",
         "",
-        "| Fixture | Format | Lang | OK | Scene F1 | Char F1 | Elem F1 | Order | p50 (ms) |",
+        "| Fixture | Format | Lang | OK | Scene F1 | Char F1 | Elem F1 | RT F1 | p50 (ms) |",
         "| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |",
     ]
     for c in report.cases:
@@ -305,9 +351,9 @@ def render_markdown_report(report: BenchmarkReport) -> str:
         sf1 = c.scene_metrics.f1 if c.scene_metrics else "-"
         cf1 = c.character_metrics.f1 if c.character_metrics else "-"
         ef1 = c.element_micro.f1 if c.element_micro else "-"
-        ro = c.reading_order_score if c.reading_order_score is not None else "-"
+        rtf1 = c.roundtrip_f1 if c.roundtrip_f1 is not None else "-"
         lines.append(
             f"| `{c.fixture_id}` | {c.format} | {c.language} | {ok} | "
-            f"{sf1} | {cf1} | {ef1} | {ro} | {c.p50_ms:.2f} |"
+            f"{sf1} | {cf1} | {ef1} | {rtf1} | {c.p50_ms:.2f} |"
         )
     return "\n".join(lines) + "\n"

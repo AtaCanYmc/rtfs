@@ -1,0 +1,17 @@
+{
+  "title": "en_multi_parenthetical",
+  "writers": [],
+  "scenes": [
+    {
+      "heading": "INT. OFFICE - DAY",
+      "elements": [
+        {
+          "type": "dialogue",
+          "character": "ALICE",
+          "parenthetical": "sighing",
+          "text": "Okay. (whispering) Let us go."
+        }
+      ]
+    }
+  ]
+}

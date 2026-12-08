@@ -1,0 +1,15 @@
+{
+  "title": "en_inline_emphasis",
+  "writers": [],
+  "scenes": [
+    {
+      "heading": "INT. STAGE - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "text": "She looks *very* **tired**."
+        }
+      ]
+    }
+  ]
+}

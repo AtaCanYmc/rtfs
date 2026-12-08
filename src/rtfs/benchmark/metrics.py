@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import unicodedata
 from collections import Counter
 from difflib import SequenceMatcher
 
@@ -9,7 +10,7 @@ from rtfs.parsers.base import normalize_character_name
 
 
 def _norm_text(s: str) -> str:
-    return " ".join(s.strip().lower().split())
+    return " ".join(unicodedata.normalize("NFC", s).strip().lower().split())
 
 
 def compute_multiset_prf(expected: list[str], predicted: list[str]) -> MetricResult:
@@ -30,11 +31,36 @@ def compute_multiset_prf(expected: list[str], predicted: list[str]) -> MetricRes
     )
 
 
+def evaluate_roundtrip(original: ScriptDocument, reparsed: ScriptDocument) -> MetricResult:
+    """Semantic round-trip F1 comparing scene-scoped headings, speakers, and element text."""
+    orig_items: list[str] = []
+    for s_idx, s in enumerate(original.scenes):
+        orig_items.append(f"s{s_idx}:heading:{_norm_text(s.heading)}")
+        for el in s.elements:
+            if isinstance(el, Dialogue):
+                c = normalize_character_name(el.character).lower()
+                orig_items.append(f"s{s_idx}:dialogue:{c}:{_norm_text(el.lines)}")
+            else:
+                orig_items.append(f"s{s_idx}:{el.type}:{_norm_text(el.text)}")
+
+    rep_items: list[str] = []
+    for s_idx, s in enumerate(reparsed.scenes):
+        rep_items.append(f"s{s_idx}:heading:{_norm_text(s.heading)}")
+        for el in s.elements:
+            if isinstance(el, Dialogue):
+                c = normalize_character_name(el.character).lower()
+                rep_items.append(f"s{s_idx}:dialogue:{c}:{_norm_text(el.lines)}")
+            else:
+                rep_items.append(f"s{s_idx}:{el.type}:{_norm_text(el.text)}")
+
+    return compute_multiset_prf(orig_items, rep_items)
+
+
 def evaluate_document(
     expected: ExpectedDocument,
     predicted: ScriptDocument,
 ) -> dict[str, MetricResult | float | None]:
-    """Compute deterministic parsing quality metrics against ground truth."""
+    """Compute deterministic scene-scoped parsing quality metrics against ground truth."""
     exp_scenes = [_norm_text(s.heading) for s in expected.scenes]
     pred_scenes = [_norm_text(s.heading) for s in predicted.scenes]
     scene_metrics = compute_multiset_prf(exp_scenes, pred_scenes)
@@ -53,30 +79,33 @@ def evaluate_document(
     ]
     char_metrics = compute_multiset_prf(exp_chars, pred_chars)
 
-    exp_elems = [f"{el.type}:{_norm_text(el.text)}" for s in expected.scenes for el in s.elements]
+    # Scene-scoped element and dialogue keys prevent cross-scene speaker-swap inflation
+    exp_elems = [
+        f"s{s_idx}:{el.type}:{_norm_text(el.text)}"
+        for s_idx, s in enumerate(expected.scenes)
+        for el in s.elements
+    ]
     pred_elems = [
-        f"{el.type}:{_norm_text(el.lines if isinstance(el, Dialogue) else el.text)}"
-        for s in predicted.scenes
+        f"s{s_idx}:{el.type}:{_norm_text(el.lines if isinstance(el, Dialogue) else el.text)}"
+        for s_idx, s in enumerate(predicted.scenes)
         for el in s.elements
     ]
     elem_micro = compute_multiset_prf(exp_elems, pred_elems)
 
-    # Dialogue attribution: match by (normalized character, normalized text)
     exp_dlg = [
-        f"{normalize_character_name(el.character or '').lower()}:{_norm_text(el.text)}"
-        for s in expected.scenes
+        f"s{s_idx}:{normalize_character_name(el.character or '').lower()}:{_norm_text(el.text)}"
+        for s_idx, s in enumerate(expected.scenes)
         for el in s.elements
         if el.type == "dialogue"
     ]
     pred_dlg = [
-        f"{normalize_character_name(el.character).lower()}:{_norm_text(el.lines)}"
-        for s in predicted.scenes
+        f"s{s_idx}:{normalize_character_name(el.character).lower()}:{_norm_text(el.lines)}"
+        for s_idx, s in enumerate(predicted.scenes)
         for el in s.elements
         if isinstance(el, Dialogue)
     ]
     dlg_prf = compute_multiset_prf(exp_dlg, pred_dlg)
 
-    # Text preservation & reading order via SequenceMatcher
     exp_stream = " ".join(_norm_text(el.text) for s in expected.scenes for el in s.elements)
     pred_stream = " ".join(
         _norm_text(el.lines if isinstance(el, Dialogue) else el.text)
@@ -95,7 +124,6 @@ def evaluate_document(
         else None
     )
 
-    # Metadata accuracy (title)
     meta_acc: float | None = None
     if expected.title is not None:
         meta_acc = (

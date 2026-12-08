@@ -71,6 +71,7 @@ class BenchmarkCaseResult(_StrictModel):
     reading_order_score: float | None = None
     metadata_accuracy: float | None = None
     roundtrip_scene_preserved: bool | None = None
+    roundtrip_f1: float | None = None
     cold_ms: float = 0.0
     p50_ms: float = 0.0
     p95_ms: float = 0.0
@@ -80,6 +81,8 @@ class BenchmarkCaseResult(_StrictModel):
 class BenchmarkReport(_StrictModel):
     schema_version: Literal["1.0"] = "1.0"
     corpus_version: str
+    corpus_fingerprint: str = ""
+    selected_fixture_ids: list[str] = Field(default_factory=list)
     rtfs_version: str
     python_version: str
     platform: str
@@ -88,10 +91,14 @@ class BenchmarkReport(_StrictModel):
     valid_parse_success_rate: float | None = None
     malformed_rejection_rate: float | None = None
     mean_scene_f1: float | None = None
+    end_to_end_scene_f1: float | None = None
     mean_character_f1: float | None = None
     mean_element_f1: float | None = None
+    end_to_end_element_f1: float | None = None
+    mean_dialogue_attribution: float | None = None
     mean_text_similarity: float | None = None
     mean_reading_order: float | None = None
+    mean_roundtrip_f1: float | None = None
     cases: list[BenchmarkCaseResult] = Field(default_factory=list)
 
 

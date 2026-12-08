@@ -1,0 +1,26 @@
+{
+  "title": "en_repeated_dialogue",
+  "writers": [],
+  "scenes": [
+    {
+      "heading": "INT. ROOM A - DAY",
+      "elements": [
+        {
+          "type": "dialogue",
+          "character": "ALICE",
+          "text": "I agree."
+        }
+      ]
+    },
+    {
+      "heading": "INT. ROOM B - NIGHT",
+      "elements": [
+        {
+          "type": "dialogue",
+          "character": "BOB",
+          "text": "I agree."
+        }
+      ]
+    }
+  ]
+}

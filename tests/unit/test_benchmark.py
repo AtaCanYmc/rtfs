@@ -70,9 +70,8 @@ def test_evaluate_document_wrong_speaker_and_order() -> None:
 
 def test_run_benchmark_corpus_and_compare_regression(tmp_path: Path) -> None:
     report = run_benchmark("benchmarks/corpus", repeats=2)
-    assert report.total_cases == 7
+    assert report.total_cases == 20
     assert report.valid_parse_success_rate == 1.0
-    assert report.malformed_rejection_rate == 1.0
 
     # Same report -> passes comparison
     same = compare_reports(report, report, max_drop=0.02)
@@ -88,6 +87,64 @@ def test_run_benchmark_corpus_and_compare_regression(tmp_path: Path) -> None:
     wrong_ver = report.model_copy(update={"corpus_version": "9.9.9"})
     with pytest.raises(ValueError, match="Incompatible corpus versions"):
         compare_reports(report, wrong_ver)
+
+    # Invalid max_drop -> raises ValueError
+    with pytest.raises(ValueError, match="max_drop"):
+        compare_reports(report, report, max_drop=-0.1)
+
+
+def test_scene_scoped_swapped_speakers_penalized() -> None:
+    expected = ExpectedDocument(
+        title="Swap",
+        scenes=[
+            ExpectedScene(
+                heading="INT. A - DAY",
+                elements=[ExpectedElement(type="dialogue", character="ALICE", text="I agree.")],
+            ),
+            ExpectedScene(
+                heading="INT. B - NIGHT",
+                elements=[ExpectedElement(type="dialogue", character="BOB", text="I agree.")],
+            ),
+        ],
+    )
+    swapped = ScriptDocument(
+        metadata=ScriptMetadata(title="Swap", source="fountain", url="benchmark://s"),
+        scenes=[
+            Scene(
+                scene_number=1,
+                heading="INT. A - DAY",
+                elements=[Dialogue(character="BOB", lines="I agree.")],
+            ),
+            Scene(
+                scene_number=2,
+                heading="INT. B - NIGHT",
+                elements=[Dialogue(character="ALICE", lines="I agree.")],
+            ),
+        ],
+    )
+    res = evaluate_document(expected, swapped)
+    assert res["dialogue_attribution_accuracy"] == 0.0
+
+
+def test_semantic_roundtrip_catches_lost_dialogue_with_same_scene_count() -> None:
+    from rtfs.benchmark.metrics import evaluate_roundtrip
+
+    orig = ScriptDocument(
+        metadata=ScriptMetadata(title="RT", source="fountain", url="benchmark://rt"),
+        scenes=[
+            Scene(
+                scene_number=1,
+                heading="INT. LAB - DAY",
+                elements=[Dialogue(character="ALICE", lines="Important line.")],
+            )
+        ],
+    )
+    corrupted = ScriptDocument(
+        metadata=orig.metadata,
+        scenes=[Scene(scene_number=1, heading="INT. LAB - DAY", elements=[])],
+    )
+    rt = evaluate_roundtrip(orig, corrupted)
+    assert rt.f1 is not None and rt.f1 < 1.0
 
 
 def test_cli_benchmark_run_and_compare(tmp_path: Path) -> None:

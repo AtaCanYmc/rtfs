@@ -1,0 +1,20 @@
+{
+  "title": "en_html_imsdb",
+  "writers": [],
+  "scenes": [
+    {
+      "heading": "INT. BRIDGE - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "text": "Captain stands watch."
+        },
+        {
+          "type": "dialogue",
+          "character": "CAPTAIN",
+          "text": "Steady as she goes."
+        }
+      ]
+    }
+  ]
+}
