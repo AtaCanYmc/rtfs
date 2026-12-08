@@ -327,44 +327,57 @@ class MCPService:
         source: str | None = None,
         max_bytes: int = DEFAULT_MAX_RESPONSE_BYTES,
     ) -> dict[str, Any]:
+        """Paginate scenes at scene boundaries enforcing UTF-8 byte budget on `content`.
+
+        Raises ResourceLimitError if a single scene exceeds `max_bytes` so content is
+        never silently truncated or lost.
+        """
+        if start_scene < 1:
+            raise ValueError("start_scene must be >= 1")
+        if page_size < 1:
+            raise ValueError("page_size must be >= 1")
         if max_bytes < 1:
             raise ValueError("max_bytes must be >= 1")
-        capped_size = max(1, min(page_size, MAX_SCENE_RANGE))
+        effective_max_bytes = (
+            min(max_bytes, DEFAULT_MAX_RESPONSE_BYTES) if self.read_only else max_bytes
+        )
+        capped_size = min(page_size, MAX_SCENE_RANGE)
         doc = await self._resolve_document(query_or_url, source=source)
         total = len(doc.scenes)
-        end_scene = min(total, start_scene + capped_size - 1) if total > 0 else start_scene
+        if total == 0 or start_scene > total:
+            return {
+                "content": "" if format != "json" else {"scenes": []},
+                "start_scene": start_scene,
+                "end_scene": start_scene,
+                "total_scenes": total,
+                "next_cursor": None,
+                "has_more": False,
+                "truncated": False,
+            }
+
+        end_scene = min(total, start_scene + capped_size - 1)
+
+        def _render_slice(s: int, e: int) -> str | dict[str, Any]:
+            subset = doc.model_copy(update={"scenes": doc.scenes[s - 1 : e]})
+            if format == "json":
+                return subset.model_dump(mode="json")
+            return render_document(subset, format)
 
         def _encoded_size(val: str | dict[str, Any]) -> int:
             if isinstance(val, str):
                 return len(val.encode("utf-8"))
             return len(json.dumps(val, ensure_ascii=False).encode("utf-8"))
 
-        payload = await self.get_scenes(
-            query_or_url=query_or_url,
-            start_scene=start_scene,
-            end_scene=end_scene,
-            format=format,
-            source=source,
-        )
-        while end_scene > start_scene and _encoded_size(payload) > max_bytes:
+        payload = _render_slice(start_scene, end_scene)
+        while end_scene > start_scene and _encoded_size(payload) > effective_max_bytes:
             end_scene -= 1
-            payload = await self.get_scenes(
-                query_or_url=query_or_url,
-                start_scene=start_scene,
-                end_scene=end_scene,
-                format=format,
-                source=source,
-            )
+            payload = _render_slice(start_scene, end_scene)
 
-        truncated = False
-        if _encoded_size(payload) > max_bytes:
-            if isinstance(payload, str) and format in {"fountain", "txt"}:
-                payload, truncated = truncate_to_byte_budget(payload, max_bytes=max_bytes)
-            else:
-                raise ResourceLimitError(
-                    f"Single scene {start_scene} serialized as '{format}' "
-                    f"({_encoded_size(payload)} bytes) exceeds max_bytes ({max_bytes})."
-                )
+        if _encoded_size(payload) > effective_max_bytes:
+            raise ResourceLimitError(
+                f"Single scene {start_scene} serialized as '{format}' "
+                f"({_encoded_size(payload)} bytes) exceeds max_bytes ({effective_max_bytes})."
+            )
         has_more = end_scene < total
         return {
             "content": payload,
@@ -373,7 +386,7 @@ class MCPService:
             "total_scenes": total,
             "next_cursor": end_scene + 1 if has_more else None,
             "has_more": has_more,
-            "truncated": truncated,
+            "truncated": False,
         }
 
     async def get_scenes(

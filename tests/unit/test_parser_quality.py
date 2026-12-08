@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import random
 
-import fitz
+import pymupdf as fitz
 import pytest
 
 from rtfs.core.models import Action, RawScript, ScriptMetadata, Transition

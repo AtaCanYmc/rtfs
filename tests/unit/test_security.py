@@ -147,10 +147,18 @@ def test_pdf_parser_enforces_max_pages_bound() -> None:
 
 
 async def test_disk_cache_directory_permissions(tmp_path: Path) -> None:
+    import sys
+
     cache_dir = tmp_path / "secure_cache"
     cache = DiskCacheBackend(path=cache_dir)
-    mode = stat.S_IMODE(cache_dir.stat().st_mode)
-    assert mode == 0o700
+    assert cache_dir.is_dir()
+    if sys.platform != "win32":
+        mode = stat.S_IMODE(cache_dir.stat().st_mode)
+        assert mode == 0o700
+    await cache.set("k", b"v")
+    assert await cache.get("k") == b"v"
+    await cache.delete("k")
+    assert await cache.get("k") is None
     await cache.close()
 
 

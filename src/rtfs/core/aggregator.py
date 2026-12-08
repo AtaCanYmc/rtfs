@@ -29,6 +29,7 @@ from rtfs.parsers.base import BaseParser, normalize_character_name
 from rtfs.parsers.fdx import FdxParser
 from rtfs.parsers.fountain import FountainParser
 from rtfs.parsers.html_screenplay import HtmlScreenplayParser
+from rtfs.parsers.pdf.worker import PdfWorkerManager
 from rtfs.parsers.pdf_screenplay import PdfScreenplayParser
 from rtfs.parsers.transcript import TranscriptParser
 from rtfs.providers.base import BaseProvider, compute_title_similarity
@@ -261,6 +262,7 @@ class ScriptAggregator:
                 if isinstance(instance, BaseProvider):
                     self.providers[ep.name] = instance
         self._parsers: dict[str, BaseParser] = _build_default_parsers()
+        self._pdf_worker = PdfWorkerManager()
         self.last_search_diagnostics: SearchDiagnostics | None = None
 
     def _select_providers(
@@ -442,8 +444,7 @@ class ScriptAggregator:
             )
         raw = await provider.fetch_raw(result)
         if raw.content_type == "pdf":
-            async with _PDF_PARSE_SEM:
-                return await asyncio.to_thread(self.parse_raw, raw)
+            return await self._pdf_worker.parse(raw)
         return await asyncio.to_thread(self.parse_raw, raw)
 
     async def get(
@@ -501,6 +502,7 @@ class ScriptAggregator:
         ) from last_err
 
     async def close(self) -> None:
+        await self._pdf_worker.close()
         if self._owns_http:
             await self.http.close()
         if self._owns_cache:
