@@ -5,7 +5,6 @@ from pathlib import Path
 
 import httpx
 import pytest
-from fastapi.testclient import TestClient
 
 from rtfs.api.server import create_app
 from rtfs.core.http import HttpClient
@@ -52,8 +51,9 @@ async def test_http_client_terminates_oversized_stream_early() -> None:
 
 
 def test_api_arbitrary_key_cannot_bypass_anonymous_rate_limit() -> None:
+    testclient = pytest.importorskip("fastapi.testclient")
     app = create_app(cache_url="memory://", api_keys=set(), rate_limit=2)
-    client = TestClient(app)
+    client = testclient.TestClient(app)
 
     r1 = client.get("/health")
     assert r1.status_code == 200

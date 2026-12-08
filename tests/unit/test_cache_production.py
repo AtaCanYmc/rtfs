@@ -3,7 +3,6 @@ from __future__ import annotations
 import asyncio
 
 import pytest
-from fastapi.testclient import TestClient
 
 from rtfs.api.server import create_app
 from rtfs.core.aggregator import ScriptAggregator
@@ -88,8 +87,9 @@ async def test_mcp_single_flight_and_corruption_invalidation() -> None:
 
 
 def test_fastapi_lifespan_shares_client() -> None:
+    testclient = pytest.importorskip("fastapi.testclient")
     app = create_app(cache_url="memory://")
-    with TestClient(app) as client:
+    with testclient.TestClient(app) as client:
         r = client.get("/health")
         assert r.status_code == 200
         assert hasattr(app.state, "rtfs_client")
