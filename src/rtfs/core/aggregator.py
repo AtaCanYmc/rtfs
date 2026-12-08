@@ -2,12 +2,19 @@ from __future__ import annotations
 
 import asyncio
 import re
+from dataclasses import dataclass, field
+from enum import StrEnum
 from importlib.metadata import entry_points
 from pathlib import Path
 from typing import Literal
 from urllib.parse import urlparse
 
 from rtfs.core.cache import CacheBackend, create_cache
+from rtfs.core.exceptions import (
+    ProviderError,
+    ScriptNotFoundError,
+    UnsupportedFormatError,
+)
 from rtfs.core.http import HttpClient, host_matches
 from rtfs.core.models import (
     Dialogue,
@@ -37,6 +44,45 @@ SOURCE_PRIORITY_BONUS: dict[str, float] = {
 }
 
 SCENE_RANGE_RE = re.compile(r"^\s*(\d+)(?:\s*-\s*(\d+))?\s*$")
+_QUERY_YEAR_RE = re.compile(r"\b(19\d{2}|20\d{2})\b")
+_QUERY_SE_EP_RE = re.compile(r"\bs(\d{1,2})e(\d{1,2})\b", re.IGNORECASE)
+_PDF_PARSE_SEM = asyncio.Semaphore(1)
+
+
+class TranscriptPolicy(StrEnum):
+    """Explicit policy controlling transcript provider (subslikescript) usage."""
+
+    NEVER = "never"
+    FALLBACK = "fallback"
+    INCLUDE = "include"
+
+
+@dataclass
+class ProviderOutcome:
+    """Structured outcome for a single provider during search."""
+
+    provider: str
+    ok: bool
+    result_count: int = 0
+    error: str | None = None
+    error_type: str | None = None
+
+
+@dataclass
+class SearchDiagnostics:
+    """Observable diagnostics for a multi-provider search."""
+
+    query: str
+    outcomes: list[ProviderOutcome] = field(default_factory=list)
+
+    @property
+    def all_failed(self) -> bool:
+        return bool(self.outcomes) and all(not o.ok for o in self.outcomes)
+
+    @property
+    def partial_failure(self) -> bool:
+        return any(not o.ok for o in self.outcomes) and any(o.ok for o in self.outcomes)
+
 
 EXTENSION_TO_CONTENT_TYPE: dict[str, Literal["html", "pdf", "text", "fdx", "fountain"]] = {
     ".pdf": "pdf",
@@ -214,6 +260,7 @@ class ScriptAggregator:
                 if isinstance(instance, BaseProvider):
                     self.providers[ep.name] = instance
         self._parsers: dict[str, BaseParser] = _build_default_parsers()
+        self.last_search_diagnostics: SearchDiagnostics | None = None
 
     def _select_providers(
         self,
@@ -232,28 +279,59 @@ class ScriptAggregator:
             selected.append(provider)
         return selected
 
-    async def search(
+    async def search_with_diagnostics(
         self,
         query: str,
         source: str = "all",
         allow_transcript: bool = False,
-    ) -> list[SearchResult]:
-        active_providers = self._select_providers(source, allow_transcript)
+        *,
+        transcript_policy: TranscriptPolicy | None = None,
+    ) -> tuple[list[SearchResult], SearchDiagnostics]:
+        policy = (
+            transcript_policy
+            if transcript_policy is not None
+            else (TranscriptPolicy.INCLUDE if allow_transcript else TranscriptPolicy.NEVER)
+        )
+        include_transcript = policy == TranscriptPolicy.INCLUDE
+        active_providers = self._select_providers(source, include_transcript)
         tasks = [p.search(query) for p in active_providers]
         batches = await asyncio.gather(*tasks, return_exceptions=True)
 
+        year_match = _QUERY_YEAR_RE.search(query)
+        query_year = int(year_match.group(1)) if year_match else None
+        se_ep_match = _QUERY_SE_EP_RE.search(query)
+
         ranked: list[SearchResult] = []
         seen_urls: set[str] = set()
+        outcomes: list[ProviderOutcome] = []
 
-        for batch in batches:
+        for provider, batch in zip(active_providers, batches, strict=True):
             if isinstance(batch, BaseException):
+                outcomes.append(
+                    ProviderOutcome(
+                        provider=provider.name,
+                        ok=False,
+                        error=str(batch),
+                        error_type=type(batch).__name__,
+                    )
+                )
                 continue
+            outcomes.append(
+                ProviderOutcome(provider=provider.name, ok=True, result_count=len(batch))
+            )
             for item in batch:
                 if item.url in seen_urls:
                     continue
                 seen_urls.add(item.url)
                 base_similarity = compute_title_similarity(query, item.title)
                 bonus = SOURCE_PRIORITY_BONUS.get(item.source, 0.0)
+                if query_year is not None and item.year is not None:
+                    bonus += 15.0 if item.year == query_year else -10.0
+                if se_ep_match is not None:
+                    if item.media_type == "tv":
+                        bonus += 5.0
+                    if se_ep_match.group(0).lower() in item.title.lower():
+                        bonus += 15.0
                 ranked.append(item.model_copy(update={"score": round(base_similarity + bonus, 2)}))
 
         ranked.sort(
@@ -262,6 +340,24 @@ class ScriptAggregator:
                 SOURCE_PRIORITY_BONUS.get(r.source, 0.0),
             ),
             reverse=True,
+        )
+        diagnostics = SearchDiagnostics(query=query, outcomes=outcomes)
+        self.last_search_diagnostics = diagnostics
+        return ranked, diagnostics
+
+    async def search(
+        self,
+        query: str,
+        source: str = "all",
+        allow_transcript: bool = False,
+        *,
+        transcript_policy: TranscriptPolicy | None = None,
+    ) -> list[SearchResult]:
+        ranked, _ = await self.search_with_diagnostics(
+            query,
+            source=source,
+            allow_transcript=allow_transcript,
+            transcript_policy=transcript_policy,
         )
         return ranked
 
@@ -306,7 +402,7 @@ class ScriptAggregator:
     def parse_raw(self, raw: RawScript) -> ScriptDocument:
         parser = self._parsers.get(raw.content_type)
         if parser is None:
-            raise ValueError(f"Unsupported content_type: {raw.content_type}")
+            raise UnsupportedFormatError(f"Unsupported content_type: {raw.content_type}")
         return parser.parse(raw)
 
     def parse_file(
@@ -327,30 +423,57 @@ class ScriptAggregator:
     async def fetch_and_parse(self, result: SearchResult) -> ScriptDocument:
         provider = self.providers.get(result.source)
         if provider is None:
-            raise ValueError(f"No provider registered for source '{result.source}'")
+            raise ProviderError(
+                f"No provider registered for source '{result.source}'",
+                provider=result.source,
+            )
         raw = await provider.fetch_raw(result)
-        return self.parse_raw(raw)
+        if raw.content_type == "pdf":
+            async with _PDF_PARSE_SEM:
+                return await asyncio.to_thread(self.parse_raw, raw)
+        return await asyncio.to_thread(self.parse_raw, raw)
 
     async def get(
         self,
         query_or_url: str,
         source: str = "all",
         allow_transcript: bool = False,
+        *,
+        transcript_policy: TranscriptPolicy | None = None,
     ) -> ScriptDocument:
         if query_or_url.startswith(("http://", "https://")):
             result = self._result_from_url(query_or_url)
             return await self.fetch_and_parse(result)
 
-        results = await self.search(
+        policy = (
+            transcript_policy
+            if transcript_policy is not None
+            else (TranscriptPolicy.INCLUDE if allow_transcript else TranscriptPolicy.FALLBACK)
+        )
+
+        results, diagnostics = await self.search_with_diagnostics(
             query_or_url,
             source=source,
-            allow_transcript=allow_transcript,
+            transcript_policy=(
+                TranscriptPolicy.INCLUDE
+                if policy == TranscriptPolicy.INCLUDE
+                else TranscriptPolicy.NEVER
+            ),
         )
-        if not results and not allow_transcript and source == "all":
-            results = await self.search(query_or_url, source="all", allow_transcript=True)
+        if not results and policy == TranscriptPolicy.FALLBACK and source == "all":
+            results, diagnostics = await self.search_with_diagnostics(
+                query_or_url,
+                source="all",
+                transcript_policy=TranscriptPolicy.INCLUDE,
+            )
 
         if not results:
-            raise LookupError(f"No scripts found matching '{query_or_url}'")
+            if diagnostics.all_failed:
+                errors = "; ".join(
+                    f"{o.provider}: {o.error}" for o in diagnostics.outcomes if not o.ok
+                )
+                raise ProviderError(f"All providers failed for '{query_or_url}': {errors}")
+            raise ScriptNotFoundError(f"No scripts found matching '{query_or_url}'")
 
         last_err: Exception | None = None
         for candidate in results[:5]:
@@ -360,14 +483,15 @@ class ScriptAggregator:
                 last_err = exc
                 continue
 
-        raise LookupError(
+        raise ScriptNotFoundError(
             f"Found matches for '{query_or_url}', but failed to fetch/parse: {last_err}"
-        )
+        ) from last_err
 
     async def close(self) -> None:
         if self._owns_http:
             await self.http.close()
-        await self.cache.close()
+        if self._owns_cache:
+            await self.cache.close()
 
     async def __aenter__(self) -> ScriptAggregator:
         return self

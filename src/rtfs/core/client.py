@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import asyncio
+import os
 import re
+import tempfile
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from pathlib import Path
@@ -190,6 +192,7 @@ class RTFSClient:
         concurrency: int = 3,
         source: str = "all",
         allow_transcript: bool = False,
+        overwrite: bool = False,
     ) -> AsyncIterator[BatchItemResult]:
         """Yield BatchItemResult objects as each corpus item completes."""
         fmt_lower = fmt.lower().strip()
@@ -226,14 +229,42 @@ class RTFSClient:
                     dest = (out_path / candidate_name).resolve()
                     if out_path.resolve() not in dest.parents:
                         raise ValueError(f"Unsafe output path resolved: {dest}")
-                    dest.write_text(rendered, encoding="utf-8")
+                    if dest.exists() and not overwrite:
+                        return BatchItemResult(
+                            query=query,
+                            ok=False,
+                            detail=f"File already exists (overwrite=False): {dest}",
+                        )
+                    tmp_path: str | None = None
+                    try:
+                        with tempfile.NamedTemporaryFile(
+                            mode="w",
+                            encoding="utf-8",
+                            dir=out_path,
+                            prefix=f".{candidate_name}.",
+                            suffix=".tmp",
+                            delete=False,
+                        ) as tmp:
+                            tmp.write(rendered)
+                            tmp_path = tmp.name
+                        os.replace(tmp_path, dest)
+                    except BaseException:
+                        if tmp_path is not None:
+                            Path(tmp_path).unlink(missing_ok=True)
+                        raise
                     return BatchItemResult(query=query, ok=True, detail=str(dest))
                 except Exception as exc:
                     return BatchItemResult(query=query, ok=False, detail=str(exc))
 
-        tasks = [_process_one(i, q) for i, q in enumerate(queries, start=1)]
-        for coro in asyncio.as_completed(tasks):
-            yield await coro
+        tasks = [asyncio.create_task(_process_one(i, q)) for i, q in enumerate(queries, start=1)]
+        try:
+            for coro in asyncio.as_completed(tasks):
+                yield await coro
+        finally:
+            for t in tasks:
+                if not t.done():
+                    t.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)
 
     async def batch_export(
         self,
@@ -244,6 +275,7 @@ class RTFSClient:
         concurrency: int = 3,
         source: str = "all",
         allow_transcript: bool = False,
+        overwrite: bool = False,
     ) -> list[BatchItemResult]:
         return [
             item
@@ -254,6 +286,7 @@ class RTFSClient:
                 concurrency=concurrency,
                 source=source,
                 allow_transcript=allow_transcript,
+                overwrite=overwrite,
             )
         ]
 
