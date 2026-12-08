@@ -9,6 +9,8 @@ from collections import OrderedDict, defaultdict, deque
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import asdict
+from importlib.metadata import PackageNotFoundError
+from importlib.metadata import version as pkg_version
 from typing import Any
 
 from rtfs.core.client import RTFSClient
@@ -134,7 +136,12 @@ def create_app(
         finally:
             await fastapi_app.state.rtfs_client.close()
 
-    app = FastAPI(title="rtfs API", version="0.5.0", lifespan=_lifespan)
+    try:
+        api_version = pkg_version("pyrtfs")
+    except PackageNotFoundError:
+        api_version = "0.0.0"
+
+    app = FastAPI(title="rtfs API", version=api_version, lifespan=_lifespan)
 
     @app.middleware("http")
     async def _auth_rate_and_metrics(request: Request, call_next: Any) -> Any:
