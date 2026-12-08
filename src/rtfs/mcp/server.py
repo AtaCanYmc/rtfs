@@ -304,6 +304,31 @@ def create_mcp_server(
         )
 
     @mcp.tool()
+    async def get_scenes_paginated(
+        query_or_url: str,
+        start_scene: int = 1,
+        page_size: int = MAX_SCENE_RANGE,
+        format: Literal["fountain", "json", "fdx", "txt"] = "fountain",
+        source: str | None = None,
+    ) -> dict[str, Any]:
+        """Fetch a bounded page of scenes with cursor pagination and byte-budget metadata."""
+        return await svc.get_scenes_paginated(
+            query_or_url=query_or_url,
+            start_scene=start_scene,
+            page_size=page_size,
+            format=format,
+            source=source,
+        )
+
+    @mcp.tool()
+    async def get_parse_diagnostics(
+        query_or_url: str,
+        source: str | None = None,
+    ) -> dict[str, Any]:
+        """Return AST v2 schema version, scene count, and validation diagnostics."""
+        return await svc.get_parse_diagnostics(query_or_url=query_or_url, source=source)
+
+    @mcp.tool()
     async def search_dialogue(
         query_or_url: str,
         character: str | None = None,

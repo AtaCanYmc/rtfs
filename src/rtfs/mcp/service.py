@@ -24,7 +24,33 @@ from rtfs.parsers.base import normalize_character_name
 
 MAX_SCENE_RANGE = 10
 DEFAULT_MAX_CACHED_DOCS = 32
+DEFAULT_MAX_RESPONSE_BYTES = 64 * 1024
 ProgressCallback = Callable[[float, float | None, str], Awaitable[None]]
+
+
+def truncate_to_byte_budget(
+    text: str,
+    max_bytes: int = DEFAULT_MAX_RESPONSE_BYTES,
+) -> tuple[str, bool]:
+    """Truncate UTF-8 text to fit within max_bytes without splitting multi-byte chars."""
+    encoded = text.encode("utf-8")
+    if len(encoded) <= max_bytes:
+        return text, False
+    truncated = encoded[:max_bytes].decode("utf-8", errors="ignore")
+    return truncated, True
+
+
+def format_tool_error(exc: Exception, request_id: str | None = None) -> dict[str, Any]:
+    """Return a standardized structured MCP tool error payload."""
+    return {
+        "error": {
+            "code": type(exc).__name__,
+            "message": str(exc),
+            "request_id": request_id,
+        }
+    }
+
+
 _STOPWORDS = frozenset(
     {
         "that",
@@ -278,6 +304,40 @@ class MCPService:
             "total_scenes": len(doc_v2.scenes),
             "validation_errors": errors,
             "valid": len(errors) == 0,
+        }
+
+    async def get_scenes_paginated(
+        self,
+        query_or_url: str,
+        start_scene: int = 1,
+        page_size: int = MAX_SCENE_RANGE,
+        format: Literal["fountain", "json", "fdx", "txt"] = "fountain",
+        source: str | None = None,
+        max_bytes: int = DEFAULT_MAX_RESPONSE_BYTES,
+    ) -> dict[str, Any]:
+        capped_size = max(1, min(page_size, MAX_SCENE_RANGE))
+        doc = await self._resolve_document(query_or_url, source=source)
+        total = len(doc.scenes)
+        end_scene = min(total, start_scene + capped_size - 1) if total > 0 else start_scene
+        payload = await self.get_scenes(
+            query_or_url=query_or_url,
+            start_scene=start_scene,
+            end_scene=end_scene,
+            format=format,
+            source=source,
+        )
+        truncated = False
+        if isinstance(payload, str):
+            payload, truncated = truncate_to_byte_budget(payload, max_bytes=max_bytes)
+        has_more = end_scene < total
+        return {
+            "content": payload,
+            "start_scene": start_scene,
+            "end_scene": end_scene,
+            "total_scenes": total,
+            "next_cursor": end_scene + 1 if has_more else None,
+            "has_more": has_more,
+            "truncated": truncated,
         }
 
     async def get_scenes(
