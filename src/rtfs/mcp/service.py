@@ -12,6 +12,7 @@ from typing import Any, Literal, cast
 
 from rtfs.core.aggregator import ScriptAggregator, parse_file
 from rtfs.core.cache import CacheBackend, make_cache_key
+from rtfs.core.cache.base import make_ast_cache_key
 from rtfs.core.client import render_document
 from rtfs.core.models import Action, Dialogue, ScriptDocument
 from rtfs.exporters.breakdown_exp import compute_breakdown
@@ -98,6 +99,7 @@ class MCPService:
         # Bounded in-process LRU AST cache so consecutive tool calls never re-parse
         # and long-running SSE/HTTP servers stay within a fixed memory budget.
         self._parsed_docs: OrderedDict[str, ScriptDocument] = OrderedDict()
+        self._inflight: dict[str, asyncio.Task[ScriptDocument]] = {}
 
     async def __aenter__(self) -> MCPService:
         return self
@@ -151,25 +153,47 @@ class MCPService:
             return doc
 
         effective_source = source or "all"
-        doc_key = make_cache_key(f"ast:{effective_source}", raw_ref.lower())
+        doc_key = make_ast_cache_key(effective_source, raw_ref)
 
         cached = self._cache_get(doc_key)
         if cached is not None:
             return cached
 
-        cached_ast = await self.aggregator.cache.get(doc_key)
-        if cached_ast is not None:
-            doc = ScriptDocument.model_validate_json(cached_ast.decode("utf-8"))
+        inflight = self._inflight.get(doc_key)
+        if inflight is not None:
+            return await asyncio.shield(inflight)
+
+        async def _fetch_and_cache() -> ScriptDocument:
+            try:
+                cached_ast = await self.aggregator.cache.get(doc_key)
+                if cached_ast is not None:
+                    try:
+                        doc = ScriptDocument.model_validate_json(cached_ast.decode("utf-8"))
+                        self._cache_put(doc_key, doc)
+                        return doc
+                    except Exception:
+                        await self.aggregator.cache.delete(doc_key)
+            except Exception:
+                pass
+
+            doc = await self.aggregator.get(raw_ref, source=effective_source)
+            try:
+                await self.aggregator.cache.set(
+                    doc_key,
+                    doc.model_dump_json().encode("utf-8"),
+                )
+            except Exception:
+                pass
             self._cache_put(doc_key, doc)
             return doc
 
-        doc = await self.aggregator.get(raw_ref, source=effective_source)
-        await self.aggregator.cache.set(
-            doc_key,
-            doc.model_dump_json().encode("utf-8"),
-        )
-        self._cache_put(doc_key, doc)
-        return doc
+        task = asyncio.create_task(_fetch_and_cache())
+        self._inflight[doc_key] = task
+        try:
+            return await asyncio.shield(task)
+        finally:
+            if self._inflight.get(doc_key) is task:
+                self._inflight.pop(doc_key, None)
 
     async def _resolve_resource_slug(self, source: str, slug: str) -> ScriptDocument:
         query = slug.replace("-", " ").strip()

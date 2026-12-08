@@ -1,137 +1,106 @@
 from __future__ import annotations
 
 import asyncio
-import json
-import sys
-import tempfile
+import resource
 import time
-import tracemalloc
-from pathlib import Path
 
-import pymupdf
-
-from rtfs.core.cache import DiskCacheBackend, MemoryCacheBackend
+from rtfs.core.cache import MemoryCacheBackend
+from rtfs.core.cache.base import make_ast_cache_key
 from rtfs.core.models import RawScript, ScriptMetadata
-from rtfs.parsers.fdx import FdxParser
 from rtfs.parsers.fountain import FountainParser
-from rtfs.parsers.html_screenplay import HtmlScreenplayParser
-from rtfs.parsers.pdf.parser import PdfScreenplayParser, ScannedPdfError
 
 
-def _make_scanned_pdf() -> bytes:
-    doc = pymupdf.open()
-    page = doc.new_page()
-    pix = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 10, 10), False)
-    pix.set_rect(pix.irect, (255, 0, 0))
-    page.insert_image(pymupdf.Rect(10, 10, 50, 50), pixmap=pix)
-    return doc.tobytes()
+def _percentile(sorted_vals: list[float], p: float) -> float:
+    if not sorted_vals:
+        return 0.0
+    idx = min(len(sorted_vals) - 1, int(round((p / 100.0) * (len(sorted_vals) - 1))))
+    return sorted_vals[idx]
 
 
-def bench_parsers() -> list[tuple[str, float, str]]:
-    meta = ScriptMetadata(title="Bench", source="local", url="file://bench")
-    fountain_raw = RawScript(
-        content="INT. LAB - NIGHT\n\nALICE\nReady?\n\nBOB ^\nAlways.\n",
-        content_type="fountain",
-        metadata=meta,
+def _make_fountain_pages(pages: int) -> str:
+    scene_block = (
+        "INT. OFFICE - DAY\n\n"
+        "ALICE walks across the room and checks the server logs.\n\n"
+        "ALICE\nWe need to bound the cache before it OOMs.\n\n"
+        "BOB\nAgreed. Let's ship LRU eviction.\n\n"
     )
-    fdx_raw = RawScript(
-        content=(
-            '<?xml version="1.0"?><FinalDraft DocumentType="Script" Version="5"><Content>'
-            '<Paragraph Type="Scene Heading"><Text>INT. LAB - NIGHT</Text></Paragraph>'
-            '<Paragraph Type="Character"><Text>ALICE</Text></Paragraph>'
-            '<Paragraph Type="Dialogue"><Text>Ready?</Text></Paragraph>'
-            "</Content></FinalDraft>"
-        ),
-        content_type="fdx",
-        metadata=meta,
-    )
-    html_raw = RawScript(
-        content=(
-            "<td class='scrtext'><pre><b>INT. LAB - NIGHT</b>\n\n<b>ALICE</b>\nReady?\n</pre></td>"
-        ),
-        content_type="html",
-        metadata=meta,
-    )
-    scanned_raw = RawScript(content=_make_scanned_pdf(), content_type="pdf", metadata=meta)
+    return scene_block * max(1, pages * 2)
 
-    results: list[tuple[str, float, str]] = []
-    for name, fn in [
-        ("FountainParser (dual dialogue)", lambda: FountainParser().parse(fountain_raw)),
-        ("FdxParser (Final Draft v5 XML)", lambda: FdxParser().parse(fdx_raw)),
-        ("HtmlScreenplayParser (IMSDb HTML)", lambda: HtmlScreenplayParser().parse(html_raw)),
-    ]:
-        t0 = time.perf_counter()
-        for _ in range(100):
-            doc = fn()
-        ms = (time.perf_counter() - t0) * 1000 / 100
-        results.append((name, round(ms, 3), f"{len(doc.scenes)} scene(s) OK"))
+
+async def _run_benchmarks() -> None:
+    parser = FountainParser()
+    print("=== Multi-Page Fountain Parse Benchmark ===")
+    for pages in (1, 10, 50, 120, 300):
+        payload = _make_fountain_pages(pages)
+        raw = RawScript(
+            content=payload,
+            content_type="fountain",
+            source_url=f"https://example.com/{pages}.fountain",
+            metadata=ScriptMetadata(
+                title=f"Doc-{pages}", source="bench", url="https://example.com"
+            ),
+        )
+        latencies: list[float] = []
+        iters = 5 if pages >= 120 else 15
+        for _ in range(iters):
+            t0 = time.perf_counter()
+            doc = parser.parse(raw)
+            latencies.append((time.perf_counter() - t0) * 1000.0)
+        latencies.sort()
+        print(
+            f"  {pages:3d} pages ({len(doc.scenes):3d} scenes): "
+            f"p50={_percentile(latencies, 50):.2f}ms "
+            f"p95={_percentile(latencies, 95):.2f}ms "
+            f"p99={_percentile(latencies, 99):.2f}ms"
+        )
+
+    print("=== Cold vs Warm Cache & Concurrent Hit Rate ===")
+    cache = MemoryCacheBackend(default_ttl=60, max_entries=64, max_bytes=8 * 1024 * 1024)
+    key = make_ast_cache_key("bench", "https://example.com/Script?v=1")
+    sample_doc = parser.parse(
+        RawScript(
+            content=_make_fountain_pages(10),
+            content_type="fountain",
+            source_url="https://example.com/Script?v=1",
+            metadata=ScriptMetadata(title="Warm", source="bench", url="https://example.com"),
+        )
+    )
+    encoded = sample_doc.model_dump_json().encode("utf-8")
 
     t0 = time.perf_counter()
-    for _ in range(20):
-        try:
-            PdfScreenplayParser().parse(scanned_raw)
-        except ScannedPdfError:
-            pass
-    ms = (time.perf_counter() - t0) * 1000 / 20
-    results.append(("PdfScreenplayParser (scanned PDF guard)", round(ms, 3), "ScannedPdfError OK"))
-    return results
+    miss = await cache.get(key)
+    cold_ms = (time.perf_counter() - t0) * 1000.0
+    assert miss is None
+    await cache.set(key, encoded)
 
-
-async def bench_caches() -> list[tuple[str, float, float]]:
-    payload = b'{"title": "Bench", "scenes": []}'
-    out: list[tuple[str, float, float]] = []
-
-    mem = MemoryCacheBackend()
-    t0 = time.perf_counter()
-    for i in range(200):
-        await mem.set(f"k{i}", payload)
-    w_ms = (time.perf_counter() - t0) * 1000 / 200
-    t0 = time.perf_counter()
-    for i in range(200):
-        await mem.get(f"k{i}")
-    r_ms = (time.perf_counter() - t0) * 1000 / 200
-    out.append(("memory://", round(w_ms, 4), round(r_ms, 4)))
-
-    with tempfile.TemporaryDirectory() as tmp:
-        disk = DiskCacheBackend(Path(tmp))
+    warm_latencies: list[float] = []
+    for _ in range(100):
         t0 = time.perf_counter()
-        for i in range(50):
-            await disk.set(f"k{i}", payload)
-        w_ms = (time.perf_counter() - t0) * 1000 / 50
-        t0 = time.perf_counter()
-        for i in range(50):
-            await disk.get(f"k{i}")
-        r_ms = (time.perf_counter() - t0) * 1000 / 50
-        out.append(("disk:// (SQLite)", round(w_ms, 4), round(r_ms, 4)))
-    return out
+        hit = await cache.get(key)
+        warm_latencies.append((time.perf_counter() - t0) * 1000.0)
+        assert hit is not None
+    warm_latencies.sort()
+
+    # Event-loop responsiveness check during concurrent cache reads
+    loop_lags: list[float] = []
+
+    async def _probe_loop() -> None:
+        for _ in range(10):
+            s = time.perf_counter()
+            await asyncio.sleep(0.001)
+            loop_lags.append(((time.perf_counter() - s) - 0.001) * 1000.0)
+
+    await asyncio.gather(_probe_loop(), *(cache.get(key) for _ in range(50)))
+    max_lag_ms = max(loop_lags) if loop_lags else 0.0
+    rss_kb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    print(
+        f"  cold_get={cold_ms:.4f}ms, warm_p50={_percentile(warm_latencies, 50):.4f}ms, "
+        f"warm_p95={_percentile(warm_latencies, 95):.4f}ms, "
+        f"hit_rate={cache.metrics.hit_rate:.2%}, max_loop_lag={max_lag_ms:.2f}ms, "
+        f"peak_rss={rss_kb}"
+    )
+    await cache.close()
 
 
 if __name__ == "__main__":
-    tracemalloc.start()
-    parser_results = bench_parsers()
-    cache_results = asyncio.run(bench_caches())
-    _, peak_bytes = tracemalloc.get_traced_memory()
-    tracemalloc.stop()
-    peak_kib = round(peak_bytes / 1024, 2)
-
-    if "--json" in sys.argv[1:]:
-        payload = {
-            "parsers": [
-                {"name": name, "ms_per_doc": ms, "status": status}
-                for name, ms, status in parser_results
-            ],
-            "caches": [
-                {"name": name, "write_ms": w_ms, "read_ms": r_ms}
-                for name, w_ms, r_ms in cache_results
-            ],
-            "peak_memory_kib": peak_kib,
-        }
-        print(json.dumps(payload, indent=2))
-    else:
-        print("=== Parser Benchmark ===")
-        for name, ms, status in parser_results:
-            print(f"{name}: {ms} ms/doc ({status})")
-        print("=== Cache Benchmark ===")
-        for name, w_ms, r_ms in cache_results:
-            print(f"{name}: write={w_ms} ms, read={r_ms} ms")
-        print(f"Peak memory: {peak_kib} KiB")
+    asyncio.run(_run_benchmarks())

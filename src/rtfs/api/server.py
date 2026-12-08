@@ -6,6 +6,8 @@ import hmac
 import os
 import time
 from collections import OrderedDict, defaultdict, deque
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from dataclasses import asdict
 from typing import Any
 
@@ -124,7 +126,15 @@ def create_app(
     req_counts: dict[tuple[str, str, int], int] = defaultdict(int)
     rate_limited_count = 0
 
-    app = FastAPI(title="rtfs API", version="0.5.0")
+    @asynccontextmanager
+    async def _lifespan(fastapi_app: FastAPI) -> AsyncIterator[None]:
+        fastapi_app.state.rtfs_client = RTFSClient(cache=cache_url)
+        try:
+            yield
+        finally:
+            await fastapi_app.state.rtfs_client.close()
+
+    app = FastAPI(title="rtfs API", version="0.5.0", lifespan=_lifespan)
 
     @app.middleware("http")
     async def _auth_rate_and_metrics(request: Request, call_next: Any) -> Any:
@@ -170,14 +180,21 @@ def create_app(
     async def metrics() -> str:
         return _render_prometheus_metrics(req_counts, rate_limited_count)
 
+    async def _get_client(request: Request) -> tuple[RTFSClient, bool]:
+        shared = getattr(request.app.state, "rtfs_client", None)
+        if shared is not None:
+            return shared, False
+        return RTFSClient(cache=cache_url), True
+
     @app.get("/search")
     async def search(
+        request: Request,
         q: str = Query(..., min_length=1, max_length=512),
         source: str = Query(default="all", max_length=64),
         allow_transcript: bool = False,
     ) -> list[dict[str, Any]]:
         async with concurrency_sem:
-            client = RTFSClient(cache=cache_url)
+            client, owns = await _get_client(request)
             try:
                 results = await client.search(q, source=source, allow_transcript=allow_transcript)
                 return [r.model_dump() for r in results]
@@ -186,12 +203,13 @@ def create_app(
             except Exception as exc:
                 raise HTTPException(status_code=500, detail="Internal server error") from exc
             finally:
-                await client.close()
+                if owns:
+                    await client.close()
 
     @app.post("/parse")
-    async def parse_script(req: ParseRequest) -> dict[str, Any]:
+    async def parse_script(request: Request, req: ParseRequest) -> dict[str, Any]:
         async with concurrency_sem:
-            client = RTFSClient(cache=cache_url)
+            client, owns = await _get_client(request)
             try:
                 doc = await client.get_document(
                     req.query_or_url,
@@ -206,15 +224,17 @@ def create_app(
             except Exception as exc:
                 raise HTTPException(status_code=500, detail="Internal server error") from exc
             finally:
-                await client.close()
+                if owns:
+                    await client.close()
 
     @app.get("/stats")
     async def stats(
+        request: Request,
         query_or_url: str = Query(..., min_length=1, max_length=2048),
         source: str = Query(default="all", max_length=64),
     ) -> dict[str, Any]:
         async with concurrency_sem:
-            client = RTFSClient(cache=cache_url)
+            client, owns = await _get_client(request)
             try:
                 res = await client.stats(query_or_url, source=source)
                 return asdict(res)
@@ -225,6 +245,7 @@ def create_app(
             except Exception as exc:
                 raise HTTPException(status_code=500, detail="Internal server error") from exc
             finally:
-                await client.close()
+                if owns:
+                    await client.close()
 
     return app

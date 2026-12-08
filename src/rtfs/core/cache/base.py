@@ -5,6 +5,7 @@ import hashlib
 import json
 from dataclasses import dataclass
 from typing import Protocol, runtime_checkable
+from urllib.parse import urlparse, urlunparse
 
 from rtfs.core.models import RawScript, SearchResult
 
@@ -34,9 +35,46 @@ class CacheBackend(Protocol):
     async def close(self) -> None: ...
 
 
+AST_SCHEMA_VERSION = "v1"
+
+
+def canonicalize_url(url: str) -> str:
+    """Normalize scheme/host to lowercase while preserving case-sensitive path and query."""
+    parsed = urlparse(url.strip())
+    if not parsed.scheme or not parsed.netloc:
+        return url.strip()
+    return urlunparse(
+        (
+            parsed.scheme.lower(),
+            parsed.netloc.lower(),
+            parsed.path,
+            parsed.params,
+            parsed.query,
+            "",
+        )
+    )
+
+
 def make_cache_key(namespace: str, identifier: str) -> str:
     digest = hashlib.sha256(identifier.encode("utf-8")).hexdigest()
     return f"{namespace}:{digest}"
+
+
+def make_ast_cache_key(
+    source: str,
+    ref: str,
+    *,
+    schema_version: str = AST_SCHEMA_VERSION,
+    parser_version: str = "1",
+) -> str:
+    """Build a versioned AST cache key preserving URL path/query case."""
+    stripped = ref.strip()
+    normalized_ref = (
+        canonicalize_url(stripped)
+        if stripped.startswith(("http://", "https://"))
+        else stripped.lower()
+    )
+    return make_cache_key(f"ast:{schema_version}:p{parser_version}:{source}", normalized_ref)
 
 
 def encode_search_results(results: list[SearchResult]) -> bytes:
