@@ -15,6 +15,7 @@ from rtfs.core.cache import CacheBackend, make_cache_key
 from rtfs.core.cache.base import make_ast_cache_key
 from rtfs.core.client import render_document
 from rtfs.core.models import Action, Dialogue, ScriptDocument
+from rtfs.core.models_v2 import v1_to_v2, validate_ast_v2
 from rtfs.exporters.breakdown_exp import compute_breakdown
 from rtfs.exporters.fdx_exp import export_fdx
 from rtfs.exporters.fountain_exp import export_fountain
@@ -263,6 +264,21 @@ class MCPService:
     ) -> dict[str, Any]:
         doc = await self._resolve_document(query_or_url, source=source)
         return self._build_overview(doc)
+
+    async def get_parse_diagnostics(
+        self,
+        query_or_url: str,
+        source: str | None = None,
+    ) -> dict[str, Any]:
+        doc_v1 = await self._resolve_document(query_or_url, source=source)
+        doc_v2 = v1_to_v2(doc_v1)
+        errors = validate_ast_v2(doc_v2)
+        return {
+            "schema_version": doc_v2.schema_version,
+            "total_scenes": len(doc_v2.scenes),
+            "validation_errors": errors,
+            "valid": len(errors) == 0,
+        }
 
     async def get_scenes(
         self,

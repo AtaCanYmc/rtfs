@@ -24,6 +24,7 @@ from rtfs.core.models import (
     ScriptMetadata,
     SearchResult,
 )
+from rtfs.core.models_v2 import ParseResult, v1_to_v2
 from rtfs.parsers.base import BaseParser, normalize_character_name
 from rtfs.parsers.fdx import FdxParser
 from rtfs.parsers.fountain import FountainParser
@@ -404,6 +405,18 @@ class ScriptAggregator:
         if parser is None:
             raise UnsupportedFormatError(f"Unsupported content_type: {raw.content_type}")
         return parser.parse(raw)
+
+    def parse_raw_v2(self, raw: RawScript) -> ParseResult:
+        parser = self._parsers.get(raw.content_type)
+        if parser is None:
+            raise UnsupportedFormatError(f"Unsupported content_type: {raw.content_type}")
+        doc_v1 = parser.parse(raw)
+        doc_v2 = v1_to_v2(doc_v1)
+        return ParseResult(
+            document=doc_v2,
+            parser_name=type(parser).__name__,
+            completeness=1.0 if doc_v2.scenes else 0.0,
+        )
 
     def parse_file(
         self,

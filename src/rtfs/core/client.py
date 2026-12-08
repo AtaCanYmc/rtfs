@@ -17,6 +17,7 @@ from rtfs.core.aggregator import (
 )
 from rtfs.core.cache import CacheBackend, CacheInfo, create_cache
 from rtfs.core.models import ScriptDocument, SearchResult
+from rtfs.core.models_v2 import ParseResult, v1_to_v2
 from rtfs.exporters.fdx_exp import export_fdx
 from rtfs.exporters.fountain_exp import export_fountain, export_txt
 from rtfs.exporters.json_exp import export_json
@@ -146,6 +147,25 @@ class RTFSClient:
             character=character,
             location=location,
             scene_range=scene_range,
+        )
+
+    async def get_parse_result(
+        self,
+        query_or_url: str,
+        *,
+        source: str = "all",
+        allow_transcript: bool = False,
+    ) -> ParseResult:
+        doc_v1 = await self.aggregator.get(
+            query_or_url,
+            source=source,
+            allow_transcript=allow_transcript,
+        )
+        doc_v2 = v1_to_v2(doc_v1)
+        return ParseResult(
+            document=doc_v2,
+            parser_name="ScriptAggregator",
+            completeness=1.0 if doc_v2.scenes else 0.0,
         )
 
     def parse_local(
