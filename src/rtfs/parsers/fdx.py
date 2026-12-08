@@ -64,7 +64,12 @@ def _split_writers(raw_writers: str) -> list[str]:
 class FdxParser(BaseParser):
     """Safe stdlib-expat parser for Final Draft (.fdx) XML screenplays."""
 
+    MAX_FDX_BYTES = 50 * 1024 * 1024
+    MAX_FDX_DEPTH = 128
+
     def _parse_xml_safely(self, content: bytes | str) -> ET.Element:
+        if len(content) > self.MAX_FDX_BYTES:
+            raise ValueError(f"FDX payload ({len(content)} bytes) exceeds limit")
         parser = expat.ParserCreate()
         parser.buffer_text = True
         parser.StartDoctypeDeclHandler = _forbid_dtd
@@ -74,8 +79,22 @@ class FdxParser(BaseParser):
         parser.ExternalEntityRefHandler = _forbid_dtd
 
         builder = ET.TreeBuilder()
-        parser.StartElementHandler = builder.start
-        parser.EndElementHandler = builder.end
+        depth = 0
+
+        def _start(tag: str, attrs: dict[str, str]) -> None:
+            nonlocal depth
+            depth += 1
+            if depth > self.MAX_FDX_DEPTH:
+                raise ValueError(f"FDX XML nesting depth exceeds limit ({self.MAX_FDX_DEPTH})")
+            builder.start(tag, attrs)
+
+        def _end(tag: str) -> None:
+            nonlocal depth
+            depth -= 1
+            builder.end(tag)
+
+        parser.StartElementHandler = _start
+        parser.EndElementHandler = _end
         parser.CharacterDataHandler = builder.data
 
         if isinstance(content, str):

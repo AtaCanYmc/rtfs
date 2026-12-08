@@ -97,6 +97,13 @@ def extract_pdf_lines(
         for page_idx, page in enumerate(pages):
             if page_idx >= max_pages:
                 break
+            page_height = float(page.rect.height) if getattr(page, "rect", None) else 0.0
+            eff_header = (
+                min(header_cutoff, page_height * 0.08) if page_height > 0 else header_cutoff
+            )
+            eff_footer = (
+                page_height - 52.0 if footer_cutoff == 740.0 and page_height > 0 else footer_cutoff
+            )
             page_dict = page.get_text("dict")
             page_lines: list[PdfLine] = []
             for block in page_dict.get("blocks", []):
@@ -104,7 +111,7 @@ def extract_pdf_lines(
                     continue
                 for line in block.get("lines", []):
                     for (gx0, gy0, gx1, gy1), gtext in split_line_spans(line, span_gap_threshold):
-                        if gy0 < header_cutoff or gy1 > footer_cutoff:
+                        if gy0 < eff_header or gy1 > eff_footer:
                             continue
                         if is_noise_line(gtext):
                             continue
