@@ -187,7 +187,7 @@ class ParseResult(_StrictModel):
     diagnostics: list[ParseDiagnostic] = Field(default_factory=list)
     parser_name: str
     parser_version: str = "1.0"
-    completeness: float = Field(default=1.0, ge=0.0, le=1.0)
+    completeness: float | None = Field(default=None, ge=0.0, le=1.0)
     confidence: float | None = Field(default=None, ge=0.0, le=1.0)
 
 

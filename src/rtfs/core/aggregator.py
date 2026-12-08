@@ -415,7 +415,7 @@ class ScriptAggregator:
         return ParseResult(
             document=doc_v2,
             parser_name=type(parser).__name__,
-            completeness=1.0 if doc_v2.scenes else 0.0,
+            completeness=None,
         )
 
     def parse_file(

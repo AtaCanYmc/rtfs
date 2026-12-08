@@ -164,20 +164,28 @@ class MCPService:
         ocr: bool = False,
     ) -> ScriptDocument:
         raw_ref = query_or_url.strip()
-        candidate_path = Path(raw_ref).expanduser()
-        if candidate_path.is_file():
-            resolved = self._validate_local_path(raw_ref)
-            stat = resolved.stat()
-            local_key = make_cache_key(
-                "local",
-                f"{resolved}:{stat.st_mtime_ns}:{int(ocr)}",
-            )
-            cached = self._cache_get(local_key)
-            if cached is not None:
-                return cached
-            doc = await asyncio.to_thread(parse_file, resolved, ocr=ocr)
-            self._cache_put(local_key, doc)
-            return doc
+        if self.read_only:
+            if not raw_ref.startswith(("http://", "https://")) and (
+                raw_ref.startswith(("/", "./", "../", "~"))
+                or Path(raw_ref).suffix.lower()
+                in {".pdf", ".fdx", ".fountain", ".xml", ".html", ".htm", ".txt"}
+            ):
+                raise PermissionError("Local filesystem access is disabled in read-only mode.")
+        else:
+            candidate_path = Path(raw_ref).expanduser()
+            if candidate_path.is_file():
+                resolved = self._validate_local_path(raw_ref)
+                stat = resolved.stat()
+                local_key = make_cache_key(
+                    "local",
+                    f"{resolved}:{stat.st_mtime_ns}:{int(ocr)}",
+                )
+                cached = self._cache_get(local_key)
+                if cached is not None:
+                    return cached
+                doc = await asyncio.to_thread(parse_file, resolved, ocr=ocr)
+                self._cache_put(local_key, doc)
+                return doc
 
         effective_source = source or "all"
         doc_key = make_ast_cache_key(effective_source, raw_ref)
@@ -216,11 +224,13 @@ class MCPService:
 
         task = asyncio.create_task(_fetch_and_cache())
         self._inflight[doc_key] = task
-        try:
-            return await asyncio.shield(task)
-        finally:
-            if self._inflight.get(doc_key) is task:
+
+        def _cleanup_inflight(done_task: asyncio.Task[ScriptDocument]) -> None:
+            if self._inflight.get(doc_key) is done_task:
                 self._inflight.pop(doc_key, None)
+
+        task.add_done_callback(_cleanup_inflight)
+        return await asyncio.shield(task)
 
     async def _resolve_resource_slug(self, source: str, slug: str) -> ScriptDocument:
         query = slug.replace("-", " ").strip()
@@ -327,7 +337,7 @@ class MCPService:
             source=source,
         )
         truncated = False
-        if isinstance(payload, str):
+        if isinstance(payload, str) and format in {"fountain", "txt"}:
             payload, truncated = truncate_to_byte_budget(payload, max_bytes=max_bytes)
         has_more = end_scene < total
         return {

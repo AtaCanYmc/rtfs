@@ -133,4 +133,4 @@ def test_aggregator_parse_raw_v2_returns_parse_result() -> None:
     res = agg.parse_raw_v2(raw)
     assert isinstance(res, ParseResult)
     assert res.document.schema_version == "2.0"
-    assert res.completeness == 1.0
+    assert res.completeness is None

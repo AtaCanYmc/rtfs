@@ -4,6 +4,8 @@ import asyncio
 import ssl
 import time
 from collections import defaultdict
+from datetime import UTC, datetime
+from email.utils import parsedate_to_datetime
 from typing import Any
 from urllib.parse import urljoin, urlparse
 
@@ -106,9 +108,19 @@ class HttpClient:
     def _parse_retry_after(self, response: httpx.Response, attempt: int) -> float:
         default_delay = float(min(self.backoff_base * (2**attempt), 30.0))
         raw = response.headers.get("retry-after")
-        if raw and raw.strip().isdigit():
-            return min(float(int(raw.strip())), 30.0)
-        return default_delay
+        if not raw:
+            return default_delay
+        stripped = raw.strip()
+        if stripped.isdigit():
+            return min(float(int(stripped)), 30.0)
+        try:
+            dt = parsedate_to_datetime(stripped)
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=UTC)
+            delta = (dt - datetime.now(UTC)).total_seconds()
+            return max(0.0, min(delta, 30.0))
+        except (TypeError, ValueError):
+            return default_delay
 
     async def _read_bounded_response(self, response: httpx.Response) -> httpx.Response:
         content_len = response.headers.get("content-length")
