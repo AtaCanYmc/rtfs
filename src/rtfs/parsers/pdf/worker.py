@@ -45,6 +45,7 @@ class PdfWorkerManager:
         self._ctx = multiprocessing.get_context("spawn")
         self._active_procs: set[BaseProcess] = set()
         self._pending = 0
+        self._closed = False
         self._sem: asyncio.Semaphore | None = None
         self._sem_loop: asyncio.AbstractEventLoop | None = None
 
@@ -55,16 +56,30 @@ class PdfWorkerManager:
             self._sem_loop = loop
         return self._sem
 
+    @staticmethod
+    def _is_alive(proc: BaseProcess) -> bool:
+        try:
+            return proc.is_alive()
+        except ValueError:
+            return False
+
     def _terminate_proc(self, proc: BaseProcess) -> None:
-        if proc.is_alive():
+        if self._is_alive(proc):
             proc.terminate()
             proc.join(timeout=0.5)
-        if proc.is_alive():
+        if self._is_alive(proc):
             proc.kill()
             proc.join(timeout=0.5)
-        self._active_procs.discard(proc)
+        if not self._is_alive(proc):
+            self._active_procs.discard(proc)
+            try:
+                proc.close()
+            except ValueError:
+                pass
 
     async def parse(self, raw: RawScript) -> ScriptDocument:
+        if self._closed:
+            raise RuntimeError("PdfWorkerManager is closed")
         if self._pending >= self.max_pending:
             raise ResourceLimitError(
                 f"PDF worker queue saturated ({self._pending}/{self.max_pending} pending)."
@@ -73,6 +88,8 @@ class PdfWorkerManager:
         sem = self._get_semaphore()
         try:
             async with sem:
+                if self._closed:
+                    raise RuntimeError("PdfWorkerManager is closed")
                 return await self._run_isolated(raw)
         finally:
             self._pending -= 1
@@ -91,23 +108,36 @@ class PdfWorkerManager:
             proc.start()
             self._active_procs.add(proc)
             deadline = time.monotonic() + self.timeout
+            exitcode: int | None = None
             try:
-                while proc.is_alive():
+                while self._is_alive(proc):
+                    if self._closed:
+                        self._terminate_proc(proc)
+                        raise RuntimeError("PdfWorkerManager is closed")
                     if time.monotonic() >= deadline:
                         self._terminate_proc(proc)
                         raise ResourceLimitError(f"PDF parsing timed out after {self.timeout:.2f}s")
                     await asyncio.sleep(0.01)
+                if self._closed:
+                    self._terminate_proc(proc)
+                    raise RuntimeError("PdfWorkerManager is closed")
                 proc.join(timeout=0.5)
-                self._active_procs.discard(proc)
+                exitcode = proc.exitcode
+                if not self._is_alive(proc):
+                    self._active_procs.discard(proc)
+                    try:
+                        proc.close()
+                    except ValueError:
+                        pass
             except BaseException:
                 self._terminate_proc(proc)
                 raise
 
-            if proc.exitcode != 0:
+            if exitcode != 0:
                 detail = (
                     Path(err_path).read_text(encoding="utf-8").strip()
                     if Path(err_path).exists()
-                    else f"worker exited with code {proc.exitcode}"
+                    else f"worker exited with code {exitcode}"
                 )
                 raise ParseError(f"Isolated PDF worker failed: {detail}")
 
@@ -117,6 +147,6 @@ class PdfWorkerManager:
             return ScriptDocument.model_validate_json(Path(out_path).read_text(encoding="utf-8"))
 
     async def close(self) -> None:
+        self._closed = True
         for proc in list(self._active_procs):
             self._terminate_proc(proc)
-        self._active_procs.clear()

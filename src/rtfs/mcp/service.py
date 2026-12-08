@@ -344,9 +344,23 @@ class MCPService:
         capped_size = min(page_size, MAX_SCENE_RANGE)
         doc = await self._resolve_document(query_or_url, source=source)
         total = len(doc.scenes)
+
+        def _render_slice(s: int, e: int) -> str | dict[str, Any]:
+            sliced = doc.scenes[s - 1 : e] if total > 0 and s <= total else []
+            if format == "json":
+                return {
+                    "metadata": doc.metadata.model_dump(mode="json"),
+                    "start_scene": s,
+                    "end_scene": e,
+                    "total_scenes_in_script": total,
+                    "scenes": [sc.model_dump(mode="json") for sc in sliced],
+                }
+            subset = doc.model_copy(update={"scenes": sliced})
+            return render_document(subset, format)
+
         if total == 0 or start_scene > total:
             return {
-                "content": "" if format != "json" else {"scenes": []},
+                "content": _render_slice(start_scene, start_scene),
                 "start_scene": start_scene,
                 "end_scene": start_scene,
                 "total_scenes": total,
@@ -356,12 +370,6 @@ class MCPService:
             }
 
         end_scene = min(total, start_scene + capped_size - 1)
-
-        def _render_slice(s: int, e: int) -> str | dict[str, Any]:
-            subset = doc.model_copy(update={"scenes": doc.scenes[s - 1 : e]})
-            if format == "json":
-                return subset.model_dump(mode="json")
-            return render_document(subset, format)
 
         def _encoded_size(val: str | dict[str, Any]) -> int:
             if isinstance(val, str):
