@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.1.13](https://github.com/AtaCanYmc/rtfs/compare/v0.1.12...v0.1.13) (2026-12-09)
+
+
+### Features
+
+* **aggregator:** add fetch_and_parse_v2 method for isolated PDF processing ([25e4f8e](https://github.com/AtaCanYmc/rtfs/commit/25e4f8ed035a64350f073a11d047cbb7135ed08c))
+* **benchmark:** add baseline corpus and enhance round-trip evaluation metrics ([39c2f37](https://github.com/AtaCanYmc/rtfs/commit/39c2f37ad2720284cbfe50734d82d9eec6f18bb3))
+* **benchmark:** add benchmark framework for screenplay parsing and evaluation ([3659636](https://github.com/AtaCanYmc/rtfs/commit/3659636903143a1cf9dc9916a1c5f74b24b801ca))
+* **benchmarks:** update benchmarks for corpus v4.0.0 with enhanced metrics and regression gates ([e8312aa](https://github.com/AtaCanYmc/rtfs/commit/e8312aa8df6af97e8d69966848bc639bc360947b))
+* **docs:** add sections for Native AST v2 format conversion and offline benchmark evaluation ([bf21ecf](https://github.com/AtaCanYmc/rtfs/commit/bf21ecf5b4f4437e4cd5bbc3dc6c3d17be883bff))
+* **fdx:** implement native v2 parser for Final Draft format with dialogue segment support ([3d2e96f](https://github.com/AtaCanYmc/rtfs/commit/3d2e96f672b5dd8d6113d11677f9ce48ac688de9))
+* **fountain:** implement native v2 parser for Fountain format with span preservation ([037412d](https://github.com/AtaCanYmc/rtfs/commit/037412d35a1a25a25d704bfbc02a32eeb84c8d33))
+* **pdf:** add new test cases and update benchmark for PDF parsing accuracy ([a99f965](https://github.com/AtaCanYmc/rtfs/commit/a99f965bad0b40bf1f9192f3c249d1df9381417b))
+* **pdf:** enhance v2 PDF parsing with per-page fragment support and evaluation metrics ([2c088d8](https://github.com/AtaCanYmc/rtfs/commit/2c088d8f063b8fe25cea06a23b285b24819dc8cd))
+* **pdf:** implement native v2 parser for PDF format with page and bbox span support ([a5ed00e](https://github.com/AtaCanYmc/rtfs/commit/a5ed00e4f4aecfc65d138f4a38142282ad8badee))
+* **transcript:** add support for multiple transcript formats and improve parsing accuracy ([fcddf3c](https://github.com/AtaCanYmc/rtfs/commit/fcddf3c61cb3c916e659da2d33e78e6f8660b99a))
+* **transcript:** implement v2 parsing and export functionality with enhanced scene handling ([1bdc88b](https://github.com/AtaCanYmc/rtfs/commit/1bdc88be0026956c1795a0a4ed0522c524f1422f))
+
 ## [0.1.12](https://github.com/AtaCanYmc/rtfs/compare/v0.1.11...v0.1.12) (2026-12-08)
 
 
