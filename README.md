@@ -360,6 +360,9 @@ rtfs/
 | `rtfs search` | `--no-cache` | `False` | Disable caching (`none://`). Takes precedence over `--cache-url`. |
 | `rtfs search` | `--json` | `False` | Emit machine-readable JSON output (also supported on `stats`, `breakdown`, `doctor`). |
 | `rtfs export` | `<script_path> --pdf <out>` | Required | Render a local screenplay into a formatted US Letter PDF. |
+| `rtfs convert` | `<script_path> --format <fmt>` | `fountain` | Convert local screenplay (`json\|fountain\|fdx\|txt`) with `--ast-version 1\|2`, `--strict`, `--losses-json`, `-o`. |
+| `rtfs benchmark run` | `--ast-version 1\|2` | `1` | Run offline benchmark corpus (`--require-native`, `--output`, `--markdown`). |
+| `rtfs benchmark compare` | `<base> <curr> --max-drop` | `0.02` | Compare benchmark reports with strict corpus/AST/fixture compatibility checks. |
 | `rtfs patch` | `<a_path> <b_path> --color` | `Blue` | Generate a Final Draft revision-color (`Blue\|Pink\|Yellow\|Green`) `ScreenplayPatch` JSON. |
 | `rtfs get` | `<query_or_url>` | Required | Title query string or direct script URL. |
 | `rtfs get` | `--format`, `-f` | `fountain` | Output format: `json`, `jsonl`, `fountain`, `txt`, `fdx`. |
@@ -414,6 +417,28 @@ rtfs/
 | `rtfs mcp` | `--read-only` | `False` | Omit tools that can touch the local filesystem (hosted demo). |
 
 ## Python SDK
+
+### Native AST v2 SDK (Recommended for Rich Semantics & Source Mapping)
+
+```python
+import rtfs
+
+# Parse any supported local format (.fountain, .fdx, .pdf, .html, .txt) directly to AST v2
+parsed = rtfs.parse_file_v2("script.fountain")
+assert parsed.native_v2 is True
+
+# Lossless JSON round-trip
+json_exp = rtfs.export_json_v2(parsed.document)
+restored = rtfs.load_json_v2(json_exp.content)
+assert restored == parsed.document
+
+# Native Fountain / FDX / TXT export with typed ExportLoss reporting (or strict=True)
+fdx_exp = rtfs.export_fdx_v2(parsed.document, strict=False)
+for loss in fdx_exp.losses:
+    print(loss.code, loss.message)
+```
+
+### AST v1 Async SDK (Frozen Backward-Compatible API)
 
 ```python
 import asyncio

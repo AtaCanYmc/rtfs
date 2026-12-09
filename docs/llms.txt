@@ -40,3 +40,13 @@
 - [Recipes](https://github.com/AtaCanYmc/rtfs/blob/main/docs/guides/recipes.md)
 - [Examples](https://github.com/AtaCanYmc/rtfs/blob/main/docs/guides/examples.md)
 - [Use Cases](https://github.com/AtaCanYmc/rtfs/blob/main/docs/guides/use-cases.md)
+
+- [Parser & Exporter Capability Matrix (AST v2)](https://github.com/AtaCanYmc/rtfs/blob/main/docs/parser-capability-matrix.md)
+- [Benchmarks & Evaluation (Corpus v4.0.0)](https://github.com/AtaCanYmc/rtfs/blob/main/docs/benchmarks.md)
+
+## Native AST v2 SDK & CLI
+- `rtfs.parse_file_v2(path)` -> `ParseResult` (`native_v2=True` for Fountain, FDX, PDF, HTML, Text)
+- `rtfs.export_json_v2(doc)` / `rtfs.load_json_v2(payload)` -> lossless `ScriptDocumentV2` JSON
+- `rtfs.export_fountain_v2(doc, strict=False)` / `export_fdx_v2` / `export_txt_v2` -> `ExportResult` with typed `ExportLoss` (or `StrictExportError`)
+- `rtfs convert <script> --ast-version 2 --format json|fountain|fdx|txt [--strict] [--losses-json]`
+- `make bench-quality` -> runs all 3 corpus v4.0.0 regression gates (`ast-v1`, `ast-v2`, `ast-v2-native-only`)
