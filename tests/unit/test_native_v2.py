@@ -69,7 +69,7 @@ def test_native_fountain_v2_preserves_spans_crlf_and_rich_elements() -> None:
     )
 
     # Check rich elements and exact CRLF source spans
-    all_els = [el for s in doc.scenes for el in s.elements]
+    all_els = list(doc.preamble) + [el for s in doc.scenes for el in s.elements]
     assert any(isinstance(e, SectionElement) and e.level == 1 for e in all_els)
     assert any(isinstance(e, SynopsisElement) for e in all_els)
     assert any(isinstance(e, PageBreakElement) for e in all_els)

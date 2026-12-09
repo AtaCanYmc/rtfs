@@ -45,12 +45,20 @@ class ActionV2(_StrictModel):
     span: SourceSpan | None = None
 
 
+class DialogueSegment(_StrictModel):
+    kind: Literal["line", "parenthetical"]
+    text: str
+    inline_spans: list[InlineSpan] = Field(default_factory=list)
+    span: SourceSpan | None = None
+
+
 class DialogueV2(_StrictModel):
     type: Literal["dialogue"] = "dialogue"
     id: str
     character: str
     parentheticals: list[str] = Field(default_factory=list)
     lines: list[str] = Field(default_factory=list)
+    segments: list[DialogueSegment] = Field(default_factory=list)
     inline_spans: list[InlineSpan] = Field(default_factory=list)
     dual: bool = False
     span: SourceSpan | None = None
@@ -173,6 +181,7 @@ class ScriptMetadataV2(_StrictModel):
 class ScriptDocumentV2(_StrictModel):
     schema_version: Literal["2.0"] = "2.0"
     metadata: ScriptMetadataV2
+    preamble: list[SceneElementV2] = Field(default_factory=list)
     scenes: list[SceneV2] = Field(default_factory=list)
 
 
@@ -260,6 +269,13 @@ def v2_to_v1(doc: ScriptDocumentV2) -> tuple[ScriptDocument, list[DowngradeLoss]
     if doc.metadata.revisions:
         losses.append(
             DowngradeLoss(code="revisions_dropped", message="v2 revision metadata dropped")
+        )
+    if doc.preamble:
+        losses.append(
+            DowngradeLoss(
+                code="preamble_dropped",
+                message=f"{len(doc.preamble)} pre-scene preamble element(s) dropped",
+            )
         )
 
     v1_format: Literal["screenplay", "transcript"] = (

@@ -42,6 +42,46 @@
       "title": "ActionV2",
       "type": "object"
     },
+    "DialogueSegment": {
+      "properties": {
+        "inline_spans": {
+          "items": {
+            "$ref": "#/$defs/InlineSpan"
+          },
+          "title": "Inline Spans",
+          "type": "array"
+        },
+        "kind": {
+          "enum": [
+            "line",
+            "parenthetical"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "span": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SourceSpan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "text"
+      ],
+      "title": "DialogueSegment",
+      "type": "object"
+    },
     "DialogueV2": {
       "properties": {
         "character": {
@@ -76,6 +116,13 @@
             "type": "string"
           },
           "title": "Parentheticals",
+          "type": "array"
+        },
+        "segments": {
+          "items": {
+            "$ref": "#/$defs/DialogueSegment"
+          },
+          "title": "Segments",
           "type": "array"
         },
         "span": {
@@ -898,6 +945,59 @@
   "properties": {
     "metadata": {
       "$ref": "#/$defs/ScriptMetadataV2"
+    },
+    "preamble": {
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "action": "#/$defs/ActionV2",
+            "dialogue": "#/$defs/DialogueV2",
+            "dual_dialogue": "#/$defs/DualDialogueGroup",
+            "lyric": "#/$defs/LyricElement",
+            "note": "#/$defs/NoteElement",
+            "page_break": "#/$defs/PageBreakElement",
+            "section": "#/$defs/SectionElement",
+            "shot": "#/$defs/ShotElement",
+            "synopsis": "#/$defs/SynopsisElement",
+            "transition": "#/$defs/TransitionV2"
+          },
+          "propertyName": "type"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/ActionV2"
+          },
+          {
+            "$ref": "#/$defs/DialogueV2"
+          },
+          {
+            "$ref": "#/$defs/DualDialogueGroup"
+          },
+          {
+            "$ref": "#/$defs/TransitionV2"
+          },
+          {
+            "$ref": "#/$defs/NoteElement"
+          },
+          {
+            "$ref": "#/$defs/SectionElement"
+          },
+          {
+            "$ref": "#/$defs/SynopsisElement"
+          },
+          {
+            "$ref": "#/$defs/ShotElement"
+          },
+          {
+            "$ref": "#/$defs/LyricElement"
+          },
+          {
+            "$ref": "#/$defs/PageBreakElement"
+          }
+        ]
+      },
+      "title": "Preamble",
+      "type": "array"
     },
     "scenes": {
       "items": {

@@ -5,6 +5,7 @@ import re
 from rtfs.core.models import RawScript
 from rtfs.core.models_v2 import (
     ActionV2,
+    DialogueSegment,
     DialogueV2,
     DualDialogueGroup,
     InlineSpan,
@@ -35,13 +36,13 @@ from rtfs.parsers.fountain import (
     _TITLE_KEY_RE,
 )
 
-_INLINE_STYLE_RE = re.compile(r"(\*\*[^*]+\*\*|\*[^*]+\*)")
+_INLINE_STYLE_RE = re.compile(r"(\*\*\*[^*]+\*\*\*|\*\*[^*]+\*\*|\*[^*]+\*|_[^_]+_)")
 _SECTION_RE = re.compile(r"^(#{1,6})\s*(.+)$")
 _NOTE_LINE_RE = re.compile(r"^\[\[(.+)\]\]$")
 
 
 def _parse_inline_spans(text: str) -> list[InlineSpan]:
-    if "*" not in text:
+    if "*" not in text and "_" not in text:
         return []
     spans: list[InlineSpan] = []
     pos = 0
@@ -49,8 +50,12 @@ def _parse_inline_spans(text: str) -> list[InlineSpan]:
         if m.start() > pos:
             spans.append(InlineSpan(text=text[pos : m.start()]))
         token = m.group(1)
-        if token.startswith("**") and token.endswith("**"):
+        if token.startswith("***") and token.endswith("***"):
+            spans.append(InlineSpan(text=token[3:-3], bold=True, italic=True))
+        elif token.startswith("**") and token.endswith("**"):
             spans.append(InlineSpan(text=token[2:-2], bold=True))
+        elif token.startswith("_") and token.endswith("_"):
+            spans.append(InlineSpan(text=token[1:-1], underline=True))
         else:
             spans.append(InlineSpan(text=token[1:-1], italic=True))
         pos = m.end()
@@ -127,6 +132,7 @@ class FountainParserV2:
             title_page=title_page,
         )
 
+        preamble: list[SceneElementV2] = []
         scenes: list[SceneV2] = []
         current_scene: SceneV2 | None = None
         el_counter = 0
@@ -145,6 +151,11 @@ class FountainParserV2:
             return current_scene
 
         def append_el(el: SceneElementV2) -> None:
+            if current_scene is None and isinstance(
+                el, (SectionElement, SynopsisElement, NoteElement, PageBreakElement)
+            ):
+                preamble.append(el)
+                return
             sc = ensure_scene()
             if (
                 isinstance(el, DialogueV2)
@@ -301,14 +312,33 @@ class FountainParserV2:
                 i += 1
                 parentheticals: list[str] = []
                 dlg_lines: list[str] = []
+                segments: list[DialogueSegment] = []
                 while i < len(indexed) and indexed[i][4]:
-                    ln_i, _, c_end_i, _, d_line = indexed[i]
+                    ln_i, c_start_i, c_end_i, _, d_line = indexed[i]
                     end_line = ln_i
                     end_char = c_end_i
+                    seg_span = SourceSpan(
+                        line_start=ln_i,
+                        line_end=ln_i,
+                        char_start=c_start_i,
+                        char_end=c_end_i,
+                    )
                     if d_line.startswith("(") and d_line.endswith(")"):
-                        parentheticals.append(d_line[1:-1].strip())
+                        p_text = d_line[1:-1].strip()
+                        parentheticals.append(p_text)
+                        segments.append(
+                            DialogueSegment(kind="parenthetical", text=p_text, span=seg_span)
+                        )
                     else:
                         dlg_lines.append(d_line)
+                        segments.append(
+                            DialogueSegment(
+                                kind="line",
+                                text=d_line,
+                                inline_spans=_parse_inline_spans(d_line),
+                                span=seg_span,
+                            )
+                        )
                     i += 1
                 if dlg_lines:
                     el_counter += 1
@@ -320,6 +350,7 @@ class FountainParserV2:
                             character=character,
                             parentheticals=parentheticals,
                             lines=dlg_lines,
+                            segments=segments,
                             dual=dual,
                             span=SourceSpan(
                                 line_start=start_line,
@@ -343,7 +374,7 @@ class FountainParserV2:
             i += 1
 
         return ParseResult(
-            document=ScriptDocumentV2(metadata=meta, scenes=scenes),
+            document=ScriptDocumentV2(metadata=meta, preamble=preamble, scenes=scenes),
             diagnostics=[],
             parser_name="FountainParserV2",
             parser_version="2.0",

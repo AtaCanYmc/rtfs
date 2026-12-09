@@ -413,6 +413,10 @@ class ScriptAggregator:
             from rtfs.parsers.fountain_v2 import FountainParserV2
 
             return FountainParserV2().parse_v2(raw)
+        if raw.content_type == "fdx":
+            from rtfs.parsers.fdx_v2 import FdxParserV2
+
+            return FdxParserV2().parse_v2(raw)
         parser = self._parsers.get(raw.content_type)
         if parser is None:
             raise UnsupportedFormatError(f"Unsupported content_type: {raw.content_type}")
