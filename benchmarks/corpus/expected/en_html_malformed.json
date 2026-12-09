@@ -1,0 +1,19 @@
+{
+  "title": null,
+  "scenes": [
+    {
+      "heading": "EXT. ROOFTOP - DAY",
+      "elements": [
+        {
+          "type": "action",
+          "text": "Wind howls across the ledge."
+        },
+        {
+          "type": "dialogue",
+          "text": "Hold on!",
+          "character": "BOB"
+        }
+      ]
+    }
+  ]
+}

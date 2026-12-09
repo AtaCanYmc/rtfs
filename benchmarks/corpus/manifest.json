@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "corpus_version": "3.0.0",
+  "corpus_version": "4.0.0",
   "cases": [
     {
       "fixture_id": "en_standard_fountain",
@@ -308,6 +308,66 @@
       "expect_error": true,
       "expected_outcome": "encrypted_or_unsupported",
       "sha256": "09260c8232a14760cd5ab21d1712199e004497bb4b484588aaeea92ea6a0dddd"
+    },
+    {
+      "fixture_id": "en_html_structured",
+      "format": "html",
+      "language": "en",
+      "source_file": "fixtures/en_html_structured.html",
+      "description": "Structured CSS-class screenplay HTML with inline styles, entities, repeated paragraphs, and nav/ad noise.",
+      "expected_outcome": "success",
+      "sha256": "c62119c073ed8937b8175b93dccd9e05d4177f4c073b40c6cc047a18fb1b6d28",
+      "expected_file": "expected/en_html_structured.json"
+    },
+    {
+      "fixture_id": "en_html_malformed",
+      "format": "html",
+      "language": "en",
+      "source_file": "fixtures/en_html_malformed.html",
+      "description": "Malformed HTML with unclosed tags, script tag, and hidden content.",
+      "expected_outcome": "success",
+      "sha256": "8ed8006c19b2b01b2d8ee9a07790ce62bd7fab3fc33e96b15d88fd7eeb567363",
+      "expected_file": "expected/en_html_malformed.json"
+    },
+    {
+      "fixture_id": "en_html_transcript",
+      "format": "html",
+      "language": "en",
+      "source_file": "fixtures/en_html_transcript.html",
+      "description": "HTML-wrapped transcript in div.full-script with nav noise.",
+      "expected_outcome": "success",
+      "sha256": "37d5282a68793c016638fa930e349718ca671a4e74730a01364162ff4e944898",
+      "expected_file": "expected/en_html_transcript.json"
+    },
+    {
+      "fixture_id": "en_transcript_rich",
+      "format": "text",
+      "language": "en",
+      "source_file": "fixtures/en_transcript_rich.txt",
+      "description": "Transcript with explicit scene heading, stage direction, modifiers, parenthetical, multiline dialogue, and URL/time colons.",
+      "expected_outcome": "success",
+      "sha256": "660fe2d1d165b300642cc38d8aebe92711814e45da45b52a9b06d596b9d908ae",
+      "expected_file": "expected/en_transcript_rich.json"
+    },
+    {
+      "fixture_id": "tr_transcript_unicode",
+      "format": "text",
+      "language": "tr",
+      "source_file": "fixtures/tr_transcript_unicode.txt",
+      "description": "Unicode/Turkish speaker names and unattributed dialogue.",
+      "expected_outcome": "success",
+      "sha256": "4f27e7f0bee0d77f6844ea68baa7c2a26341a616c385ca6b1179cdf13969739c",
+      "expected_file": "expected/tr_transcript_unicode.json"
+    },
+    {
+      "fixture_id": "en_transcript_empty",
+      "format": "text",
+      "language": "en",
+      "source_file": "fixtures/en_transcript_empty.txt",
+      "description": "Whitespace-only transcript document.",
+      "expected_outcome": "valid_empty",
+      "sha256": "3018a85eec1be9ff91c1060df01a9c0474bf9faf334bf9f363a7649b82a16fe4",
+      "expected_file": "expected/en_transcript_empty.json"
     }
   ]
 }

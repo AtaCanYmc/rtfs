@@ -1,0 +1,32 @@
+{
+  "title": "Structured HTML Test",
+  "scenes": [
+    {
+      "heading": "INT. LAB - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "text": "Alice inspects the glowing & humming console."
+        },
+        {
+          "type": "action",
+          "text": "Silence."
+        },
+        {
+          "type": "action",
+          "text": "Silence."
+        },
+        {
+          "type": "dialogue",
+          "text": "It is working.",
+          "character": "ALICE",
+          "parenthetical": "quietly"
+        },
+        {
+          "type": "transition",
+          "text": "CUT TO:"
+        }
+      ]
+    }
+  ]
+}

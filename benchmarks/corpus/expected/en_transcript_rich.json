@@ -1,0 +1,25 @@
+{
+  "title": null,
+  "scenes": [
+    {
+      "heading": "INT. CONTROL ROOM - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "text": "The monitor flickers."
+        },
+        {
+          "type": "dialogue",
+          "text": "We checked https://example.com at 12:30. Still no signal.",
+          "character": "ALICE",
+          "parenthetical": "quietly"
+        },
+        {
+          "type": "dialogue",
+          "text": "Understood.",
+          "character": "BOB"
+        }
+      ]
+    }
+  ]
+}

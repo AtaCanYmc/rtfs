@@ -1,0 +1,8 @@
+INT. CONTROL ROOM - NIGHT
+
+[The monitor flickers.]
+
+ALICE (V.O.): (quietly) We checked https://example.com at 12:30.
+Still no signal.
+
+BOB: Understood.

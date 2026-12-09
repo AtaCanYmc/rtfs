@@ -180,9 +180,13 @@ def run_benchmark(
                     v2_doc_out = None
                     break
             if require_native and native_v2_flag is False:
-                if case.expect_error:
+                if is_malformed:
                     malformed_total -= 1
-                else:
+                elif case.expected_outcome in {
+                    "success",
+                    "valid_empty",
+                    "partial_extraction",
+                }:
                     valid_total -= 1
                 selected_ids.pop()
                 continue
@@ -370,6 +374,7 @@ def compare_reports(
         "mean_text_similarity",
         "mean_reading_order",
         "mean_roundtrip_f1",
+        "mean_source_page_accuracy",
     ):
         b_val = getattr(baseline, metric_name)
         c_val = getattr(current, metric_name)

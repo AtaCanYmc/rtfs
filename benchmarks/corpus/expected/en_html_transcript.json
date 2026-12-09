@@ -1,0 +1,20 @@
+{
+  "title": null,
+  "scenes": [
+    {
+      "heading": "TRANSCRIPT",
+      "elements": [
+        {
+          "type": "dialogue",
+          "text": "Did you hear that?",
+          "character": "ALICE"
+        },
+        {
+          "type": "dialogue",
+          "text": "Just the wind.",
+          "character": "BOB"
+        }
+      ]
+    }
+  ]
+}

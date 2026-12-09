@@ -74,15 +74,15 @@ bench-json: ## Run benchmarks and emit JSON with peak memory
 
 bench-v1: ## Run AST v1 screenplay quality benchmark (corpus v3)
 	$(RTFS) benchmark run --ast-version 1 --output /tmp/rtfs-bench-v1.json
-	$(RTFS) benchmark compare benchmarks/baselines/corpus-v3/ast-v1.json /tmp/rtfs-bench-v1.json --max-drop 0.02
+	$(RTFS) benchmark compare benchmarks/baselines/corpus-v4/ast-v1.json /tmp/rtfs-bench-v1.json --max-drop 0.02
 
 bench-v2: ## Run AST v2 screenplay quality benchmark (corpus v3)
 	$(RTFS) benchmark run --ast-version 2 --output /tmp/rtfs-bench-v2.json
-	$(RTFS) benchmark compare benchmarks/baselines/corpus-v3/ast-v2.json /tmp/rtfs-bench-v2.json --max-drop 0.02
+	$(RTFS) benchmark compare benchmarks/baselines/corpus-v4/ast-v2.json /tmp/rtfs-bench-v2.json --max-drop 0.02
 
 bench-v2-native: ## Run AST v2 native-only screenplay quality benchmark (corpus v3)
 	$(RTFS) benchmark run --ast-version 2 --require-native --output /tmp/rtfs-bench-v2-native.json
-	$(RTFS) benchmark compare benchmarks/baselines/corpus-v3/ast-v2-native-only.json /tmp/rtfs-bench-v2-native.json --max-drop 0.02
+	$(RTFS) benchmark compare benchmarks/baselines/corpus-v4/ast-v2-native-only.json /tmp/rtfs-bench-v2-native.json --max-drop 0.02
 
 bench-quality: bench-v1 bench-v2 bench-v2-native ## Run all 3 screenplay benchmark quality gates (corpus v3)
 

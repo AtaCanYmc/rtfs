@@ -98,8 +98,9 @@ def test_v1_adapter_explicitly_marked_for_non_native_formats() -> None:
         metadata=ScriptMetadata(title="T", source="text", url="https://example.com/t"),
     )
     res = agg.parse_raw_v2(raw)
-    assert res.native_v2 is False
-    assert any(d.code == "v1_adapter_used" for d in res.diagnostics)
+    assert res.native_v2 is True
+    assert res.parser_name == "TranscriptParserV2"
+    assert not any(d.code == "v1_adapter_used" for d in res.diagnostics)
 
 
 def test_validate_ast_v2_catches_nested_duplicate_ids_and_bad_spans() -> None:

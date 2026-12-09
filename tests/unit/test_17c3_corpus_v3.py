@@ -32,6 +32,7 @@ def test_corpus_v3_baselines_and_source_page_accuracy() -> None:
     with pytest.raises(ValueError, match="Incompatible selected_fixture_ids"):
         compare_reports(b_v2, dropped)
 
-    # Fresh native-v2 run matches committed baseline
+    # Live corpus is now v4.0.0; comparing v3 baseline against v4 must raise ValueError
     fresh_native = run_benchmark("benchmarks/corpus", ast_version=2, require_native=True, repeats=1)
-    assert compare_reports(b_v2_native, fresh_native, max_drop=0.02).passed is True
+    with pytest.raises(ValueError, match="Incompatible corpus versions"):
+        compare_reports(b_v2_native, fresh_native, max_drop=0.02)

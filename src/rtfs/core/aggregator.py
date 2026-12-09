@@ -421,6 +421,14 @@ class ScriptAggregator:
             from rtfs.parsers.pdf.v2 import PdfScreenplayParserV2
 
             return PdfScreenplayParserV2().parse_v2(raw)
+        if raw.content_type == "html":
+            from rtfs.parsers.html_v2 import HtmlScreenplayParserV2
+
+            return HtmlScreenplayParserV2().parse_v2(raw)
+        if raw.content_type == "text":
+            from rtfs.parsers.transcript_v2 import TranscriptParserV2
+
+            return TranscriptParserV2().parse_v2(raw)
         parser = self._parsers.get(raw.content_type)
         if parser is None:
             raise UnsupportedFormatError(f"Unsupported content_type: {raw.content_type}")

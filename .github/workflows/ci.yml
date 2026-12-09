@@ -95,11 +95,11 @@ jobs:
       - name: Run offline benchmark corpus (v1, v2, v2-native) and check regression gates
         run: |
           uv run --no-sync rtfs benchmark run --ast-version 1 --output bench-v1.json --markdown bench-v1.md --repeats 2
-          uv run --no-sync rtfs benchmark compare benchmarks/baselines/corpus-v3/ast-v1.json bench-v1.json --max-drop 0.02
+          uv run --no-sync rtfs benchmark compare benchmarks/baselines/corpus-v4/ast-v1.json bench-v1.json --max-drop 0.02
           uv run --no-sync rtfs benchmark run --ast-version 2 --output bench-v2.json --markdown bench-v2.md --repeats 2
-          uv run --no-sync rtfs benchmark compare benchmarks/baselines/corpus-v3/ast-v2.json bench-v2.json --max-drop 0.02
+          uv run --no-sync rtfs benchmark compare benchmarks/baselines/corpus-v4/ast-v2.json bench-v2.json --max-drop 0.02
           uv run --no-sync rtfs benchmark run --ast-version 2 --require-native --output bench-v2-native.json --markdown bench-v2-native.md --repeats 2
-          uv run --no-sync rtfs benchmark compare benchmarks/baselines/corpus-v3/ast-v2-native-only.json bench-v2-native.json --max-drop 0.02
+          uv run --no-sync rtfs benchmark compare benchmarks/baselines/corpus-v4/ast-v2-native-only.json bench-v2-native.json --max-drop 0.02
 
       - name: Upload benchmark artifacts
         uses: actions/upload-artifact@v4
