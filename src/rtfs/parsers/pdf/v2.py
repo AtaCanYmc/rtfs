@@ -25,10 +25,15 @@ from rtfs.parsers.pdf.extract import PdfLine, extract_pdf_lines
 def _bbox_span(lines: list[PdfLine]) -> SourceSpan | None:
     if not lines:
         return None
-    pages = {ln.page for ln in lines}
-    if len(pages) != 1:
-        # Multi-page element: do not fabricate a single cross-page bounding box
-        return SourceSpan(page=min(pages) + 1)
+    pages = sorted({ln.page for ln in lines})
+    if len(pages) > 1:
+        # Multi-page element: preserve per-page fragments without fabricating one bbox
+        frags: list[SourceSpan] = []
+        for pg in pages:
+            pg_span = _bbox_span([ln for ln in lines if ln.page == pg])
+            if pg_span is not None:
+                frags.append(pg_span)
+        return SourceSpan(page=pages[0] + 1, fragments=frags)
     x0 = min(ln.x0 for ln in lines)
     y0 = min(ln.y0 for ln in lines)
     x1 = max(ln.x1 for ln in lines)

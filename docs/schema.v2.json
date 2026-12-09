@@ -731,6 +731,13 @@
           "default": null,
           "title": "Char Start"
         },
+        "fragments": {
+          "items": {
+            "$ref": "#/$defs/SourceSpan"
+          },
+          "title": "Fragments",
+          "type": "array"
+        },
         "line_end": {
           "anyOf": [
             {

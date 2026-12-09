@@ -27,6 +27,7 @@ class SourceSpan(_StrictModel):
     char_start: int | None = Field(default=None, ge=0)
     char_end: int | None = Field(default=None, ge=0)
     bbox: tuple[float, float, float, float] | None = None
+    fragments: list[SourceSpan] = Field(default_factory=list)
 
 
 class InlineSpan(_StrictModel):
@@ -391,6 +392,8 @@ def _validate_span(span: SourceSpan | None, owner_id: str, errors: list[str]) ->
         x0, y0, x1, y1 = span.bbox
         if x1 < x0 or y1 < y0:
             errors.append(f"Invalid bbox on '{owner_id}': {span.bbox}")
+    for frag in span.fragments:
+        _validate_span(frag, f"{owner_id}.fragment", errors)
 
 
 def validate_ast_v2(doc: ScriptDocumentV2) -> list[str]:

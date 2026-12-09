@@ -6,6 +6,7 @@ from difflib import SequenceMatcher
 
 from rtfs.benchmark.models import ExpectedDocument, MetricResult
 from rtfs.core.models import Action, Dialogue, ScriptDocument, Transition
+from rtfs.core.models_v2 import ScriptDocumentV2
 from rtfs.parsers.base import normalize_character_name
 
 
@@ -124,6 +125,113 @@ def evaluate_document(
         else None
     )
 
+    meta_acc: float | None = None
+    if expected.title is not None:
+        meta_acc = (
+            1.0 if _norm_text(expected.title) == _norm_text(predicted.metadata.title) else 0.0
+        )
+
+    return {
+        "scene_metrics": scene_metrics,
+        "character_metrics": char_metrics,
+        "element_micro": elem_micro,
+        "dialogue_attribution_accuracy": dlg_prf.f1,
+        "text_similarity": text_sim,
+        "reading_order_score": reading_order,
+        "metadata_accuracy": meta_acc,
+    }
+
+
+def compute_bbox_iou(
+    a: tuple[float, float, float, float],
+    b: tuple[float, float, float, float],
+) -> float:
+    """Compute Intersection over Union (IoU) for two axis-aligned bounding boxes."""
+    ix0 = max(a[0], b[0])
+    iy0 = max(a[1], b[1])
+    ix1 = min(a[2], b[2])
+    iy1 = min(a[3], b[3])
+    inter = max(0.0, ix1 - ix0) * max(0.0, iy1 - iy0)
+    area_a = max(0.0, a[2] - a[0]) * max(0.0, a[3] - a[1])
+    area_b = max(0.0, b[2] - b[0]) * max(0.0, b[3] - b[1])
+    union = area_a + area_b - inter
+    return round(inter / union, 4) if union > 0.0 else 0.0
+
+
+def evaluate_document_v2(
+    expected: ExpectedDocument,
+    predicted: ScriptDocumentV2,
+) -> dict[str, MetricResult | float | None]:
+    """Evaluate ScriptDocumentV2 directly without projecting through v2_to_v1()."""
+    from rtfs.core.models_v2 import ActionV2, DialogueV2, DualDialogueGroup, TransitionV2
+
+    exp_scenes = [_norm_text(s.heading) for s in expected.scenes]
+    pred_scenes = [_norm_text(s.heading) for s in predicted.scenes]
+    scene_metrics = compute_multiset_prf(exp_scenes, pred_scenes)
+
+    exp_chars = [
+        normalize_character_name(el.character or "").lower()
+        for s in expected.scenes
+        for el in s.elements
+        if el.type == "dialogue" and el.character
+    ]
+    pred_chars: list[str] = []
+    pred_elems: list[str] = []
+    pred_dlg: list[str] = []
+    pred_texts: list[str] = []
+
+    for s_idx, sc in enumerate(predicted.scenes):
+        for el in sc.elements:
+            if isinstance(el, DialogueV2):
+                c = normalize_character_name(el.character).lower()
+                t = _norm_text(" ".join(el.lines))
+                if c:
+                    pred_chars.append(c)
+                pred_elems.append(f"s{s_idx}:dialogue:{t}")
+                pred_dlg.append(f"s{s_idx}:{c}:{t}")
+                pred_texts.append(t)
+            elif isinstance(el, DualDialogueGroup):
+                for turn in el.turns:
+                    c = normalize_character_name(turn.character).lower()
+                    t = _norm_text(" ".join(turn.lines))
+                    if c:
+                        pred_chars.append(c)
+                    pred_elems.append(f"s{s_idx}:dialogue:{t}")
+                    pred_dlg.append(f"s{s_idx}:{c}:{t}")
+                    pred_texts.append(t)
+            elif isinstance(el, (ActionV2, TransitionV2)):
+                t = _norm_text(el.text)
+                pred_elems.append(f"s{s_idx}:{el.type}:{t}")
+                pred_texts.append(t)
+
+    char_metrics = compute_multiset_prf(exp_chars, pred_chars)
+    exp_elems = [
+        f"s{s_idx}:{el.type}:{_norm_text(el.text)}"
+        for s_idx, s in enumerate(expected.scenes)
+        for el in s.elements
+    ]
+    elem_micro = compute_multiset_prf(exp_elems, pred_elems)
+
+    exp_dlg = [
+        f"s{s_idx}:{normalize_character_name(el.character or '').lower()}:{_norm_text(el.text)}"
+        for s_idx, s in enumerate(expected.scenes)
+        for el in s.elements
+        if el.type == "dialogue"
+    ]
+    dlg_prf = compute_multiset_prf(exp_dlg, pred_dlg)
+
+    exp_stream = " ".join(_norm_text(el.text) for s in expected.scenes for el in s.elements)
+    pred_stream = " ".join(pred_texts)
+    text_sim: float | None = (
+        round(SequenceMatcher(None, exp_stream, pred_stream).ratio(), 4)
+        if (exp_stream or pred_stream)
+        else None
+    )
+    reading_order: float | None = (
+        round(SequenceMatcher(None, exp_elems, pred_elems).ratio(), 4)
+        if (exp_elems or pred_elems)
+        else None
+    )
     meta_acc: float | None = None
     if expected.title is not None:
         meta_acc = (
