@@ -781,6 +781,93 @@ def export_cmd(
         raise typer.Exit(code=1) from exc
 
 
+@app.command("convert")
+def convert_cmd(
+    script_path: Annotated[Path, typer.Argument(help="Path to local script")],
+    fmt: Annotated[
+        str,
+        typer.Option("--format", "-f", help="Target format: json|fountain|fdx|txt"),
+    ] = "fountain",
+    ast_version: Annotated[
+        int,
+        typer.Option("--ast-version", help="AST version to use: 1 (default) or 2 (native)"),
+    ] = 1,
+    strict: Annotated[
+        bool,
+        typer.Option("--strict", help="Reject semantic losses during AST v2 export"),
+    ] = False,
+    losses_json: Annotated[
+        bool,
+        typer.Option("--losses-json", help="Emit machine-readable export losses JSON to stderr"),
+    ] = False,
+    output: Annotated[
+        Path | None,
+        typer.Option("--output", "-o", help="Write converted document to file instead of stdout"),
+    ] = None,
+) -> None:
+    """Convert a local screenplay between formats using AST v1 or native AST v2."""
+    norm_fmt = fmt.strip().lower()
+    if norm_fmt not in {"json", "fountain", "fdx", "txt"}:
+        err_console.print("[red]Error:[/red] Invalid format. Choose from: json, fountain, fdx, txt")
+        raise typer.Exit(code=2)
+    if ast_version not in (1, 2):
+        err_console.print("[red]Error:[/red] --ast-version must be 1 or 2")
+        raise typer.Exit(code=2)
+
+    try:
+        if ast_version == 1:
+            from rtfs.core.client import render_document
+
+            client = RTFSClient(cache="none://")
+            doc_v1 = client.parse_local(script_path)
+            rendered = render_document(doc_v1, norm_fmt)
+            if output is not None:
+                output.write_text(rendered, encoding="utf-8")
+            else:
+                typer.echo(rendered, nl=False)
+            return
+
+        from rtfs.core.aggregator import parse_file_v2
+        from rtfs.exporters.v2 import (
+            StrictExportError,
+            export_fdx_v2,
+            export_fountain_v2,
+            export_json_v2,
+            export_txt_v2,
+        )
+
+        p_res = parse_file_v2(script_path)
+        if norm_fmt == "json":
+            exp = export_json_v2(p_res.document)
+        elif norm_fmt == "fountain":
+            exp = export_fountain_v2(p_res.document, strict=strict)
+        elif norm_fmt == "fdx":
+            exp = export_fdx_v2(p_res.document, strict=strict)
+        else:
+            exp = export_txt_v2(p_res.document, strict=strict)
+
+        if losses_json:
+            typer.echo(
+                json.dumps([loss.model_dump(mode="json") for loss in exp.losses], indent=2),
+                err=True,
+            )
+        if output is not None:
+            output.write_text(exp.content, encoding="utf-8")
+        else:
+            typer.echo(exp.content, nl=False)
+    except StrictExportError as exc:
+        if losses_json:
+            typer.echo(
+                json.dumps([loss.model_dump(mode="json") for loss in exc.losses], indent=2),
+                err=True,
+            )
+        err_console.print(f"[red]Strict export failed:[/red] {exc}")
+        raise typer.Exit(code=3) from exc
+    except (FileNotFoundError, ValueError) as exc:
+        err_console.print(f"[red]Error:[/red] {exc}")
+        raise typer.Exit(code=1) from exc
+
+
 @app.command("patch")
 def patch_cmd(
     script_a: Annotated[Path, typer.Argument(help="Path to base local script")],

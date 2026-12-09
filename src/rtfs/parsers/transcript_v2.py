@@ -205,12 +205,13 @@ class TranscriptParserV2:
         raw_lines = plain.splitlines(keepends=True)
         scenes: list[SceneV2] = []
         current_scene: SceneV2 | None = None
+        current_scene_is_explicit = False
         has_explicit_scene = False
         has_unidentified_speaker = False
         elem_counter = 0
 
         def ensure_scene(span: SourceSpan | None) -> SceneV2:
-            nonlocal current_scene, elem_counter
+            nonlocal current_scene, current_scene_is_explicit
             if current_scene is None:
                 s_num = len(scenes) + 1
                 current_scene = SceneV2(
@@ -222,7 +223,7 @@ class TranscriptParserV2:
                     elements=[],
                     span=span,
                 )
-                elem_counter = 0
+                current_scene_is_explicit = False
             return current_scene
 
         offset = 0
@@ -256,31 +257,21 @@ class TranscriptParserV2:
             if is_scene_heading(stripped):
                 has_explicit_scene = True
                 heading, loc, tod = parse_heading(stripped)
-                if current_scene is not None and current_scene.elements:
+                if current_scene is not None and (
+                    current_scene.elements or current_scene_is_explicit
+                ):
                     scenes.append(current_scene)
-                    s_num = len(scenes) + 1
-                    current_scene = SceneV2(
-                        id=make_deterministic_id("sc", s_num, heading),
-                        scene_number=s_num,
-                        heading=heading,
-                        location=loc,
-                        time_of_day=tod,
-                        elements=[],
-                        span=line_span,
-                    )
-                    elem_counter = 0
-                else:
-                    s_num = len(scenes) + 1
-                    current_scene = SceneV2(
-                        id=make_deterministic_id("sc", s_num, heading),
-                        scene_number=s_num,
-                        heading=heading,
-                        location=loc,
-                        time_of_day=tod,
-                        elements=[],
-                        span=line_span,
-                    )
-                    elem_counter = 0
+                s_num = len(scenes) + 1
+                current_scene = SceneV2(
+                    id=make_deterministic_id("sc", s_num, heading),
+                    scene_number=s_num,
+                    heading=heading,
+                    location=loc,
+                    time_of_day=tod,
+                    elements=[],
+                    span=line_span,
+                )
+                current_scene_is_explicit = True
                 prev_was_blank = False
                 continue
 
@@ -381,7 +372,7 @@ class TranscriptParserV2:
             )
             prev_was_blank = False
 
-        if current_scene is not None and current_scene.elements:
+        if current_scene is not None and (current_scene.elements or current_scene_is_explicit):
             scenes.append(current_scene)
 
         if scenes and not has_explicit_scene:

@@ -560,6 +560,24 @@ def _parse_pre_block_v2(
     return _build_scenes_v2_from_tagged(tagged)
 
 
+def _strip_spans_recursive(el: SceneElementV2) -> SceneElementV2:
+    if isinstance(el, DialogueV2):
+        new_segs = [s.model_copy(update={"span": None}) for s in el.segments]
+        return el.model_copy(update={"span": None, "segments": new_segs})
+    if isinstance(el, DualDialogueGroup):
+        new_turns = [
+            t.model_copy(
+                update={
+                    "span": None,
+                    "segments": [s.model_copy(update={"span": None}) for s in t.segments],
+                }
+            )
+            for t in el.turns
+        ]
+        return el.model_copy(update={"span": None, "turns": new_turns})
+    return el.model_copy(update={"span": None})
+
+
 def _build_scenes_v2_from_tagged(
     tagged: Sequence[tuple[str, str, SourceSpan | None]],
     *,
@@ -583,7 +601,6 @@ def _build_scenes_v2_from_tagged(
                 elements=[],
                 span=span,
             )
-            elem_counter = 0
         return current_scene
 
     i = 0
@@ -613,7 +630,6 @@ def _build_scenes_v2_from_tagged(
                 elements=[],
                 span=span,
             )
-            elem_counter = 0
             i += 1
             continue
 
@@ -767,9 +783,7 @@ class HtmlScreenplayParserV2:
             # Clear normalized offsets so we never report them as original HTML offsets
             cleaned_scenes: list[SceneV2] = []
             for sc in tx_res.document.scenes:
-                new_elems: list[SceneElementV2] = [
-                    el.model_copy(update={"span": None}) for el in sc.elements
-                ]
+                new_elems: list[SceneElementV2] = [_strip_spans_recursive(el) for el in sc.elements]
                 cleaned_scenes.append(sc.model_copy(update={"span": None, "elements": new_elems}))
             diagnostics.append(
                 ParseDiagnostic(

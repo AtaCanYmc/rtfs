@@ -232,6 +232,56 @@ def parse_file(
     return doc
 
 
+def parse_file_v2(
+    path: str | Path,
+    *,
+    title: str | None = None,
+    content_type: Literal["html", "pdf", "text", "fdx", "fountain"] | None = None,
+    media_type: Literal["movie", "tv"] = "movie",
+) -> ParseResult:
+    """Parse a local screenplay/transcript file into native AST v2 without network calls."""
+    file_path = Path(path)
+    if not file_path.exists() or not file_path.is_file():
+        raise FileNotFoundError(f"Local script file not found: {file_path}")
+
+    resolved_type = content_type
+    if resolved_type is None:
+        ext = file_path.suffix.lower()
+        resolved_type = EXTENSION_TO_CONTENT_TYPE.get(ext)
+        if resolved_type is None:
+            raise ValueError(
+                f"Unsupported file extension '{ext}' for '{file_path.name}'. "
+                f"Supported: {', '.join(sorted(EXTENSION_TO_CONTENT_TYPE))}"
+            )
+
+    raw_bytes = file_path.read_bytes()
+    payload: bytes | str = (
+        raw_bytes if resolved_type == "pdf" else raw_bytes.decode("utf-8", errors="replace")
+    )
+    stem_title = file_path.stem.replace("-", " ").replace("_", " ").strip()
+    inferred_title = title if title is not None else ("" if resolved_type == "fdx" else stem_title)
+    fmt: Literal["screenplay", "transcript"] = (
+        "transcript" if resolved_type == "text" else "screenplay"
+    )
+    meta_title = inferred_title if resolved_type == "fdx" else (inferred_title or file_path.stem)
+    meta = ScriptMetadata(
+        title=meta_title,
+        media_type=media_type,
+        source="local",
+        format=fmt,
+        url=str(file_path.resolve()),
+    )
+    raw = RawScript(content=payload, content_type=resolved_type, metadata=meta)
+    agg = ScriptAggregator(cache="none://", providers={})
+    res = agg.parse_raw_v2(raw)
+    if not res.document.metadata.title:
+        new_meta = res.document.metadata.model_copy(update={"title": stem_title or "Untitled"})
+        res = res.model_copy(
+            update={"document": res.document.model_copy(update={"metadata": new_meta})}
+        )
+    return res
+
+
 class ScriptAggregator:
     """Orchestrates parallel multi-provider searches, fetching, and AST parsing."""
 

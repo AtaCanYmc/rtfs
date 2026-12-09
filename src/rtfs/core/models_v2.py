@@ -410,25 +410,40 @@ def _validate_span(
         _validate_span(frag, f"{owner_id}.fragment", errors, depth=depth + 1)
 
 
+def _validate_element_v2(
+    el: SceneElementV2,
+    seen_ids: set[str],
+    errors: list[str],
+) -> None:
+    if el.id in seen_ids:
+        errors.append(f"Duplicate element id: {el.id}")
+    seen_ids.add(el.id)
+    _validate_span(el.span, el.id, errors)
+    if isinstance(el, DialogueV2):
+        for idx, seg in enumerate(el.segments):
+            _validate_span(seg.span, f"{el.id}.segment[{idx}]", errors)
+    elif isinstance(el, DualDialogueGroup):
+        if len(el.turns) < 2:
+            errors.append(f"DualDialogueGroup '{el.id}' has fewer than 2 turns")
+        for turn in el.turns:
+            if turn.id in seen_ids:
+                errors.append(f"Duplicate nested turn id: {turn.id}")
+            seen_ids.add(turn.id)
+            _validate_span(turn.span, turn.id, errors)
+            for idx, seg in enumerate(turn.segments):
+                _validate_span(seg.span, f"{turn.id}.segment[{idx}]", errors)
+
+
 def validate_ast_v2(doc: ScriptDocumentV2) -> list[str]:
     errors: list[str] = []
     seen_ids: set[str] = set()
+    for pre_el in doc.preamble:
+        _validate_element_v2(pre_el, seen_ids, errors)
     for scene in doc.scenes:
         if scene.id in seen_ids:
             errors.append(f"Duplicate scene id: {scene.id}")
         seen_ids.add(scene.id)
         _validate_span(scene.span, scene.id, errors)
         for el in scene.elements:
-            if el.id in seen_ids:
-                errors.append(f"Duplicate element id: {el.id}")
-            seen_ids.add(el.id)
-            _validate_span(el.span, el.id, errors)
-            if isinstance(el, DualDialogueGroup):
-                if len(el.turns) < 2:
-                    errors.append(f"DualDialogueGroup '{el.id}' has fewer than 2 turns")
-                for turn in el.turns:
-                    if turn.id in seen_ids:
-                        errors.append(f"Duplicate nested turn id: {turn.id}")
-                    seen_ids.add(turn.id)
-                    _validate_span(turn.span, turn.id, errors)
+            _validate_element_v2(el, seen_ids, errors)
     return errors
