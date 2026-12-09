@@ -5,11 +5,11 @@
 | Track | Current Baseline | v2.1+ / v3.0 Target |
 | :--- | :--- | :--- |
 | **MCP** | 16 tools (`compare_filmography`, `find_recurring_motifs`, `sample_coverage`), 6 resources, 5 Jinja2 prompts, `allowed_roots`, OTel spans, Registry publish | Resource subscriptions (`notifications/resources/updated`), OAuth 2.1 middleware for `streamable-http` |
-| **CLI** | 15 Typer commands (`export --pdf`, `patch --color`, `diff/breakdown --watch`), uniform `--json`, shell completion & Rich snapshots | `rtfs lint` screenplay formatter/continuity linter with SARIF output |
+| **CLI** | 17 Typer commands (`convert --ast-version 2`, `benchmark run/compare`, `export --pdf`, `patch --color`, `diff/breakdown --watch`), uniform `--json`, shell completion & Rich snapshots | `rtfs lint` screenplay formatter/continuity linter with SARIF output |
 | **Skills** | 9-skill suite (`rtfs`, `script-doctor`, `table-read`, `shot-list`, `draft-diff`, `script-corpus`, `tv-bible`, `pitch-deck`, `continuity-check`) | Automated multi-turn agent eval harness & storyboard skill pack |
 | **Package** | `pyrtfs` on PyPI (OIDC + PEP 740), wheel smoke tests, Homebrew tap bumps, `rtfs-parser-wasm` scaffold | Automated npm publish for `rtfs-parser-wasm` + Playwright browser WASM CI |
-| **SDK** | Frozen `RTFSClient` v1, `ScriptDocument` v1 schema, `iter_batch_export`, `export_parquet`, `align_dialogue_to_srt`, `create_patch`/`apply_patch` | Note/comment round-trip (`[[note]]`/`<ScriptNote>`), GraphML export, Whisper/ASR dailies alignment |
-| **GitHub Repository** | CI matrix (3.11–3.13), `ruff`, `mypy`, `pytest`, Release Please, benchmark baselines, signed `providers-index.json` | Automated docs link-checker, `well-document` Markdown gate, Yjs/WebSocket writers' room sync |
+| **SDK** | Frozen `RTFSClient` v1 + Native AST v2 SDK (`parse_file_v2`, `export_json_v2`/`load_json_v2`, `export_fountain_v2`, `export_fdx_v2`, `export_txt_v2`, `ExportResult`/`ExportLoss`/`StrictExportError`), 5 native v2 parsers (Fountain, FDX, PDF, HTML, Text) | Element-level PDF bbox/fragment ground truth, GraphML export, Whisper/ASR dailies alignment |
+| **GitHub Repository** | CI matrix (3.11–3.13), `ruff`, `mypy`, `pytest` (439 tests), Release Please, corpus v4.0.0 3-mode benchmark gates (`make bench-quality`), signed `providers-index.json` | Automated docs link-checker, `well-document` Markdown gate, Yjs/WebSocket writers' room sync |
 
 ---
 
@@ -115,6 +115,12 @@
 - [x] **Ecosystem**: Official WebAssembly (`pyodide`) npm package (`rtfs-parser-wasm`) for zero-backend browser editors (VS Code Web, Obsidian, Notion).
 - [x] **Collaboration**: CRDT/patch-based screenplay revision history (`rtfs patch`) compatible with Final Draft revision colors (Blue, Pink, Yellow, Green).
 - [x] **Providers**: Signed community provider index with automated health probes and schema contract validation.
+
+## v2.1.0: Native AST v2 & Semantic Round-Trip (Completed)
+
+- [x] **Native AST v2 Parsers (All 5 Formats)**: Direct `ScriptDocumentV2` emission (`native_v2=True`) for Fountain (`FountainParserV2`), FDX (`FdxParserV2`), PDF (`PdfScreenplayParserV2` + `PdfWorkerManager.parse_v2()`), HTML (`HtmlScreenplayParserV2`), and Transcript (`TranscriptParserV2`) with document-wide unique IDs and recursive `validate_ast_v2()`.
+- [x] **Native AST v2 Exporters & Public SDK**: `parse_file_v2`, `export_json_v2`/`load_json_v2`, `export_fountain_v2`, `export_fdx_v2`, and `export_txt_v2` with typed `ExportResult`, `ExportLoss`, and `StrictExportError` — zero `v2_to_v1()` projection.
+- [x] **CLI & Benchmark Gates**: `rtfs convert --ast-version 2 --format json|fountain|fdx|txt [--strict] [--losses-json]`, corpus `v4.0.0` (29 fixtures), 3-mode CI regression gates (`make bench-quality`), `mean_source_page_accuracy`, and `evaluate_native_roundtrip_v2()`.
 
 ---
 
