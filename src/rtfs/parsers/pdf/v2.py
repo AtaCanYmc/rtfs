@@ -9,6 +9,7 @@ from rtfs.core.models_v2 import (
     ActionV2,
     DialogueSegment,
     DialogueV2,
+    DualDialogueGroup,
     ParseDiagnostic,
     ParseResult,
     SceneV2,
@@ -145,6 +146,71 @@ class PdfScreenplayParserV2:
                 )
                 i += 1
                 continue
+
+            # Dual-column simultaneous dialogue cues on the same page & Y row
+            if (
+                i + 1 < len(lines)
+                and lines[i + 1].page == ln.page
+                and abs(lines[i + 1].y0 - ln.y0) <= 6.0
+                and abs(lines[i + 1].x0 - ln.x0) >= 120.0
+                and txt.isupper()
+                and lines[i + 1].text.strip().isupper()
+                and any(c.isalpha() for c in txt)
+                and any(c.isalpha() for c in lines[i + 1].text)
+            ):
+                left_cue, right_cue = (
+                    (ln, lines[i + 1]) if ln.x0 < lines[i + 1].x0 else (lines[i + 1], ln)
+                )
+                mid_x = (left_cue.x0 + right_cue.x0) / 2.0
+                left_lines: list[PdfLine] = []
+                right_lines: list[PdfLine] = []
+                i += 2
+                while i < len(lines) and lines[i].page == left_cue.page:
+                    cand = lines[i]
+                    if is_scene_heading(cand.text.strip()) or is_transition(cand.text.strip()):
+                        break
+                    if cand.x0 < mid_x:
+                        left_lines.append(cand)
+                    else:
+                        right_lines.append(cand)
+                    i += 1
+                if left_lines and right_lines:
+                    el_counter += 1
+                    t1_id = make_deterministic_id("dlg", el_counter, left_cue.text.strip())
+                    el_counter += 1
+                    t2_id = make_deterministic_id("dlg", el_counter, right_cue.text.strip())
+                    t1 = DialogueV2(
+                        id=t1_id,
+                        character=left_cue.text.strip(),
+                        lines=[x.text.strip() for x in left_lines],
+                        segments=[
+                            DialogueSegment(kind="line", text=x.text.strip(), span=_bbox_span([x]))
+                            for x in left_lines
+                        ],
+                        dual=True,
+                        span=_bbox_span([left_cue, *left_lines]),
+                    )
+                    t2 = DialogueV2(
+                        id=t2_id,
+                        character=right_cue.text.strip(),
+                        lines=[x.text.strip() for x in right_lines],
+                        segments=[
+                            DialogueSegment(kind="line", text=x.text.strip(), span=_bbox_span([x]))
+                            for x in right_lines
+                        ],
+                        dual=True,
+                        span=_bbox_span([right_cue, *right_lines]),
+                    )
+                    el_counter += 1
+                    grp_id = make_deterministic_id("dual", el_counter, f"{t1_id}:{t2_id}")
+                    ensure_scene().elements.append(
+                        DualDialogueGroup(
+                            id=grp_id,
+                            turns=[t1, t2],
+                            span=_bbox_span([left_cue, right_cue, *left_lines, *right_lines]),
+                        )
+                    )
+                    continue
 
             # Indented uppercase character cue heuristic (x0 >= 150 pt)
             if ln.x0 >= 150.0 and txt.isupper() and any(c.isalpha() for c in txt):

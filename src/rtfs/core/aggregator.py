@@ -470,6 +470,19 @@ class ScriptAggregator:
             return await self._pdf_worker.parse(raw)
         return await asyncio.to_thread(self.parse_raw, raw)
 
+    async def fetch_and_parse_v2(self, result: SearchResult) -> ParseResult:
+        """Fetch and parse into native AST v2, isolating PDFs in PdfWorkerManager."""
+        provider = self.providers.get(result.source)
+        if provider is None:
+            raise ProviderError(
+                f"No provider registered for source '{result.source}'",
+                provider=result.source,
+            )
+        raw = await provider.fetch_raw(result)
+        if raw.content_type == "pdf":
+            return await self._pdf_worker.parse_v2(raw)
+        return await asyncio.to_thread(self.parse_raw_v2, raw)
+
     async def get(
         self,
         query_or_url: str,

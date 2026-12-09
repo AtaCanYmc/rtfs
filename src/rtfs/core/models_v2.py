@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -373,7 +374,13 @@ def serialize_v2_deterministic(doc: ScriptDocumentV2) -> str:
     return json.dumps(doc.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
 
 
-def _validate_span(span: SourceSpan | None, owner_id: str, errors: list[str]) -> None:
+def _validate_span(
+    span: SourceSpan | None,
+    owner_id: str,
+    errors: list[str],
+    *,
+    depth: int = 0,
+) -> None:
     if span is None:
         return
     if (
@@ -390,10 +397,17 @@ def _validate_span(span: SourceSpan | None, owner_id: str, errors: list[str]) ->
         errors.append(f"Invalid char span on '{owner_id}': {span.char_start}..{span.char_end}")
     if span.bbox is not None:
         x0, y0, x1, y1 = span.bbox
-        if x1 < x0 or y1 < y0:
+        if not all(math.isfinite(v) for v in (x0, y0, x1, y1)):
+            errors.append(f"Non-finite bbox on '{owner_id}': {span.bbox}")
+        elif x1 < x0 or y1 < y0:
             errors.append(f"Invalid bbox on '{owner_id}': {span.bbox}")
+    if len(span.fragments) > 1024:
+        errors.append(f"Excessive fragments on '{owner_id}': {len(span.fragments)}")
+    if depth >= 1 and span.fragments:
+        errors.append(f"Nested fragments not allowed on '{owner_id}'")
+        return
     for frag in span.fragments:
-        _validate_span(frag, f"{owner_id}.fragment", errors)
+        _validate_span(frag, f"{owner_id}.fragment", errors, depth=depth + 1)
 
 
 def validate_ast_v2(doc: ScriptDocumentV2) -> list[str]:

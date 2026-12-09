@@ -10,7 +10,7 @@ from importlib.metadata import version as pkg_version
 from pathlib import Path
 from typing import Literal, cast
 
-from rtfs.benchmark.metrics import evaluate_document, evaluate_roundtrip
+from rtfs.benchmark.metrics import evaluate_document, evaluate_document_v2, evaluate_roundtrip
 from rtfs.benchmark.models import (
     BenchmarkCaseResult,
     BenchmarkComparison,
@@ -144,6 +144,7 @@ def run_benchmark(
 
         latencies: list[float] = []
         doc: ScriptDocument | None = None
+        v2_doc_out = None
         err_str: str | None = None
         native_v2_flag: bool | None = None
         span_cov: float | None = None
@@ -160,17 +161,20 @@ def run_benchmark(
                     if require_native and not p_res.native_v2:
                         doc = None
                         break
-                    v2_doc = p_res.document
-                    total_nodes = len(v2_doc.scenes) + sum(len(s.elements) for s in v2_doc.scenes)
-                    with_span = sum(1 for s in v2_doc.scenes if s.span is not None) + sum(
-                        1 for s in v2_doc.scenes for e in s.elements if e.span is not None
+                    v2_doc_out = p_res.document
+                    total_nodes = len(v2_doc_out.scenes) + sum(
+                        len(s.elements) for s in v2_doc_out.scenes
+                    )
+                    with_span = sum(1 for s in v2_doc_out.scenes if s.span is not None) + sum(
+                        1 for s in v2_doc_out.scenes for e in s.elements if e.span is not None
                     )
                     span_cov = round(with_span / total_nodes, 4) if total_nodes else None
-                    doc, _ = v2_to_v1(v2_doc)
+                    doc, _ = v2_to_v1(v2_doc_out)
                 except Exception as exc:
                     err_str = f"{type(exc).__name__}: {exc}"
                     latencies.append((time.perf_counter() - t0) * 1000.0)
                     doc = None
+                    v2_doc_out = None
                     break
             if require_native and native_v2_flag is False:
                 if case.expect_error:
@@ -218,7 +222,11 @@ def run_benchmark(
             expected = ExpectedDocument.model_validate_json(
                 (root / case.ground_truth_file).read_text(encoding="utf-8")
             )
-            metrics = evaluate_document(expected, doc)
+            metrics = (
+                evaluate_document_v2(expected, v2_doc_out)
+                if (ast_version == 2 and v2_doc_out is not None)
+                else evaluate_document(expected, doc)
+            )
             rt_preserved, rt_f1 = _check_roundtrip(case.format, doc)
             case_res = case_res.model_copy(
                 update={
