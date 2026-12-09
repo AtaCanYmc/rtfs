@@ -84,9 +84,22 @@ class FdxParserV2:
                 _extract_runs(p)[0] for p in tp_el.findall(".//Paragraph") if _extract_runs(p)[0]
             ]
             if tp_lines:
+                credit: str | None = None
+                author: str | None = None
+                extra: dict[str, str] = {}
+                for idx_tp, ln_tp in enumerate(tp_lines[1:], start=1):
+                    low = ln_tp.lower()
+                    if low in {"written by", "by", "screenplay by"}:
+                        credit = ln_tp
+                    elif credit is not None and author is None:
+                        author = ln_tp
+                    else:
+                        extra[f"line_{idx_tp}"] = ln_tp
                 title_page = TitlePageMetadata(
                     title=tp_lines[0],
-                    author=tp_lines[1] if len(tp_lines) > 1 else None,
+                    credit=credit,
+                    author=author,
+                    extra=extra,
                 )
 
         meta = ScriptMetadataV2(

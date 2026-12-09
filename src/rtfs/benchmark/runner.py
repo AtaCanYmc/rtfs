@@ -8,7 +8,7 @@ from datetime import UTC, datetime
 from importlib.metadata import PackageNotFoundError
 from importlib.metadata import version as pkg_version
 from pathlib import Path
-from typing import cast
+from typing import Literal, cast
 
 from rtfs.benchmark.metrics import evaluate_document, evaluate_roundtrip
 from rtfs.benchmark.models import (
@@ -78,12 +78,18 @@ def run_benchmark(
     language_filter: str | None = None,
     fixture_ids: set[str] | None = None,
     repeats: int = 3,
+    ast_version: Literal[1, 2] = 1,
+    require_native: bool = False,
 ) -> BenchmarkReport:
     """Execute the versioned benchmark corpus offline and return a BenchmarkReport."""
+    from rtfs.core.aggregator import ScriptAggregator
+    from rtfs.core.models_v2 import v2_to_v1
+
     root = Path(corpus_dir)
     manifest = BenchmarkCorpusManifest.model_validate_json(
         (root / "manifest.json").read_text(encoding="utf-8")
     )
+    v2_agg = ScriptAggregator(cache="memory://", providers={}) if ast_version == 2 else None
 
     try:
         rtfs_ver = pkg_version("pyrtfs")
@@ -139,16 +145,51 @@ def run_benchmark(
         latencies: list[float] = []
         doc: ScriptDocument | None = None
         err_str: str | None = None
-        for _ in range(max(1, repeats)):
-            t0 = time.perf_counter()
-            try:
-                doc = parser.parse(raw)
-                latencies.append((time.perf_counter() - t0) * 1000.0)
-            except Exception as exc:
-                err_str = f"{type(exc).__name__}: {exc}"
-                latencies.append((time.perf_counter() - t0) * 1000.0)
-                doc = None
-                break
+        native_v2_flag: bool | None = None
+        span_cov: float | None = None
+        parser_name = type(parser).__name__
+
+        if ast_version == 2 and v2_agg is not None:
+            for _ in range(max(1, repeats)):
+                t0 = time.perf_counter()
+                try:
+                    p_res = v2_agg.parse_raw_v2(raw)
+                    latencies.append((time.perf_counter() - t0) * 1000.0)
+                    native_v2_flag = p_res.native_v2
+                    parser_name = p_res.parser_name
+                    if require_native and not p_res.native_v2:
+                        doc = None
+                        break
+                    v2_doc = p_res.document
+                    total_nodes = len(v2_doc.scenes) + sum(len(s.elements) for s in v2_doc.scenes)
+                    with_span = sum(1 for s in v2_doc.scenes if s.span is not None) + sum(
+                        1 for s in v2_doc.scenes for e in s.elements if e.span is not None
+                    )
+                    span_cov = round(with_span / total_nodes, 4) if total_nodes else None
+                    doc, _ = v2_to_v1(v2_doc)
+                except Exception as exc:
+                    err_str = f"{type(exc).__name__}: {exc}"
+                    latencies.append((time.perf_counter() - t0) * 1000.0)
+                    doc = None
+                    break
+            if require_native and native_v2_flag is False:
+                if case.expect_error:
+                    malformed_total -= 1
+                else:
+                    valid_total -= 1
+                selected_ids.pop()
+                continue
+        else:
+            for _ in range(max(1, repeats)):
+                t0 = time.perf_counter()
+                try:
+                    doc = parser.parse(raw)
+                    latencies.append((time.perf_counter() - t0) * 1000.0)
+                except Exception as exc:
+                    err_str = f"{type(exc).__name__}: {exc}"
+                    latencies.append((time.perf_counter() - t0) * 1000.0)
+                    doc = None
+                    break
 
         parsed_ok = doc is not None
         if case.expect_error and not parsed_ok:
@@ -161,7 +202,9 @@ def run_benchmark(
             fixture_id=case.fixture_id,
             format=case.format,
             language=case.language,
-            parser_name=type(parser).__name__,
+            parser_name=parser_name,
+            native_v2=native_v2_flag,
+            source_span_coverage=span_cov,
             parsed_ok=parsed_ok,
             expected_error=case.expect_error,
             error=err_str,
@@ -227,6 +270,7 @@ def run_benchmark(
     rt_f1s = [r.roundtrip_f1 for r in results if r.roundtrip_f1 is not None]
 
     return BenchmarkReport(
+        ast_version=ast_version,
         corpus_version=manifest.corpus_version,
         corpus_fingerprint=fp_hasher.hexdigest(),
         selected_fixture_ids=selected_ids,
@@ -263,6 +307,11 @@ def compare_reports(
         raise ValueError(f"max_drop must be in [0.0, 1.0], got {max_drop}")
     if baseline.total_cases == 0 or current.total_cases == 0:
         raise ValueError("Cannot compare empty benchmark reports")
+    if baseline.ast_version != current.ast_version:
+        raise ValueError(
+            f"Incompatible AST versions: baseline={baseline.ast_version} "
+            f"vs current={current.ast_version}"
+        )
     if baseline.corpus_version != current.corpus_version:
         raise ValueError(
             f"Incompatible corpus versions: baseline={baseline.corpus_version} "

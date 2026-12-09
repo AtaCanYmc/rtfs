@@ -60,6 +60,8 @@ class BenchmarkCaseResult(_StrictModel):
     format: str
     language: str
     parser_name: str
+    native_v2: bool | None = None
+    source_span_coverage: float | None = None
     parsed_ok: bool
     expected_error: bool
     error: str | None = None
@@ -80,6 +82,7 @@ class BenchmarkCaseResult(_StrictModel):
 
 class BenchmarkReport(_StrictModel):
     schema_version: Literal["1.0"] = "1.0"
+    ast_version: int = 1
     corpus_version: str
     corpus_fingerprint: str = ""
     selected_fixture_ids: list[str] = Field(default_factory=list)

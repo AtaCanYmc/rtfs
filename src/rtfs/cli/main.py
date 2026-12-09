@@ -965,6 +965,10 @@ def benchmark_run(
         Path | None, typer.Option("--markdown", help="Write Markdown summary")
     ] = None,
     repeats: Annotated[int, typer.Option("--repeats", min=1)] = 3,
+    ast_version: Annotated[int, typer.Option("--ast-version", min=1, max=2)] = 1,
+    require_native: Annotated[
+        bool, typer.Option("--require-native", help="Only evaluate native v2 parsers")
+    ] = False,
 ) -> None:
     """Execute the versioned screenplay benchmark corpus offline."""
     from rtfs.benchmark import render_markdown_report, run_benchmark
@@ -974,6 +978,8 @@ def benchmark_run(
         fmt_filter=fmt,
         language_filter=language,
         repeats=repeats,
+        ast_version=ast_version,  # type: ignore[arg-type]
+        require_native=require_native,
     )
     md = render_markdown_report(report)
     if output is not None:

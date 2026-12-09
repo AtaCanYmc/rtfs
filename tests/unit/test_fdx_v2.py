@@ -21,6 +21,7 @@ def test_native_fdx_v2_parser_full_features() -> None:
         '<FinalDraft DocumentType="Script" Version="5">'
         "<TitlePage><Content>"
         "<Paragraph><Text>My Script</Text></Paragraph>"
+        "<Paragraph><Text>Written by</Text></Paragraph>"
         "<Paragraph><Text>Jane Doe</Text></Paragraph>"
         "</Content></TitlePage>"
         '<Revisions><Revision Color="Blue" Date="2026-01-01" Name="Blue Draft"/></Revisions>'

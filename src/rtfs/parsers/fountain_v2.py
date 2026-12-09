@@ -167,7 +167,17 @@ class FountainParserV2:
                 assert isinstance(prev, DialogueV2)
                 prev_dual = prev.model_copy(update={"dual": True})
                 grp_id = make_deterministic_id("dual", len(sc.elements) + 1, f"{prev.id}:{el.id}")
-                sc.elements.append(DualDialogueGroup(id=grp_id, turns=[prev_dual, el]))
+                grp_span: SourceSpan | None = None
+                if prev.span is not None and el.span is not None:
+                    grp_span = SourceSpan(
+                        line_start=prev.span.line_start,
+                        line_end=el.span.line_end,
+                        char_start=prev.span.char_start,
+                        char_end=el.span.char_end,
+                    )
+                sc.elements.append(
+                    DualDialogueGroup(id=grp_id, turns=[prev_dual, el], span=grp_span)
+                )
             else:
                 sc.elements.append(el)
 
