@@ -10,6 +10,8 @@ This guide covers `rtfs.cli.main` and `rtfs.mcp.server`.
   - [Search Providers](#search-providers-rtfs-search)
   - [Fetch, Filter & Export](#fetch-filter--export-rtfs-get)
   - [Offline Local File Parsing](#offline-local-file-parsing-rtfs-parse)
+  - [Native AST v2 Format Conversion](#native-ast-v2-format-conversion-rtfs-convert)
+  - [Offline Benchmark Evaluation](#offline-benchmark-evaluation-rtfs-benchmark)
   - [Concurrent Batch Export](#concurrent-batch-export-rtfs-batch)
   - [Cache Management](#cache-management-rtfs-cache)
   - [Script Analytics](#script-analytics-rtfs-stats)
@@ -32,6 +34,8 @@ This guide covers `rtfs.cli.main` and `rtfs.mcp.server`.
 | `rtfs diff` | Compare two local scripts at scene and dialogue level (`--watch`) | Offline |
 | `rtfs breakdown` | Export production breakdown (locations, continuity, `~1pg/min`, `--json`, `--watch`) | Offline |
 | `rtfs export` | Render a local screenplay into a formatted US Letter PDF (`--pdf`) | Offline |
+| `rtfs convert` | Convert local screenplay (`json\|fountain\|fdx\|txt`) with `--ast-version 1\|2`, `--strict`, `--losses-json` | Offline |
+| `rtfs benchmark` | Run offline benchmark corpus (`run`) or compare against baselines (`compare`) | Offline |
 | `rtfs patch` | Generate revision-color `ScreenplayPatch` JSON (`--color Blue\|Pink\|Yellow\|Green`) | Offline |
 | `rtfs schema` | Print canonical `ScriptDocument` JSON Schema | Offline |
 | `rtfs view` | Open interactive Textual screenplay viewer (`pyrtfs[tui]`) | Offline |
@@ -89,6 +93,35 @@ rtfs parse ./draft.fountain --format jsonl --output draft.jsonl
 
 # OCR a scanned PDF with Tesseract (requires pyrtfs[ocr])
 rtfs parse ./scanned.pdf --ocr --format fountain --output scanned.fountain
+```
+
+### Native AST v2 Format Conversion (`rtfs convert`)
+
+Convert local screenplays between `json`, `fountain`, `fdx`, and `txt` using AST v1 (default) or native AST v2 (`--ast-version 2`) without `v2_to_v1()` projection:
+
+```bash
+# Convert using native AST v2 and write to file
+rtfs convert ./draft.fountain --ast-version 2 --format fdx --output draft.fdx
+
+# Emit machine-readable ExportLoss JSON on stderr while writing converted output to stdout
+rtfs convert ./draft.fdx --ast-version 2 --format fountain --losses-json > draft.fountain
+
+# Fail with exit code 3 if semantic losses would occur
+rtfs convert ./draft.fountain --ast-version 2 --format fdx --strict --output draft.fdx
+```
+
+### Offline Benchmark Evaluation (`rtfs benchmark`)
+
+Run the versioned screenplay benchmark corpus (`v4.0.0`, 29 fixtures) offline and compare against committed baselines:
+
+```bash
+# Run all 3 evaluation modes
+rtfs benchmark run --ast-version 1 --output report-v1.json
+rtfs benchmark run --ast-version 2 --output report-v2.json
+rtfs benchmark run --ast-version 2 --require-native --output report-v2-native.json
+
+# Compare against corpus-v4 baseline (fails if any metric drops > 0.02)
+rtfs benchmark compare benchmarks/baselines/corpus-v4/ast-v2-native-only.json report-v2-native.json --max-drop 0.02
 ```
 
 ### Concurrent Batch Export (`rtfs batch`)
