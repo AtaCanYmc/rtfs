@@ -1,0 +1,16 @@
+{
+  "title": "en_pdf_mixed_content",
+  "writers": [],
+  "scenes": [
+    {
+      "heading": "INT. MIXED PAGE - DAY",
+      "expected_page": 1,
+      "elements": [
+        {
+          "type": "action",
+          "text": "Extractable text."
+        }
+      ]
+    }
+  ]
+}

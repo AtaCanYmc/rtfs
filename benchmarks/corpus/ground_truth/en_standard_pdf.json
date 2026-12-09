@@ -14,7 +14,8 @@
           "character": "DIRECTOR",
           "text": "Action!"
         }
-      ]
+      ],
+      "expected_page": 1
     }
   ]
 }

@@ -70,7 +70,7 @@ def test_evaluate_document_wrong_speaker_and_order() -> None:
 
 def test_run_benchmark_corpus_and_compare_regression(tmp_path: Path) -> None:
     report = run_benchmark("benchmarks/corpus", repeats=2)
-    assert report.total_cases == 20
+    assert report.total_cases == 23
     assert report.valid_parse_success_rate == 1.0
 
     # Same report -> passes comparison

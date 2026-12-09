@@ -19,6 +19,7 @@ class ExpectedElement(_StrictModel):
 
 class ExpectedScene(_StrictModel):
     heading: str
+    expected_page: int | None = None
     elements: list[ExpectedElement] = Field(default_factory=list)
 
 
@@ -39,6 +40,14 @@ class BenchmarkCase(_StrictModel):
     difficulty: Literal["easy", "medium", "hard"] = "easy"
     characteristics: list[str] = Field(default_factory=list)
     expect_error: bool = False
+    expected_outcome: Literal[
+        "success",
+        "valid_empty",
+        "ocr_required",
+        "partial_extraction",
+        "malformed",
+        "encrypted_or_unsupported",
+    ] = "success"
     sha256: str
 
 
@@ -62,6 +71,7 @@ class BenchmarkCaseResult(_StrictModel):
     parser_name: str
     native_v2: bool | None = None
     source_span_coverage: float | None = None
+    source_page_accuracy: float | None = None
     parsed_ok: bool
     expected_error: bool
     error: str | None = None
@@ -102,6 +112,7 @@ class BenchmarkReport(_StrictModel):
     mean_text_similarity: float | None = None
     mean_reading_order: float | None = None
     mean_roundtrip_f1: float | None = None
+    mean_source_page_accuracy: float | None = None
     cases: list[BenchmarkCaseResult] = Field(default_factory=list)
 
 

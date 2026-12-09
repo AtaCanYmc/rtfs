@@ -17,7 +17,8 @@
           "dual": true,
           "text": "Right line."
         }
-      ]
+      ],
+      "expected_page": 1
     }
   ]
 }

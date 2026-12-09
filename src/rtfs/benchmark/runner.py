@@ -137,9 +137,12 @@ def run_benchmark(
             ),
         )
 
-        if case.expect_error:
+        is_malformed = case.expected_outcome == "malformed" or (
+            case.expect_error and case.expected_outcome == "success"
+        )
+        if is_malformed:
             malformed_total += 1
-        else:
+        elif case.expected_outcome in {"success", "valid_empty", "partial_extraction"}:
             valid_total += 1
 
         latencies: list[float] = []
@@ -196,9 +199,13 @@ def run_benchmark(
                     break
 
         parsed_ok = doc is not None
-        if case.expect_error and not parsed_ok:
+        if is_malformed and not parsed_ok:
             malformed_rejected += 1
-        elif not case.expect_error and parsed_ok:
+        elif parsed_ok and case.expected_outcome in {
+            "success",
+            "valid_empty",
+            "partial_extraction",
+        }:
             valid_ok += 1
 
         sorted_lat = sorted(latencies)
@@ -228,8 +235,24 @@ def run_benchmark(
                 else evaluate_document(expected, doc)
             )
             rt_preserved, rt_f1 = _check_roundtrip(case.format, doc)
+            page_acc: float | None = None
+            if ast_version == 2 and v2_doc_out is not None:
+                exp_pages = [
+                    (idx, s.expected_page)
+                    for idx, s in enumerate(expected.scenes)
+                    if s.expected_page is not None
+                ]
+                if exp_pages:
+                    matched_pages = 0
+                    for idx, ep in exp_pages:
+                        if idx < len(v2_doc_out.scenes):
+                            scene_span = v2_doc_out.scenes[idx].span
+                            if scene_span is not None and scene_span.page == ep:
+                                matched_pages += 1
+                    page_acc = round(matched_pages / len(exp_pages), 4)
             case_res = case_res.model_copy(
                 update={
+                    "source_page_accuracy": page_acc,
                     "scene_metrics": cast(MetricResult | None, metrics["scene_metrics"]),
                     "character_metrics": cast(MetricResult | None, metrics["character_metrics"]),
                     "element_micro": cast(MetricResult | None, metrics["element_micro"]),
@@ -276,6 +299,7 @@ def run_benchmark(
     text_sims = [r.text_similarity for r in results if r.text_similarity is not None]
     order_scores = [r.reading_order_score for r in results if r.reading_order_score is not None]
     rt_f1s = [r.roundtrip_f1 for r in results if r.roundtrip_f1 is not None]
+    page_accs = [r.source_page_accuracy for r in results if r.source_page_accuracy is not None]
 
     return BenchmarkReport(
         ast_version=ast_version,
@@ -300,6 +324,7 @@ def run_benchmark(
         mean_text_similarity=_mean(text_sims),
         mean_reading_order=_mean(order_scores),
         mean_roundtrip_f1=_mean(rt_f1s),
+        mean_source_page_accuracy=_mean(page_accs),
         cases=results,
     )
 

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "corpus_version": "2.0.0",
+  "corpus_version": "3.0.0",
   "cases": [
     {
       "fixture_id": "en_standard_fountain",
@@ -76,7 +76,8 @@
         "malformed_xml"
       ],
       "expect_error": true,
-      "sha256": "7867b5bbbf648758a7a46f3560d99775857fb0d6fb0911484b6361e03fec6c59"
+      "sha256": "7867b5bbbf648758a7a46f3560d99775857fb0d6fb0911484b6361e03fec6c59",
+      "expected_outcome": "malformed"
     },
     {
       "fixture_id": "en_empty_fountain",
@@ -239,19 +240,6 @@
       "sha256": "e2870d099171429ee8274ddee068850a8facbde3344a09e44027a4a8ac11415d"
     },
     {
-      "fixture_id": "en_pdf_scanned",
-      "format": "pdf",
-      "language": "en",
-      "source_file": "fixtures/en_pdf_scanned.pdf",
-      "ground_truth_file": null,
-      "difficulty": "hard",
-      "characteristics": [
-        "scanned_pdf"
-      ],
-      "expect_error": true,
-      "sha256": "10b3f98bfd3808741efb7efc9ee3774ebfad58dd31231a782b3286c80b57a315"
-    },
-    {
       "fixture_id": "en_malformed_pdf",
       "format": "pdf",
       "language": "en",
@@ -262,7 +250,64 @@
         "malformed_pdf"
       ],
       "expect_error": true,
-      "sha256": "e9a84f6dbe3177bcf32ca2de17ed51fe7396e48beda05bfe185278e745332f2a"
+      "sha256": "e9a84f6dbe3177bcf32ca2de17ed51fe7396e48beda05bfe185278e745332f2a",
+      "expected_outcome": "malformed"
+    },
+    {
+      "fixture_id": "en_pdf_blank",
+      "format": "pdf",
+      "language": "en",
+      "source_file": "fixtures/en_pdf_blank.pdf",
+      "ground_truth_file": "ground_truth/en_pdf_blank.json",
+      "difficulty": "hard",
+      "characteristics": [
+        "blank_pdf"
+      ],
+      "expect_error": false,
+      "expected_outcome": "valid_empty",
+      "sha256": "0c1f0e2f224e4b3c96905c0d19fd91daa3ad87b48f60643dafb82b4d3293cd3d"
+    },
+    {
+      "fixture_id": "en_pdf_scanned_image",
+      "format": "pdf",
+      "language": "en",
+      "source_file": "fixtures/en_pdf_scanned_image.pdf",
+      "ground_truth_file": null,
+      "difficulty": "hard",
+      "characteristics": [
+        "scanned_image_pdf"
+      ],
+      "expect_error": true,
+      "expected_outcome": "ocr_required",
+      "sha256": "d682902abff838832f1db2a4b8b0e24da36bb1d7aba0f1329a94243144ec7021"
+    },
+    {
+      "fixture_id": "en_pdf_mixed_content",
+      "format": "pdf",
+      "language": "en",
+      "source_file": "fixtures/en_pdf_mixed_content.pdf",
+      "ground_truth_file": "ground_truth/en_pdf_mixed_content.json",
+      "difficulty": "hard",
+      "characteristics": [
+        "mixed_pdf"
+      ],
+      "expect_error": false,
+      "expected_outcome": "partial_extraction",
+      "sha256": "ce960a356d039b7eb056dece0e648997d29235310a8af4f43cb193d6403e3fb5"
+    },
+    {
+      "fixture_id": "en_pdf_encrypted",
+      "format": "pdf",
+      "language": "en",
+      "source_file": "fixtures/en_pdf_encrypted.pdf",
+      "ground_truth_file": null,
+      "difficulty": "hard",
+      "characteristics": [
+        "encrypted_pdf"
+      ],
+      "expect_error": true,
+      "expected_outcome": "encrypted_or_unsupported",
+      "sha256": "09260c8232a14760cd5ab21d1712199e004497bb4b484588aaeea92ea6a0dddd"
     }
   ]
 }

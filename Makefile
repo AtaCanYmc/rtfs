@@ -14,7 +14,8 @@ MCP_PORT ?= 8000
 
 .PHONY: help venv install install-redis install-mcp install-all \
         lint format format-check typecheck test test-unit test-e2e test-fast cov \
-        bench bench-json bruno-test pyodide-test skills-test wheel-test wasm-build wasm-smoke wasm-live check \
+        bench bench-json bench-v1 bench-v2 bench-v2-native bench-quality \
+        bruno-test pyodide-test skills-test wheel-test wasm-build wasm-smoke wasm-live check \
         mcp-stdio mcp-sse mcp-http serve docker-up docker-down docs-serve doctor doctor-json cache-clear build clean
 
 help: ## Display available Make targets
@@ -70,6 +71,20 @@ bench: ## Run parser and cache latency benchmarks
 
 bench-json: ## Run benchmarks and emit JSON with peak memory
 	$(PYTHON) scripts/benchmark.py --json
+
+bench-v1: ## Run AST v1 screenplay quality benchmark (corpus v3)
+	$(RTFS) benchmark run --ast-version 1 --output /tmp/rtfs-bench-v1.json
+	$(RTFS) benchmark compare benchmarks/baselines/corpus-v3/ast-v1.json /tmp/rtfs-bench-v1.json --max-drop 0.02
+
+bench-v2: ## Run AST v2 screenplay quality benchmark (corpus v3)
+	$(RTFS) benchmark run --ast-version 2 --output /tmp/rtfs-bench-v2.json
+	$(RTFS) benchmark compare benchmarks/baselines/corpus-v3/ast-v2.json /tmp/rtfs-bench-v2.json --max-drop 0.02
+
+bench-v2-native: ## Run AST v2 native-only screenplay quality benchmark (corpus v3)
+	$(RTFS) benchmark run --ast-version 2 --require-native --output /tmp/rtfs-bench-v2-native.json
+	$(RTFS) benchmark compare benchmarks/baselines/corpus-v3/ast-v2-native-only.json /tmp/rtfs-bench-v2-native.json --max-drop 0.02
+
+bench-quality: bench-v1 bench-v2 bench-v2-native ## Run all 3 screenplay benchmark quality gates (corpus v3)
 
 bruno-test: ## Run Bruno API collection tests against local rtfs serve
 	cd bruno && npx @usebruno/cli run --env local
