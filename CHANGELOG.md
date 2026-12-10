@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.1.15](https://github.com/AtaCanYmc/rtfs/compare/v0.1.14...v0.1.15) (2026-12-10)
+
+
+### Features
+
+* **api:** add v2 endpoints for parsing and converting inline scripts ([5ecbf2e](https://github.com/AtaCanYmc/rtfs/commit/5ecbf2ec5bbaae3d45c121db263202cc40314d40))
+* **api:** implement initial Milestone 19A API for semantic revision comparison ([1da2e21](https://github.com/AtaCanYmc/rtfs/commit/1da2e2138945700df4efbf277f1a6e2e64d6614d))
+* **api:** refactor API key verification to return index and improve security ([9f5c9fc](https://github.com/AtaCanYmc/rtfs/commit/9f5c9fc2baf76f11a5b1ac3d83b18464f227f295))
+* **api:** update API documentation and authentication details for metrics endpoint ([68bcbba](https://github.com/AtaCanYmc/rtfs/commit/68bcbbaf3aa205a25bda2ad0920a325bf7df6dff))
+* **docs:** add diagrams to various documentation files for improved clarity ([049e795](https://github.com/AtaCanYmc/rtfs/commit/049e7950ab9e5b89dda628687f84ed5783d0936d))
+* **docs:** add semantic revision section to index.html and update README.md ([db1faa3](https://github.com/AtaCanYmc/rtfs/commit/db1faa321a9bab680085fca452d7744f17ca2e42))
+* **docs:** update AGENTS.md to include identity SDK and CLI modules in testing instructions ([062a2ba](https://github.com/AtaCanYmc/rtfs/commit/062a2bad82b71042568df709c10ba8a94a026091))
+* **docs:** update metadata and descriptions in index.html, README.md, and llms.txt for clarity and accuracy ([85e469c](https://github.com/AtaCanYmc/rtfs/commit/85e469cbd343661312b1213854cceeef45c926dc))
+* **patch:** add initial implementation of semantic patch compiler and related models ([205eae6](https://github.com/AtaCanYmc/rtfs/commit/205eae695ad68295d1542de6efb57501fda3b05e))
+
 ## [0.1.14](https://github.com/AtaCanYmc/rtfs/compare/v0.1.13...v0.1.14) (2026-12-10)
 
 
