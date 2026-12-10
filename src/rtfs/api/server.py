@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 import asyncio
 import hashlib
 import hmac
@@ -193,6 +191,7 @@ def create_app(
             return shared, False
         return RTFSClient(cache=cache_url), True
 
+    # FastAPI needs evaluated annotations for Request and the models scoped to create_app.
     @app.get("/search")
     async def search(
         request: Request,

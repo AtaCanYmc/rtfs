@@ -7,6 +7,7 @@ import httpx
 import pytest
 
 from rtfs.api.server import create_app
+from rtfs.core.client import RTFSClient
 from rtfs.core.http import HttpClient
 from rtfs.mcp.service import MCPService
 
@@ -50,8 +51,15 @@ async def test_http_client_terminates_oversized_stream_early() -> None:
         await client.close()
 
 
-def test_api_arbitrary_key_cannot_bypass_anonymous_rate_limit() -> None:
+def test_api_arbitrary_key_cannot_bypass_anonymous_rate_limit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     testclient = pytest.importorskip("fastapi.testclient")
+
+    async def stats(self: RTFSClient, query_or_url: str, *, source: str) -> None:
+        raise LookupError(query_or_url)
+
+    monkeypatch.setattr(RTFSClient, "stats", stats)
     app = create_app(cache_url="memory://", api_keys=set(), rate_limit=2)
     client = testclient.TestClient(app)
 
@@ -64,6 +72,9 @@ def test_api_arbitrary_key_cannot_bypass_anonymous_rate_limit() -> None:
 
     # Check that 3 requests to /stats with different fake keys hit 429 on the 3rd.
     for i in range(2):
-        client.get("/stats?query_or_url=nonexistent", headers={"X-API-Key": f"attacker-{i}"})
+        response = client.get(
+            "/stats?query_or_url=nonexistent", headers={"X-API-Key": f"attacker-{i}"}
+        )
+        assert response.status_code == 404
     r3 = client.get("/stats?query_or_url=nonexistent", headers={"X-API-Key": "attacker-2"})
     assert r3.status_code == 429

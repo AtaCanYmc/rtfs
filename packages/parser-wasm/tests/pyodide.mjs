@@ -53,4 +53,27 @@ assert.ok(
   "transcript dialogue (selectolax must stay a lazy import)",
 );
 
-console.log("Live Pyodide test passed: fountain + fdx + transcript parse/export");
+const secondParser = await createRTFSParser(pyodide);
+const [first, second, legacy] = await Promise.all([
+  rtfs.parseV2("INT. KITCHEN - NIGHT\n\nSteam.", "fountain", "First"),
+  secondParser.parseV2("EXT. GARDEN - DAY\n\nRain.", "fountain", "Second"),
+  rtfs.parseFountain("INT. STUDY - DAY\n\nBooks.", "Legacy"),
+]);
+assert.deepEqual(
+  [first.document, second.document, legacy].map((d) => [d.metadata.title, d.scenes[0].heading]),
+  [["First", "INT. KITCHEN - NIGHT"], ["Second", "EXT. GARDEN - DAY"], ["Legacy", "INT. STUDY - DAY"]],
+);
+
+const [firstExport, secondExport] = await Promise.all([
+  rtfs.exportV2(JSON.stringify(first.document), "fountain"),
+  secondParser.exportV2(JSON.stringify(second.document), "fdx"),
+]);
+assert.match(firstExport.content, /INT\. KITCHEN - NIGHT/);
+assert.doesNotMatch(firstExport.content, /GARDEN/);
+assert.match(secondExport.content, /EXT\. GARDEN - DAY/);
+assert.doesNotMatch(secondExport.content, /KITCHEN/);
+
+await assert.rejects(rtfs.exportV2("invalid JSON", "json"));
+assert.equal((await rtfs.parseV2(fountain, "fountain", "After error")).document.metadata.title, "After error");
+
+console.log("Live Pyodide test passed: v1 parse/export and concurrent v2 calls");

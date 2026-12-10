@@ -121,6 +121,23 @@ export interface RTFSWasmParser {
 }
 
 const DEFAULT_MAX_INPUT_BYTES = 10 * 1024 * 1024;
+const pendingPythonRuns = new WeakMap<PyodideLike, Promise<void>>();
+
+function runPython(
+  pyodide: PyodideLike,
+  code: string,
+  globals: Record<string, string> = {},
+): Promise<unknown> {
+  // A Pyodide instance shares globals across every parser created from it.
+  const run = (pendingPythonRuns.get(pyodide) ?? Promise.resolve()).then(() => {
+    for (const [key, value] of Object.entries(globals)) {
+      pyodide.globals.set(key, value);
+    }
+    return pyodide.runPythonAsync(code);
+  });
+  pendingPythonRuns.set(pyodide, run.then(() => {}, () => {}));
+  return run;
+}
 
 export async function createRTFSParser(
   pyodide: PyodideLike,
@@ -128,7 +145,7 @@ export async function createRTFSParser(
 ): Promise<RTFSWasmParser> {
   const maxInputBytes = options.maxInputBytes ?? DEFAULT_MAX_INPUT_BYTES;
   await pyodide.loadPackage("micropip");
-  await pyodide.runPythonAsync(`
+  await runPython(pyodide, `
 import importlib.util
 import micropip
 async def _install_pyrtfs():
@@ -170,13 +187,11 @@ from rtfs.exporters.fdx_exp import export_fdx
         `Input size (${byteLen} bytes) exceeds maxInputBytes (${maxInputBytes})`,
       );
     }
-    pyodide.globals.set("_rtfs_input", content);
-    pyodide.globals.set("_rtfs_title", title);
-    const jsonStr = (await pyodide.runPythonAsync(`
+    const jsonStr = (await runPython(pyodide, `
 meta = ScriptMetadata(title=_rtfs_title, source="wasm", url="wasm://local")
 doc = ${parserClass}().parse(RawScript(content=_rtfs_input, content_type="${contentType}", metadata=meta))
 doc.model_dump_json()
-    `)) as string;
+    `, { _rtfs_input: content, _rtfs_title: title })) as string;
     if (opts?.signal?.aborted) {
       throw new RTFSWasmError("Parse aborted");
     }
@@ -191,15 +206,17 @@ doc.model_dump_json()
     parseTranscript: (content, title = "Untitled", opts) =>
       runParse("TranscriptParser", "text", content, title, opts),
     async exportFountain(docJson: string): Promise<string> {
-      pyodide.globals.set("_rtfs_doc_json", docJson);
-      return (await pyodide.runPythonAsync(
+      return (await runPython(
+        pyodide,
         `export_fountain(ScriptDocument.model_validate_json(_rtfs_doc_json))`,
+        { _rtfs_doc_json: docJson },
       )) as string;
     },
     async exportFdx(docJson: string): Promise<string> {
-      pyodide.globals.set("_rtfs_doc_json", docJson);
-      return (await pyodide.runPythonAsync(
+      return (await runPython(
+        pyodide,
         `export_fdx(ScriptDocument.model_validate_json(_rtfs_doc_json))`,
+        { _rtfs_doc_json: docJson },
       )) as string;
     },
     async parseV2(
@@ -230,15 +247,13 @@ doc.model_dump_json()
           `Input size (${byteLen} bytes) exceeds maxInputBytes (${maxInputBytes})`,
         );
       }
-      pyodide.globals.set("_rtfs_input", content);
-      pyodide.globals.set("_rtfs_title", title);
       const [modName, clsName] = entry;
-      const jsonStr = (await pyodide.runPythonAsync(`
+      const jsonStr = (await runPython(pyodide, `
 from ${modName} import ${clsName}
 meta = ScriptMetadata(title=_rtfs_title, source="wasm", url="wasm://local")
 res = ${clsName}().parse_v2(RawScript(content=_rtfs_input, content_type="${format}", metadata=meta))
 res.model_dump_json()
-      `)) as string;
+      `, { _rtfs_input: content, _rtfs_title: title })) as string;
       return JSON.parse(jsonStr) as ParseResultV2;
     },
     async exportV2(
@@ -256,13 +271,12 @@ res.model_dump_json()
       if (!fnName) {
         throw new RTFSWasmError(`Unsupported WASM v2 export format: ${String(format)}`);
       }
-      pyodide.globals.set("_rtfs_doc_v2_json", docV2Json);
       const strictArg = format === "json" ? "" : `, strict=${strict ? "True" : "False"}`;
-      const jsonStr = (await pyodide.runPythonAsync(`
+      const jsonStr = (await runPython(pyodide, `
 from rtfs.exporters.v2 import load_json_v2, ${fnName}
 _doc_v2 = load_json_v2(_rtfs_doc_v2_json)
 ${fnName}(_doc_v2${strictArg}).model_dump_json()
-      `)) as string;
+      `, { _rtfs_doc_v2_json: docV2Json })) as string;
       return JSON.parse(jsonStr) as ExportResultV2;
     },
   };

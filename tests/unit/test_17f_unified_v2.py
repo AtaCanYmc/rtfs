@@ -241,3 +241,19 @@ def test_cross_runtime_conformance_sdk_and_cli(tmp_path: Path) -> None:
     assert cli_doc.scenes[0].heading == sdk_res.document.scenes[0].heading
     assert cli_doc.scenes[0].external_scene_number == "7"
     assert json.loads(cli_res.output)["schema_version"] == "2.0"
+
+
+@pytest.mark.parametrize("dialogue", ["@McCLANE\nYippee.", "@McCLANE\nYippee.\n\n@Ana ^\nQuiet."])
+def test_strict_fountain_preserves_forced_dialogue(tmp_path: Path, dialogue: str) -> None:
+    source = tmp_path / "source.fountain"
+    source.write_text(f"INT. KITCHEN - DAY\n\n{dialogue}\n", encoding="utf-8")
+    original = rtfs.parse_file_v2(source).document
+
+    exported = export_fountain_v2(original, strict=True)
+    output = tmp_path / "exported.fountain"
+    output.write_text(exported.content, encoding="utf-8")
+    restored = rtfs.parse_file_v2(output).document
+
+    comparison = compare_documents_semantic_v2(original, restored, fmt="fountain")
+    assert comparison.f1 == 1.0, comparison.differences
+    assert exported.losses == []

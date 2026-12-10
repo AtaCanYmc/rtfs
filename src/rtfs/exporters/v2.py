@@ -26,6 +26,7 @@ from rtfs.core.models_v2 import (
     validate_ast_v2,
 )
 from rtfs.parsers.base import is_scene_heading, is_transition
+from rtfs.parsers.fountain import _CHAR_CUED_RE
 
 _INVALID_XML10_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]")
 
@@ -178,6 +179,13 @@ def _needs_fountain_action_escape(line: str) -> bool:
     return False
 
 
+def _fountain_character_cue(character: str, *, dual: bool) -> str:
+    cue = f"{character} ^" if dual else character
+    if not _CHAR_CUED_RE.fullmatch(cue) or is_scene_heading(cue) or is_transition(cue):
+        return f"@{cue}"
+    return cue
+
+
 def _emit_fountain_element(
     el: SceneElementV2,
     out: list[str],
@@ -198,8 +206,7 @@ def _emit_fountain_element(
         out.append(rendered)
         out.append("")
     elif isinstance(el, DialogueV2):
-        cue = f"{el.character} ^" if el.dual else el.character
-        out.append(cue)
+        out.append(_fountain_character_cue(el.character, dual=el.dual))
         for seg in _canonical_segments(el):
             if seg.kind == "parenthetical":
                 p = seg.text.strip()
@@ -217,8 +224,7 @@ def _emit_fountain_element(
         out.append("")
     elif isinstance(el, DualDialogueGroup):
         for idx, turn in enumerate(el.turns):
-            cue = f"{turn.character} ^" if idx > 0 else turn.character
-            out.append(cue)
+            out.append(_fountain_character_cue(turn.character, dual=idx > 0))
             for seg in _canonical_segments(turn):
                 if seg.kind == "parenthetical":
                     p = seg.text.strip()
