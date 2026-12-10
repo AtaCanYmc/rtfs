@@ -77,3 +77,95 @@ Local measurements on macOS arm64 with Python 3.14.10 used deterministic documen
 | 500 | 4,000 | 7.52 ms | 31.71 ms |
 
 The foundation has no new dependencies and uses no AI services. Candidate generation, ambiguity handling, and lineage are outside 18A.
+
+## Scene matching in Milestone 18B
+
+`match_scenes()` accepts two native AST v2 documents. An occurrence on either side is confirmed, ambiguous, unmatched, or unresolved. Each confirmed match exposes the scene IDs and zero-based indices through its candidate, along with feature evidence, strict content change, absolute index shift, and relative-order change.
+
+```python
+from rtfs import parse_file_v2
+from rtfs.core.identity import SceneMatchingConfig, match_scenes
+
+base = parse_file_v2("tests/fixtures/identity/kettle.fountain").document
+target = parse_file_v2("tests/fixtures/identity/kettle.fdx").document
+result = match_scenes(base, target, config=SceneMatchingConfig())
+for match in result.matches:
+    print(match.base.index, match.target.index, match.candidate.method)
+    print(match.candidate.score, match.strict_content_changed, match.relative_order_changed)
+```
+
+The example confirms `0 → 0` with method `exact_content`, score `1.0`, and both change flags false. To compare one document with multiple revisions, use `prepare_scene_matching()` and reuse its output. The matcher checks the cached fingerprint and normalization versions, tolerant configuration including aliases, and occurrence indices. Strict hashes always use the 18A strict policy.
+
+### Evidence and scoring
+
+Each signal uses multiset Dice, `2 × shared multiplicity / total multiplicity`. It measures normalized dialogue words, action words, heading words, or alias-resolved character cue frequencies. The context signal compares directional neighbor keys. These keys come from immediately adjacent scenes with informative tolerant fingerprints that occur exactly once in each document. Context is supporting evidence. The matcher never locks those anchors as correspondences merely because they are unique.
+
+| Signal | Default weight |
+| --- | ---: |
+| Dialogue tokens | 0.30 |
+| Action tokens | 0.25 |
+| Heading tokens | 0.20 |
+| Character frequencies | 0.15 |
+| Neighbor context | 0.10 |
+
+The result identifies both missing, both empty, one missing, one empty, and available evidence. If neither side has tokens for a signal, its score is undefined and its effective weight is zero. If one side has tokens, an empty or missing counterpart scores zero and retains its weight. Active weights are normalized to sum to one. A default eligible edge scores at least `0.70`, has at least two positively weighted signals scoring at least `0.30`, and shares at least three action or dialogue token occurrences from enabled body signals. Empty or heading-only scenes cannot qualify under those defaults. Scores rank evidence. They are uncalibrated.
+
+External scene numbers contribute retrieval keys only. Swapping or reusing numbers gives no scoring advantage. A tolerant fingerprint opens an exact-content candidate and a strict fingerprint measures content changes on accepted scene pairs. A strict change can coexist with either exact tolerant content or relative-order change.
+
+### Candidates and limits
+
+Discovery first enumerates shared tolerant fingerprint postings. Each posting keeps all occurrences. Fuzzy retrieval then joins normalized headings, external numbers, character keys, and lexical tokens. A scene can be found far from its former position. Common fuzzy keys are omitted when either posting is too large. The report counts those keys. For omitted body-token postings between nonconfirmed occurrences, the engine checks whether other keys already covered the pairs, within the remaining posting-visit budget. When coverage is incomplete or unknown, those occurrences and their nonconfirmed competitors are unresolved. Confirmed matches use the admitted candidate evidence. Broad suppressed postings can hide competitors outside that graph.
+
+| Limit | Default | Behavior at the limit |
+| --- | ---: | --- |
+| Scenes per document | 1,000 | Abstain for the document pair before feature extraction |
+| Evidence characters per scene | 32,768 | Abstain before indexing or scoring, after 18A feature extraction |
+| Combined fuzzy index memberships | 160,000 | Stop discovery and mark both documents unresolved |
+| Fuzzy posting length per side | 24 | Omit the key and check for unresolved residual token competition |
+| Posting pair visits | 100,000 | Stop discovery, including repeat visits to previously generated pairs |
+| Distinct candidate pairs | 20,000 | Stop discovery and return unresolved occurrences |
+| Retained candidate degree on either side | 12 | Prune by score and deterministic occurrence order. Pruned edges propagate uncertainty through their competing component. |
+| Assignment work units | 5,000,000 | Leave components unresolved if optimization and edge exclusion cannot fit the budget |
+
+Posting visits and distinct pairs are bounded before expansion. The report separates exact pairs, generated and scored pairs, retained candidates, assignment-eligible pairs, below-threshold scores, and actual degree pruning. Exact-content candidates below threshold may still describe an ambiguity. Global discovery stops without scoring the partial graph. The engine never turns a hard discovery or solver stop into a definite insertion or deletion.
+
+### Assignment and abstention
+
+The engine maximizes the sum of eligible edge weights across independent connected components. Missing and below-threshold edges are forbidden. Zero-weight dummy choices let scenes go unmatched, so adding a weak correspondence cannot win by cardinality alone. The implementation uses rectangular Hungarian assignment with the smaller side as rows, sparse edge lookup, and linear work vectors. No dense score matrix is allocated. Ties resolve deterministically during optimization.
+
+For every selected edge, the engine recomputes the component optimum with that edge excluded. If the objective drops by at most the default `0.04` margin, all occurrences changed in that alternate solution are blocked from confirmation. Exact duplicate occurrences also need positively weighted neighbor agreement to be confirmed. Credible competing and insufficient-evidence edges between free occurrences are returned as ambiguous groups. If the budget cannot cover optimization and these exclusion checks, the component is unresolved. The solver does not use a heuristic fallback. The reported objective sums the provisional optimum over eligible, retained edges in solved components, before abstention.
+
+Relative-order flags use inversions in the target sequence of accepted base-ordered matches. Both participants in an inversion are flagged. Beginning and middle insertions or deletions can shift absolute indices without introducing inversions. These flags describe observed relative order. Several author edit sequences could produce the same pair of snapshots.
+
+### Development evaluation
+
+Run `.venv/bin/python scripts/evaluate_scene_matching.py` from the repository root. The 24 independently labeled development cases include cross-format equivalence, edits, renumbering, duplicated content and numbers, empty scenes, weak evidence, and forced budget exhaustion. All cases matched their expected outcomes. The engine evaluated 62 candidates and confirmed all 39 gold correspondences with zero false confirmations. Precision, recall and F1 were each 1.00 on uniquely labeled pairs. Base match coverage was 39/41 after excluding ambiguous and budget-unresolved labels. Four cases exercised ambiguity, containing 13/13 correctly marked occurrences and zero extra ambiguous occurrences. Four more occurrences were unresolved in the budget fixture. Abstention was 17/100 across both sides. There were zero false relative-order flags among seven insertion or deletion shifts, and all ten labeled inversion participants were detected. These are development fixture results. They do not estimate accuracy on arbitrary screenplays.
+
+### Matching performance
+
+Run `.venv/bin/python scripts/evaluate_scene_matching.py --performance --repeats 5`. The benchmark uses deterministic synthetic documents on macOS arm64 with Python 3.14.10. Input construction is outside the timing. The nearest-rank p95 is the slowest of five calls. Traced Python peak allocation is sampled separately and excludes prebuilt input ASTs.
+
+| Scenes per side | Mostly unchanged median / p95 ms | Edited median / p95 ms | Reordered median / p95 ms | Repeated median / p95 ms | Forced budget median / p95 ms |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 10 | 1.33 / 1.43 | 1.04 / 1.11 | 1.32 / 1.39 | 1.94 / 2.03 | 0.31 / 0.36 |
+| 50 | 4.15 / 4.24 | 3.75 / 3.79 | 4.12 / 4.27 | 13.19 / 13.68 | 1.47 / 1.55 |
+| 100 | 8.09 / 8.39 | 6.98 / 7.11 | 8.11 / 8.48 | 53.07 / 61.80 | 3.03 / 3.08 |
+| 250 | 20.19 / 20.76 | 17.56 / 18.10 | 20.37 / 21.09 | 8.97 / 9.29 | 7.48 / 7.53 |
+| 500 | 41.00 / 53.68 | 36.31 / 37.04 | 41.98 / 54.42 | 16.36 / 26.03 | 14.97 / 15.46 |
+| 1,000 | 84.34 / 103.53 | 71.50 / 91.98 | 84.79 / 105.56 | 31.69 / 32.44 | 29.92 / 31.10 |
+
+| Representative workload | Features ms | Discover ms | Score ms | Assign ms | Scored / retained / eligible | Max solver rows × columns | Peak MiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Unchanged 1,000 | 53.22 | 5.99 | 17.18 | 3.27 | 1,000 / 1,000 / 1,000 | 1 × 2 | 10.06 |
+| Edited 1,000 | 48.36 | 4.30 | 13.56 | 2.00 | 600 / 600 / 600 | 1 × 2 | 9.08 |
+| Reordered 1,000 | 53.63 | 6.02 | 17.10 | 3.28 | 1,000 / 1,000 / 1,000 | 1 × 2 | 10.08 |
+| Repeated 10 | 0.32 | 0.06 | 0.43 | 1.02 | 100 / 100 / 100 | 10 × 20 | 0.15 |
+| Repeated 100 | 2.97 | 0.72 | 41.92 | 0.01 | 10,000 / 1,168 / 0 | None | 13.25 |
+| Repeated 1,000 | 29.30 | 1.43 | 0.00 | 0.00 | 0 / 0 / 0 | None | 4.22 |
+| Forced budget 1,000 | 29.08 | 0.00 | 0.00 | 0.00 | 0 / 0 / 0 | None | 3.03 |
+
+Ten repeated scenes per side remained ambiguous. At 100 per side the retained degree limit prevented confirmation and left 200 unresolved. At 1,000 per side discovery stopped after 20,000 exact pairs, or after eight pairs under the forced budget, and left 2,000 unresolved before scoring.
+
+Preparation is proportional to AST content and includes tolerant features and strict scene hashing. Let `K` be indexed keys, `P` stored posting memberships, `V` expanded pair visits, `E` scored candidates, and `C` the maximum token cardinality of one scene. Discovery uses `O(P + K log K + V)` work after feature extraction. Scoring costs `O(E × C)` in the worst case and edge retention costs `O(E log E)`. For an assignment component with smaller side `L` and larger side `R`, one rectangular solve costs `O(L² × (R + L))` work and `O(R + L)` auxiliary space beyond retained edges. Up to `L` exclusion solves increase worst-case component work to `O(L³ × (R + L))`, subject to the configured budget. Relative-order analysis scans accepted pairs after sorting by base index.
+
+Matching may miss scenes whose distinctive evidence has been heavily rewritten, short scenes with only a heading, or competitors that share no admitted retrieval key. It does not recover an edit history, resolve element correspondence, or assign revision-stable identities.
