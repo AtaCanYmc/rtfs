@@ -161,6 +161,23 @@ def load_json_v2(payload: str | bytes) -> ScriptDocumentV2:
     return doc
 
 
+def _validate_doc_for_export(doc: ScriptDocumentV2) -> None:
+    errors = validate_ast_v2(doc)
+    if errors:
+        raise ValueError(f"Invalid ScriptDocumentV2: {'; '.join(errors)}")
+
+
+def _needs_fountain_action_escape(line: str) -> bool:
+    s = line.lstrip()
+    if not s:
+        return False
+    if s[0] in (".", "@", "~", "=", "#", ">"):
+        return True
+    if is_scene_heading(s) or is_transition(s):
+        return True
+    return False
+
+
 def _emit_fountain_element(
     el: SceneElementV2,
     out: list[str],
@@ -176,7 +193,7 @@ def _emit_fountain_element(
             scene_number=scene_number,
             element_id=el.id,
         )
-        if is_scene_heading(rendered) or is_transition(rendered):
+        if _needs_fountain_action_escape(rendered):
             rendered = f"!{rendered}"
         out.append(rendered)
         out.append("")
@@ -253,6 +270,7 @@ def _emit_fountain_element(
 
 def export_fountain_v2(doc: ScriptDocumentV2, *, strict: bool = False) -> ExportResult:
     """Export ScriptDocumentV2 natively to Fountain without v1 projection."""
+    _validate_doc_for_export(doc)
     losses: list[ExportLoss] = []
     out: list[str] = []
 
@@ -315,18 +333,45 @@ def export_fountain_v2(doc: ScriptDocumentV2, *, strict: bool = False) -> Export
     )
 
 
-def _clean_xml(text: str) -> str:
-    return _INVALID_XML10_RE.sub("", text)
+def _clean_xml(
+    text: str,
+    losses: list[ExportLoss],
+    *,
+    field_path: str | None = None,
+    element_id: str | None = None,
+    scene_number: int | None = None,
+) -> str:
+    cleaned, count = _INVALID_XML10_RE.subn("", text)
+    if count > 0:
+        losses.append(
+            ExportLoss(
+                code="invalid_xml_chars_removed",
+                message=f"Removed {count} invalid XML 1.0 control character(s).",
+                severity="warning",
+                category="semantic",
+                scene_number=scene_number,
+                element_id=element_id,
+                field_path=field_path,
+            )
+        )
+    return cleaned
 
 
 def _append_fdx_text_runs(
     para: ET.Element,
     text: str,
     inline_spans: list[InlineSpan],
+    losses: list[ExportLoss],
+    *,
+    field_path: str | None = None,
+    element_id: str | None = None,
+    scene_number: int | None = None,
 ) -> None:
     if not inline_spans:
         t_el = ET.SubElement(para, "Text")
-        t_el.text = _clean_xml(text)
+        t_el.text = _clean_xml(
+            text, losses, field_path=field_path, element_id=element_id, scene_number=scene_number
+        )
         return
     for sp in inline_spans:
         styles: list[str] = []
@@ -340,25 +385,66 @@ def _append_fdx_text_runs(
             styles.append("Strikeout")
         attrs = {"Style": "+".join(styles)} if styles else {}
         t_el = ET.SubElement(para, "Text", attrs)
-        t_el.text = _clean_xml(sp.text)
+        t_el.text = _clean_xml(
+            sp.text,
+            losses,
+            field_path=field_path,
+            element_id=element_id,
+            scene_number=scene_number,
+        )
 
 
-def _emit_fdx_dialogue(parent: ET.Element, dlg: DialogueV2) -> None:
+def _emit_fdx_dialogue(
+    parent: ET.Element,
+    dlg: DialogueV2,
+    losses: list[ExportLoss],
+    *,
+    scene_number: int | None,
+) -> None:
     char_p = ET.SubElement(parent, "Paragraph", {"Type": "Character"})
-    _append_fdx_text_runs(char_p, dlg.character, [])
-    for seg in _canonical_segments(dlg):
+    _append_fdx_text_runs(
+        char_p,
+        dlg.character,
+        [],
+        losses,
+        field_path="character",
+        element_id=dlg.id,
+        scene_number=scene_number,
+    )
+    segs = _canonical_segments(dlg)
+    use_legacy_inline = not dlg.segments and bool(dlg.inline_spans)
+    for seg in segs:
         if seg.kind == "parenthetical":
             p_el = ET.SubElement(parent, "Paragraph", {"Type": "Parenthetical"})
             p_txt = seg.text.strip()
             p_txt = p_txt if (p_txt.startswith("(") and p_txt.endswith(")")) else f"({p_txt})"
-            _append_fdx_text_runs(p_el, p_txt, [])
+            _append_fdx_text_runs(
+                p_el,
+                p_txt,
+                seg.inline_spans,
+                losses,
+                field_path="parenthetical",
+                element_id=dlg.id,
+                scene_number=scene_number,
+            )
         else:
             d_el = ET.SubElement(parent, "Paragraph", {"Type": "Dialogue"})
-            _append_fdx_text_runs(d_el, seg.text, seg.inline_spans)
+            spans = dlg.inline_spans if use_legacy_inline else seg.inline_spans
+            use_legacy_inline = False
+            _append_fdx_text_runs(
+                d_el,
+                seg.text,
+                spans,
+                losses,
+                field_path="dialogue",
+                element_id=dlg.id,
+                scene_number=scene_number,
+            )
 
 
 def export_fdx_v2(doc: ScriptDocumentV2, *, strict: bool = False) -> ExportResult:
     """Export ScriptDocumentV2 natively to Final Draft XML (.fdx) without v1 projection."""
+    _validate_doc_for_export(doc)
     losses: list[ExportLoss] = []
     root = ET.Element("FinalDraft", {"DocumentType": "Script", "Version": "5"})
     content_el = ET.SubElement(root, "Content")
@@ -379,27 +465,65 @@ def export_fdx_v2(doc: ScriptDocumentV2, *, strict: bool = False) -> ExportResul
     for sc in doc.scenes:
         sh_attrs: dict[str, str] = {"Type": "Scene Heading"}
         if sc.external_scene_number:
-            sh_attrs["Number"] = _clean_xml(sc.external_scene_number)
+            sh_attrs["Number"] = _clean_xml(
+                sc.external_scene_number,
+                losses,
+                field_path="external_scene_number",
+                element_id=sc.id,
+                scene_number=sc.scene_number,
+            )
         sh_p = ET.SubElement(content_el, "Paragraph", sh_attrs)
-        _append_fdx_text_runs(sh_p, sc.heading, [])
+        _append_fdx_text_runs(
+            sh_p,
+            sc.heading,
+            [],
+            losses,
+            field_path="heading",
+            element_id=sc.id,
+            scene_number=sc.scene_number,
+        )
 
         for el in sc.elements:
             if isinstance(el, ActionV2):
                 p_el = ET.SubElement(content_el, "Paragraph", {"Type": "Action"})
-                _append_fdx_text_runs(p_el, el.text, el.inline_spans)
+                _append_fdx_text_runs(
+                    p_el,
+                    el.text,
+                    el.inline_spans,
+                    losses,
+                    field_path="action",
+                    element_id=el.id,
+                    scene_number=sc.scene_number,
+                )
             elif isinstance(el, DialogueV2):
-                _emit_fdx_dialogue(content_el, el)
+                _emit_fdx_dialogue(content_el, el, losses, scene_number=sc.scene_number)
             elif isinstance(el, DualDialogueGroup):
                 outer_p = ET.SubElement(content_el, "Paragraph")
                 dd_el = ET.SubElement(outer_p, "DualDialogue")
                 for turn in el.turns:
-                    _emit_fdx_dialogue(dd_el, turn)
+                    _emit_fdx_dialogue(dd_el, turn, losses, scene_number=sc.scene_number)
             elif isinstance(el, TransitionV2):
                 p_el = ET.SubElement(content_el, "Paragraph", {"Type": "Transition"})
-                _append_fdx_text_runs(p_el, el.text, [])
+                _append_fdx_text_runs(
+                    p_el,
+                    el.text,
+                    [],
+                    losses,
+                    field_path="transition",
+                    element_id=el.id,
+                    scene_number=sc.scene_number,
+                )
             elif isinstance(el, ShotElement):
                 p_el = ET.SubElement(content_el, "Paragraph", {"Type": "Shot"})
-                _append_fdx_text_runs(p_el, el.text, [])
+                _append_fdx_text_runs(
+                    p_el,
+                    el.text,
+                    [],
+                    losses,
+                    field_path="shot",
+                    element_id=el.id,
+                    scene_number=sc.scene_number,
+                )
             else:
                 losses.append(
                     ExportLoss(
@@ -413,25 +537,63 @@ def export_fdx_v2(doc: ScriptDocumentV2, *, strict: bool = False) -> ExportResul
                 )
 
     tp = doc.metadata.title_page
-    if tp is not None and (tp.title or tp.author or tp.credit):
-        tp_el = ET.SubElement(root, "TitlePage")
-        tp_content = ET.SubElement(tp_el, "Content")
-        for val in (tp.title, tp.credit, tp.author):
-            if val:
-                p_el = ET.SubElement(tp_content, "Paragraph", {"Alignment": "Center"})
-                t_el = ET.SubElement(p_el, "Text")
-                t_el.text = _clean_xml(val)
+    if tp is not None:
+        if tp.title or tp.author or tp.credit:
+            tp_el = ET.SubElement(root, "TitlePage")
+            tp_content = ET.SubElement(tp_el, "Content")
+            for val in (tp.title, tp.credit, tp.author):
+                if val:
+                    p_el = ET.SubElement(tp_content, "Paragraph", {"Alignment": "Center"})
+                    t_el = ET.SubElement(p_el, "Text")
+                    t_el.text = _clean_xml(val, losses, field_path="metadata.title_page")
+        for fld in ("source", "draft_date", "contact", "copyright"):
+            if getattr(tp, fld):
+                losses.append(
+                    ExportLoss(
+                        code=f"title_page_{fld}_dropped",
+                        message=f"TitlePageMetadata.{fld} is not mapped to standard FDX TitlePage.",
+                        severity="warning",
+                        category="semantic",
+                        field_path=f"metadata.title_page.{fld}",
+                    )
+                )
+        if tp.extra:
+            losses.append(
+                ExportLoss(
+                    code="title_page_extra_dropped",
+                    message="TitlePageMetadata.extra fields are not supported in FDX TitlePage.",
+                    severity="warning",
+                    category="semantic",
+                    field_path="metadata.title_page.extra",
+                )
+            )
 
     if doc.metadata.revisions:
         revs_el = ET.SubElement(root, "Revisions")
         for idx, rev in enumerate(doc.metadata.revisions, start=1):
             r_attrs: dict[str, str] = {"ID": str(idx)}
             if rev.label:
-                r_attrs["Name"] = _clean_xml(rev.label)
+                r_attrs["Name"] = _clean_xml(
+                    rev.label, losses, field_path=f"metadata.revisions[{idx - 1}].label"
+                )
             if rev.color:
-                r_attrs["Color"] = _clean_xml(rev.color)
+                r_attrs["Color"] = _clean_xml(
+                    rev.color, losses, field_path=f"metadata.revisions[{idx - 1}].color"
+                )
             if rev.date:
-                r_attrs["Date"] = _clean_xml(rev.date)
+                r_attrs["Date"] = _clean_xml(
+                    rev.date, losses, field_path=f"metadata.revisions[{idx - 1}].date"
+                )
+            if rev.page_numbers:
+                losses.append(
+                    ExportLoss(
+                        code="revision_page_numbers_dropped",
+                        message="RevisionMetadata.page_numbers is not serialized in FDX Revision.",
+                        severity="warning",
+                        category="semantic",
+                        field_path=f"metadata.revisions[{idx - 1}].page_numbers",
+                    )
+                )
             ET.SubElement(revs_el, "Revision", r_attrs)
 
     _check_strict(strict, "fdx", losses)
@@ -451,16 +613,29 @@ def export_fdx_v2(doc: ScriptDocumentV2, *, strict: bool = False) -> ExportResul
 
 def export_txt_v2(doc: ScriptDocumentV2, *, strict: bool = False) -> ExportResult:
     """Export ScriptDocumentV2 to deterministic, human-readable plain text."""
+    _validate_doc_for_export(doc)
     losses: list[ExportLoss] = []
     out: list[str] = []
 
+    if doc.preamble:
+        for pre_el in doc.preamble:
+            losses.append(
+                ExportLoss(
+                    code="preamble_dropped",
+                    message=f"Preamble element '{pre_el.type}' is omitted in plain-text export.",
+                    severity="warning",
+                    category="semantic",
+                    element_id=pre_el.id,
+                    field_path="preamble",
+                )
+            )
     if doc.metadata.title_page is not None:
         losses.append(
             ExportLoss(
                 code="title_page_metadata_dropped",
-                message="Structured title page metadata is flattened in plain-text export.",
-                severity="info",
-                category="normalization",
+                message="Structured title page metadata is omitted in plain-text export.",
+                severity="warning",
+                category="semantic",
                 field_path="metadata.title_page",
             )
         )

@@ -165,6 +165,15 @@ def run_benchmark(
                         doc = None
                         break
                     v2_doc_out = p_res.document
+                    if (
+                        case.expected_outcome == "ocr_required"
+                        and not v2_doc_out.scenes
+                        and any(d.code == "pdf_ocr_required" for d in p_res.diagnostics)
+                    ):
+                        err_str = "pdf_ocr_required"
+                        doc = None
+                        v2_doc_out = None
+                        break
                     total_nodes = len(v2_doc_out.scenes) + sum(
                         len(s.elements) for s in v2_doc_out.scenes
                     )
@@ -239,8 +248,15 @@ def run_benchmark(
                 else evaluate_document(expected, doc)
             )
             rt_preserved, rt_f1 = _check_roundtrip(case.format, doc)
+            native_rt_f1: float | None = None
             page_acc: float | None = None
             if ast_version == 2 and v2_doc_out is not None:
+                if case.format in ("fountain", "fdx"):
+                    from rtfs.benchmark.roundtrip_v2 import evaluate_native_roundtrip_v2
+
+                    native_rt_f1 = evaluate_native_roundtrip_v2(
+                        v2_doc_out, cast(Literal["fountain", "fdx"], case.format)
+                    ).f1
                 exp_pages = [
                     (idx, s.expected_page)
                     for idx, s in enumerate(expected.scenes)
@@ -268,6 +284,7 @@ def run_benchmark(
                     "metadata_accuracy": cast(float | None, metrics["metadata_accuracy"]),
                     "roundtrip_scene_preserved": rt_preserved,
                     "roundtrip_f1": rt_f1,
+                    "native_roundtrip_f1": native_rt_f1,
                 }
             )
         results.append(case_res)
@@ -303,6 +320,7 @@ def run_benchmark(
     text_sims = [r.text_similarity for r in results if r.text_similarity is not None]
     order_scores = [r.reading_order_score for r in results if r.reading_order_score is not None]
     rt_f1s = [r.roundtrip_f1 for r in results if r.roundtrip_f1 is not None]
+    native_rt_f1s = [r.native_roundtrip_f1 for r in results if r.native_roundtrip_f1 is not None]
     page_accs = [r.source_page_accuracy for r in results if r.source_page_accuracy is not None]
 
     return BenchmarkReport(
@@ -328,6 +346,7 @@ def run_benchmark(
         mean_text_similarity=_mean(text_sims),
         mean_reading_order=_mean(order_scores),
         mean_roundtrip_f1=_mean(rt_f1s),
+        mean_native_roundtrip_f1=_mean(native_rt_f1s),
         mean_source_page_accuracy=_mean(page_accs),
         cases=results,
     )
@@ -374,6 +393,7 @@ def compare_reports(
         "mean_text_similarity",
         "mean_reading_order",
         "mean_roundtrip_f1",
+        "mean_native_roundtrip_f1",
         "mean_source_page_accuracy",
     ):
         b_val = getattr(baseline, metric_name)

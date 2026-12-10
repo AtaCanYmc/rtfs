@@ -11,8 +11,10 @@ from rtfs.core.models_v2 import (
     DialogueV2,
     DualDialogueGroup,
     InlineSpan,
+    PageBreakElement,
     SceneElementV2,
     ScriptDocumentV2,
+    SectionElement,
 )
 from rtfs.exporters.v2 import (
     ExportLoss,
@@ -42,13 +44,20 @@ class NativeRoundTripResult(BaseModel):
 def _inline_sig(spans: list[InlineSpan]) -> str:
     if not spans:
         return ""
-    parts = [
-        f"{sp.text}|{'B' if sp.bold else ''}{'I' if sp.italic else ''}"
-        f"{'U' if sp.underline else ''}{'S' if sp.strike else ''}"
-        for sp in spans
-        if sp.text
-    ]
-    return ";".join(parts)
+    # Normalize equivalent adjacent spans with identical styles
+    merged: list[tuple[str, bool, bool, bool, bool]] = []
+    for sp in spans:
+        if not sp.text:
+            continue
+        style = (sp.bold, sp.italic, sp.underline, sp.strike)
+        if merged and merged[-1][1:] == style:
+            merged[-1] = (merged[-1][0] + sp.text, *style)
+        else:
+            merged.append((sp.text, *style))
+    return ";".join(
+        f"{txt}|{'B' if b else ''}{'I' if i else ''}{'U' if u else ''}{'S' if s else ''}"
+        for txt, b, i, u, s in merged
+    )
 
 
 def _dialogue_tokens(prefix: str, dlg: DialogueV2) -> list[str]:
@@ -79,6 +88,10 @@ def _element_tokens(prefix: str, el: SceneElementV2) -> list[str]:
         for t_idx, turn in enumerate(el.turns):
             toks.extend(_dialogue_tokens(f"{prefix}:dual[{t_idx}]", turn))
         return toks
+    if isinstance(el, SectionElement):
+        return [f"{prefix}:section:lvl={el.level}:{el.text.strip()}"]
+    if isinstance(el, PageBreakElement):
+        return [f"{prefix}:page_break:pg={el.page_number}"]
     if hasattr(el, "text"):
         return [f"{prefix}:{el.type}:{getattr(el, 'text', '').strip()}"]
     return [f"{prefix}:{el.type}"]
@@ -89,10 +102,16 @@ def extract_semantic_tokens_v2(doc: ScriptDocumentV2) -> list[str]:
     toks: list[str] = []
     if doc.metadata.title_page:
         tp = doc.metadata.title_page
-        if tp.title:
-            toks.append(f"tp:title:{tp.title.strip()}")
-        if tp.author:
-            toks.append(f"tp:author:{tp.author.strip()}")
+        for fld in ("title", "credit", "author", "source", "draft_date", "contact", "copyright"):
+            val = getattr(tp, fld)
+            if val:
+                toks.append(f"tp:{fld}:{val.strip()}")
+        for k, v in sorted(tp.extra.items()):
+            toks.append(f"tp:extra:{k.strip()}={v.strip()}")
+    for r_idx, rev in enumerate(doc.metadata.revisions):
+        toks.append(
+            f"rev[{r_idx}]:color={rev.color}|date={rev.date}|label={rev.label}|pages={rev.page_numbers}"
+        )
     for p_idx, pre_el in enumerate(doc.preamble):
         toks.extend(_element_tokens(f"pre[{p_idx}]", pre_el))
     for s_idx, sc in enumerate(doc.scenes):

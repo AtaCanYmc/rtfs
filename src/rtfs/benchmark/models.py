@@ -84,6 +84,7 @@ class BenchmarkCaseResult(_StrictModel):
     metadata_accuracy: float | None = None
     roundtrip_scene_preserved: bool | None = None
     roundtrip_f1: float | None = None
+    native_roundtrip_f1: float | None = None
     cold_ms: float = 0.0
     p50_ms: float = 0.0
     p95_ms: float = 0.0
@@ -112,6 +113,7 @@ class BenchmarkReport(_StrictModel):
     mean_text_similarity: float | None = None
     mean_reading_order: float | None = None
     mean_roundtrip_f1: float | None = None
+    mean_native_roundtrip_f1: float | None = None
     mean_source_page_accuracy: float | None = None
     cases: list[BenchmarkCaseResult] = Field(default_factory=list)
 

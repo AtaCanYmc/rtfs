@@ -255,4 +255,91 @@ def create_app(
                 if owns:
                     await client.close()
 
+    class ParseV2Request(BaseModel):
+        content: str = Field(..., min_length=1, max_length=2_000_000)
+        content_type: str = Field(..., pattern="^(fountain|fdx|html|text)$")
+        title: str = Field(default="Untitled", max_length=256)
+
+    class ConvertV2Request(BaseModel):
+        content: str = Field(..., min_length=1, max_length=2_000_000)
+        content_type: str = Field(..., pattern="^(fountain|fdx|html|text)$")
+        target_format: str = Field(..., pattern="^(json|fountain|fdx|txt)$")
+        strict: bool = False
+        title: str = Field(default="Untitled", max_length=256)
+
+    @app.post("/v2/parse")
+    async def parse_script_v2(req: ParseV2Request) -> dict[str, Any]:
+        from rtfs.core.aggregator import ScriptAggregator
+        from rtfs.core.models import RawScript, ScriptMetadata
+
+        async with concurrency_sem:
+            agg = ScriptAggregator(cache="none://", providers={})
+            try:
+                raw = RawScript(
+                    content=req.content,
+                    content_type=req.content_type,  # type: ignore[arg-type]
+                    metadata=ScriptMetadata(
+                        title=req.title,
+                        media_type="movie",
+                        source="api",
+                        format="transcript" if req.content_type == "text" else "screenplay",
+                        url="",
+                    ),
+                )
+                p_res = agg.parse_raw_v2(raw)
+                return p_res.model_dump(mode="json")
+            except ValueError as exc:
+                raise HTTPException(status_code=422, detail=str(exc)) from exc
+            finally:
+                await agg.close()
+
+    @app.post("/v2/convert")
+    async def convert_script_v2(req: ConvertV2Request) -> dict[str, Any]:
+        from rtfs.core.aggregator import ScriptAggregator
+        from rtfs.core.models import RawScript, ScriptMetadata
+        from rtfs.exporters.v2 import (
+            StrictExportError,
+            export_fdx_v2,
+            export_fountain_v2,
+            export_json_v2,
+            export_txt_v2,
+        )
+
+        async with concurrency_sem:
+            agg = ScriptAggregator(cache="none://", providers={})
+            try:
+                raw = RawScript(
+                    content=req.content,
+                    content_type=req.content_type,  # type: ignore[arg-type]
+                    metadata=ScriptMetadata(
+                        title=req.title,
+                        media_type="movie",
+                        source="api",
+                        format="transcript" if req.content_type == "text" else "screenplay",
+                        url="",
+                    ),
+                )
+                p_res = agg.parse_raw_v2(raw)
+                if req.target_format == "json":
+                    exp = export_json_v2(p_res.document)
+                elif req.target_format == "fountain":
+                    exp = export_fountain_v2(p_res.document, strict=req.strict)
+                elif req.target_format == "fdx":
+                    exp = export_fdx_v2(p_res.document, strict=req.strict)
+                else:
+                    exp = export_txt_v2(p_res.document, strict=req.strict)
+                return exp.model_dump(mode="json")
+            except StrictExportError as exc:
+                raise HTTPException(
+                    status_code=422,
+                    detail={
+                        "error": str(exc),
+                        "losses": [loss.model_dump(mode="json") for loss in exc.losses],
+                    },
+                ) from exc
+            except ValueError as exc:
+                raise HTTPException(status_code=422, detail=str(exc)) from exc
+            finally:
+                await agg.close()
+
     return app

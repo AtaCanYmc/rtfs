@@ -499,6 +499,83 @@ def create_mcp_server(
         """Return cache backend diagnostics and in-memory AST cache usage."""
         return await svc.get_cache_info()
 
+    @mcp.tool()
+    async def parse_content_v2(
+        content: str,
+        content_type: str = "fountain",
+        title: str = "Untitled",
+    ) -> dict[str, Any]:
+        """Parse inline screenplay content natively into AST v2 (no filesystem access)."""
+        if content_type not in {"fountain", "fdx", "html", "text"}:
+            raise ValueError(f"Unsupported content_type: {content_type}")
+        from rtfs.core.aggregator import ScriptAggregator
+        from rtfs.core.models import RawScript, ScriptMetadata
+
+        agg = ScriptAggregator(cache="none://", providers={})
+        try:
+            raw = RawScript(
+                content=content,
+                content_type=content_type,  # type: ignore[arg-type]
+                metadata=ScriptMetadata(
+                    title=title,
+                    media_type="movie",
+                    source="mcp",
+                    format="transcript" if content_type == "text" else "screenplay",
+                    url="",
+                ),
+            )
+            return agg.parse_raw_v2(raw).model_dump(mode="json")
+        finally:
+            await agg.close()
+
+    @mcp.tool()
+    async def convert_content_v2(
+        content: str,
+        content_type: str = "fountain",
+        target_format: str = "fountain",
+        strict: bool = False,
+        title: str = "Untitled",
+    ) -> dict[str, Any]:
+        """Convert inline screenplay content natively via AST v2 with typed ExportLoss reporting."""
+        if content_type not in {"fountain", "fdx", "html", "text"}:
+            raise ValueError(f"Unsupported content_type: {content_type}")
+        if target_format not in {"json", "fountain", "fdx", "txt"}:
+            raise ValueError(f"Unsupported target_format: {target_format}")
+        from rtfs.core.aggregator import ScriptAggregator
+        from rtfs.core.models import RawScript, ScriptMetadata
+        from rtfs.exporters.v2 import (
+            export_fdx_v2,
+            export_fountain_v2,
+            export_json_v2,
+            export_txt_v2,
+        )
+
+        agg = ScriptAggregator(cache="none://", providers={})
+        try:
+            raw = RawScript(
+                content=content,
+                content_type=content_type,  # type: ignore[arg-type]
+                metadata=ScriptMetadata(
+                    title=title,
+                    media_type="movie",
+                    source="mcp",
+                    format="transcript" if content_type == "text" else "screenplay",
+                    url="",
+                ),
+            )
+            p_res = agg.parse_raw_v2(raw)
+            if target_format == "json":
+                exp = export_json_v2(p_res.document)
+            elif target_format == "fountain":
+                exp = export_fountain_v2(p_res.document, strict=strict)
+            elif target_format == "fdx":
+                exp = export_fdx_v2(p_res.document, strict=strict)
+            else:
+                exp = export_txt_v2(p_res.document, strict=strict)
+            return exp.model_dump(mode="json")
+        finally:
+            await agg.close()
+
     @mcp.resource("rtfs://script/{source}/{slug}/fountain")
     async def script_fountain_resource(source: str, slug: str) -> str:
         """Full Fountain screenplay text resource for a given provider source and slug."""
