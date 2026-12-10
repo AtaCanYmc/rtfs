@@ -388,3 +388,5 @@ The 18A–18D algorithms are available through the [public Python SDK](guides/id
 ## Semantic revision comparison
 
 Milestone 19A builds descriptive native AST v2 revision reports on these correspondence and lineage contracts. Use validated endpoint snapshots to report retained logical identity and accepted structural changes. See the [semantic revision engine](semantic-revision.md).
+
+The Milestone 19B compiler uses the same finalized snapshots and accepted split or merge ledger. Its patch digests and operation IDs do not change identity allocation. See the [versioned patch contract](semantic-revision.md#semantic-patch-compilation-milestone-19b).

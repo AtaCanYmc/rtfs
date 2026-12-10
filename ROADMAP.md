@@ -194,7 +194,8 @@
 
 - [x] **19A:**
   [Native AST v2 semantic diff](docs/semantic-revision.md) with correspondence and validated lineage modes.
-- [ ] **19B:** Define executable semantic patch contracts.
+- [x] **19B:** Versioned [semantic patch contract and compiler](docs/semantic-revision.md#semantic-patch-compilation-milestone-19b).
+- [ ] **19C:** Validate and apply semantic patches transactionally.
 
 ## v2.1.0: Production & Ecosystem Automation
 

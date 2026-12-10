@@ -191,3 +191,121 @@ Run `.venv/bin/python scripts/benchmark_semantic_revision.py --repeats 20`. The 
 | Repeated dialogue | 32.31 | 0.05 | 0.00 | 32.74 / 33.34 | 1.91 | 0 | 206,764 |
 
 The forced candidate budget left 200 unresolved occurrences and emitted no change records. Repeated scenes and repeated dialogue exposed four and 48 ambiguous occurrences respectively, with no authoritative changes. The 500-scene, heavily edited, and large-field workloads omitted text alignment for 124, 1,591, and one changed field respectively. They preserved every semantic change record. CI has no machine-specific latency threshold.
+
+## Semantic patch compilation (Milestone 19B)
+
+`rtfs.core.revision.compile_semantic_patch()` turns an exact pair of native AST v2 drafts and finalized identity snapshots into typed change intentions. The [patch schema](schema.semantic-patch.v1.json) covers the version-1 wire structure. Static validation proves the representation, operation graph, and optionally the supplied endpoint bindings. It does not prove successful application. Milestone 19C will enforce runtime preconditions in a transaction.
+
+### Reproduction contract
+
+A successful future application must reproduce the patch's strict semantic projection and target logical identity tree. This is stronger than tolerant equivalence. Parser provenance and full Pydantic object equality are outside the contract. Parser IDs, source offsets, PDF coordinates, source URL, source format, and positional scene ordinals are not operation payloads. Source mappings will need a separate application policy.
+
+The projection preserves the fields in the [semantic fields table](#semantic-fields), including derived scene location, interior/exterior and time of day, explicit scene numbers, cue and modifier notation, styled runs, legacy dialogue formatting, and ordered children. Patch projection additionally distinguishes explicit ordered segments from legacy parenthetical and line lists; it preserves the legacy representation without claiming cross-kind source order. A turn's dual flag inside a group is redundant. Title-page metadata and revision lists use the existing strict canonical policy, including normalized, sorted extras and sorted unique revision page numbers. NFC and LF normalize textual equivalence and headings trim outer whitespace. Literal case, accents, punctuation, internal spacing, explicit nulls, empty strings and empty lists remain visible. Unrepresentable title-page key collisions after normalization cause compilation to fail.
+
+Patch semantic digests are separately domain-versioned. They hash the metadata digest and canonical preorder of node kind, subtype, sibling index, and typed shallow value digest. This covers patch-critical fields omitted from the historical semantic fingerprint. Endpoint logical identity declarations track each ID, kind, parent and position independently. Existing fingerprint and snapshot contracts are unchanged.
+
+### Envelope, ordering and preconditions
+
+The envelope records the patch, operation, AST, normalization, fingerprint, identity and compilation-policy versions. It holds the source and target revision keys, exact AST binding digests, snapshot checksums, semantic digests, and logical identity trees. Endpoints retain digests and structure. Only touched entities contribute semantic payloads. Patch policy 1 supports the same revision or a direct descendant. It requires both snapshots and rejects correspondence-only reports, unrelated histories, revisions with pending decisions, and multi-hop requests.
+
+| Operation | Intent and payload |
+| --- | --- |
+| `insert` | Insert a complete newly allocated subtree at the beginning of a collection or after a logical sibling. Descendant IDs and payloads are included once. |
+| `remove` | Remove a complete retired subtree. Preserve its before payload and previous anchor for future inversion. |
+| `replace` | Replace a changed entity's shallow typed semantic value, including document metadata, cues, formatting, and element-specific fields. Descendants remain independently addressed. |
+| `order` | Set one sibling collection's order. Preserve the original sibling list and declare the target sibling list. This is also the final scene-order step after a structural event. |
+| `transform` | Replace the participating scene subtrees as one atomic intent using an accepted split or merge relationship. Preserve the continuation, every allocated and retired member, and the before and after descendant ownership. |
+
+Operation discriminants and semantic value types are closed unions. Replacements carry typed previous and next values and use no attribute paths. Unsupported values, types, unknown fields, and overlapping operation ownership are rejected. Within matched subtrees, the compiler updates only changed shallow values. Within a transform, the composite owns all participant writes; retained descendants can change parents only inside the accepted relationship.
+
+Patch-wide preconditions refer to the exact original source. Each operation's `source-and-ordered-intermediate` contract checks its before value, kind, original parent and sibling context against that source. Runtime checks of destination parents, live sibling anchors, insertion nonexistence, and surviving membership apply to the intermediate state. Insertions use a predecessor in target order or a start anchor. New predecessors are inserted earlier, and removed predecessors are never selected as target anchors. Removals keep their original anchors as evidence. Transforms place their target roots in an intermediate scene collection; an explicit final order operation places them at their target positions. Child order moves with its parent unless the child collection itself changes.
+
+Policy 1 emits transforms in ledger order, metadata and source operations in source preorder, inserts in target preorder, and order steps in canonical collection order. A single dependency edge to the previous operation makes every prerequisite transitive. Static validation rejects duplicate IDs, cycles, missing or extraneous dependencies, unsupported cross-parent moves, conflicting ownership, and incomplete coverage of the declared endpoint differences.
+
+### Serialization and validation
+
+The compiler reuses snapshot validation and revision ancestry checks. It obtains payloads from the bound documents and logical ownership from the snapshots. When a descriptive diff is supplied, both its mode and completeness must be suitable and its full result must equal a fresh comparison under the supplied `diff_config`. Omitted optional text alignment is compatible with compilation. The compiler obtains exact shallow values instead of relying on text alignment snippets.
+
+`dump_semantic_patch` emits compact UTF-8 JSON with sorted object keys and canonical operation order. Each operation ID is SHA-256 over a domain separator and its canonical record without the ID and dependencies. IDs are patch-local references; dependency IDs do not enter that hash. The patch ID hashes a separate domain, the full header, and the ordered operation ID and dependency pairs. Checksums and hashes bind content and detect corruption. They provide no authentication. The patch carries no literal machine path or timestamp; exact snapshot hashes can still vary when provenance changes.
+
+`load_semantic_patch` rejects duplicate JSON keys, unsupported versions and discriminants, non-finite values, malformed semantic payloads, invalid dependencies and digest mismatches. `validate_semantic_patch` checks the typed structure, canonical plan against declared endpoint trees and digests, and binding proofs if both documents and both snapshots are supplied. Structural validation alone cannot certify that a claimed split or merge was accepted. Binding validation checks that claim against the finalized target ledger.
+
+Default `PatchLimits` allow 64 MiB of serialized JSON, 80,000 nodes per endpoint, 40,000 operations and dependency edges each, 16 MiB per operation, 2,000,000 code points per string, and 32 levels of JSON nesting. Total bytes, per-operation bytes, bounded identity indexes and single-pass graph construction cap work without truncating operations. Existing non-node snapshot limits still apply.
+
+The model retains before values, previous anchors, ordering context, removed payloads and split or merge allocations and retirements. Historical reconstruction and a new compensating revision have different identity semantics. A later undo contract must respect the existing tombstone policy.
+
+### Generated Fountain example
+
+The [source draft](../benchmarks/patch/example-before.fountain) and [target draft](../benchmarks/patch/example-after.fountain) produce the [complete canonical JSON patch](../benchmarks/patch/example-patch.json). Its header binds revision `A` to direct descendant `B` in lineage `gallery`. It replaces the kettle action, inserts Bob's dialogue and segment at a logical sibling anchor, then sets the reversed scene order. The insert depends on the replace and the order depends on the insert. The full JSON contains the expected target semantic digest and logical identity tree.
+
+```python
+from pathlib import Path
+
+from rtfs import parse_file_v2
+from rtfs.core.revision import (
+    SemanticDiffConfig,
+    compile_semantic_patch,
+    dump_semantic_patch,
+    load_semantic_patch,
+    validate_semantic_patch,
+)
+from rtfs.identity import IdentityEngine, LineageConfig
+
+example = Path("benchmarks/patch")
+a = parse_file_v2(example / "example-before.fountain", title="Gallery").document
+b = parse_file_v2(example / "example-after.fountain", title="Gallery").document
+for document in (a, b):
+    document.metadata.url = ""  # Keep this example's exact binding portable across checkouts.
+
+engine = IdentityEngine(LineageConfig(scene=SemanticDiffConfig().scene))
+source = engine.initialize(a, lineage_id="gallery", revision_id="A")
+target = engine.advance(a, b, base_snapshot=source, target_revision_id="B").snapshot
+assert target is not None
+patch = compile_semantic_patch(a, b, before_snapshot=source, after_snapshot=target)
+validate_semantic_patch(
+    patch,
+    before_document=a,
+    after_document=b,
+    before_snapshot=source,
+    after_snapshot=target,
+)
+assert load_semantic_patch(dump_semantic_patch(patch)) == patch
+```
+
+### Patch development evaluation
+
+Run `.venv/bin/python scripts/evaluate_semantic_patch.py`. The [manually authored intent table](../benchmarks/patch/expected.json) extends the screenplay inputs from 19A with explicit operation or rejection expectations. It uses the independently labeled locations and values to check association and payloads. The negative controls corrupt serialized fields, splice dependency cycles or supply incomplete reports. The evaluator never applies the patch.
+
+The local run observed 52 expected and 52 predicted operation intents across 74 cases. Precision, recall and F1 were 1.00. All 57 applicable scenario checks passed for target identity, payload, preconditions, dependencies and exact JSON round-trip. All 17 expected rejections passed. All monitored integrity violations were zero.
+
+### Patch performance
+
+Run `.venv/bin/python scripts/benchmark_semantic_patch.py --repeats 20`. Measurements used a MacBook Pro with Apple M5 Pro and 24 GB RAM, macOS 26.6 arm64, and Python 3.14.10. Each workload had one warmup, 20 timed runs using `perf_counter`, and a separate `tracemalloc` run. The p95 uses nearest rank. AST construction and identity advancement ran outside the timer. The compiler column includes rereading the supplied diff from the exact endpoints and checking the resulting patch. Total timing also includes the initial diff, standalone validation, serialization, and loading. Rejection rows describe fail-closed cost.
+
+| Workload | Compile median / p95 (ms) | Total median / p95 (ms) | Peak MiB | Operations / edges | JSON bytes | Outcome |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| 10 scenes / 100 elements / 1 edit(s) per scene | 9.61 / 9.87 | 18.74 / 18.97 | 1.59 | 10 / 9 | 74,752 | compiled |
+| 100 scenes / 2000 elements / 1 edit(s) per scene | 178.60 / 199.85 | 360.01 / 366.34 | 25.92 | 100 / 99 | 1,357,602 | compiled |
+| 500 scenes / 10000 elements / 1 edit(s) per scene | 1051.02 / 1062.45 | 2059.65 / 2086.43 | 117.07 | 500 / 499 | 6,786,802 | compiled |
+| 100 scenes / 2000 elements / 20 edit(s) per scene | 316.92 / 325.18 | 730.27 / 747.10 | 57.46 | 2,000 / 1,999 | 2,759,962 | compiled |
+| Large scene reversal | 201.75 / 213.30 | 365.89 / 379.27 | 26.25 | 1 / 0 | 1,299,050 | compiled |
+| Large subtree insertion and removal | 12.31 / 12.88 | 30.15 / 30.86 | 2.59 | 2 / 1 | 147,197 | compiled |
+| Large dialogue payload | 2.22 / 2.39 | 5.15 / 5.47 | 0.42 | 1 / 0 | 57,212 | compiled |
+| Forced operation limit | 0.85 / 1.07 | 1.21 / 1.43 | 0.15 | 0 / 0 | 0 | resource_limit |
+| Repeated unresolved scenes | 0.00 / 0.00 | 0.66 / 0.72 | 0.04 | 0 / 0 | 0 | snapshots_required |
+| accepted split | 1.21 / 1.25 | 2.98 / 3.14 | 0.30 | 2 / 1 | 12,815 | compiled |
+| accepted merge | 1.23 / 1.26 | 2.99 / 3.19 | 0.30 | 2 / 1 | 12,815 | compiled |
+
+For the 500-scene workload, median and p95 phase times were measured separately. The binding and precondition phase includes validation of both snapshots and construction of both endpoint indexes. Planning includes canonical ordering and creation of anchor and ownership facts. The load and encoding rows exclude their validation time.
+
+| Phase | Median (ms) | p95 (ms) |
+| --- | ---: | ---: |
+| Initial semantic diff | 367.18 | 372.44 |
+| Endpoint binding and precondition construction | 443.67 | 447.26 |
+| Supplied diff recheck | 383.15 | 394.07 |
+| Operation planning and ordering | 27.62 | 29.19 |
+| Standalone static validation | 144.87 | 147.16 |
+| Canonical JSON encoding | 25.96 | 27.89 |
+| Strict JSON decoding | 117.82 | 119.51 |
+
+The benchmark JSON includes phase results for every workload. CI uses no machine-specific latency threshold.

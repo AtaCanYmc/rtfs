@@ -1,0 +1,1344 @@
+{
+  "$defs": {
+    "ActionValue": {
+      "additionalProperties": false,
+      "properties": {
+        "inline": {
+          "items": {
+            "$ref": "#/$defs/StyleRun"
+          },
+          "title": "Inline",
+          "type": "array"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "type": {
+          "const": "action",
+          "default": "action",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "inline"
+      ],
+      "title": "ActionValue",
+      "type": "object"
+    },
+    "Anchor": {
+      "additionalProperties": false,
+      "properties": {
+        "after_id": {
+          "anyOf": [
+            {
+              "pattern": "^(scene|preamble_element|scene_element|dual_turn|dialogue_segment):[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "After Id"
+        },
+        "collection": {
+          "$ref": "#/$defs/Collection"
+        }
+      },
+      "required": [
+        "collection",
+        "after_id"
+      ],
+      "title": "Anchor",
+      "type": "object"
+    },
+    "Collection": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "scenes",
+            "preamble",
+            "children"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "parent_id": {
+          "anyOf": [
+            {
+              "pattern": "^(scene|preamble_element|scene_element|dual_turn|dialogue_segment):[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parent Id"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "Collection",
+      "type": "object"
+    },
+    "DialogueValue": {
+      "additionalProperties": false,
+      "properties": {
+        "cue": {
+          "title": "Cue",
+          "type": "string"
+        },
+        "dual": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Dual"
+        },
+        "inline": {
+          "items": {
+            "$ref": "#/$defs/StyleRun"
+          },
+          "title": "Inline",
+          "type": "array"
+        },
+        "representation": {
+          "enum": [
+            "ordered",
+            "legacy"
+          ],
+          "title": "Representation",
+          "type": "string"
+        },
+        "type": {
+          "const": "dialogue",
+          "default": "dialogue",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "cue",
+        "dual",
+        "representation",
+        "inline"
+      ],
+      "title": "DialogueValue",
+      "type": "object"
+    },
+    "Endpoint": {
+      "additionalProperties": false,
+      "properties": {
+        "ast_binding": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Ast Binding",
+          "type": "string"
+        },
+        "metadata_digest": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Metadata Digest",
+          "type": "string"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/NodeState"
+          },
+          "title": "Nodes",
+          "type": "array"
+        },
+        "revision_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "title": "Revision Id",
+          "type": "string"
+        },
+        "revision_key": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Revision Key",
+          "type": "string"
+        },
+        "semantic_digest": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Semantic Digest",
+          "type": "string"
+        },
+        "snapshot_checksum": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Snapshot Checksum",
+          "type": "string"
+        }
+      },
+      "required": [
+        "revision_id",
+        "revision_key",
+        "snapshot_checksum",
+        "ast_binding",
+        "semantic_digest",
+        "metadata_digest",
+        "nodes"
+      ],
+      "title": "Endpoint",
+      "type": "object"
+    },
+    "GroupValue": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "dual_dialogue",
+          "default": "dual_dialogue",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "title": "GroupValue",
+      "type": "object"
+    },
+    "Header": {
+      "additionalProperties": false,
+      "properties": {
+        "ast_version": {
+          "const": "2.0",
+          "title": "Ast Version",
+          "type": "string"
+        },
+        "compilation_policy": {
+          "const": "snapshot-subtrees-1",
+          "title": "Compilation Policy",
+          "type": "string"
+        },
+        "fingerprint_version": {
+          "const": "1",
+          "title": "Fingerprint Version",
+          "type": "string"
+        },
+        "format": {
+          "const": "native-ast-v2-patch-1",
+          "title": "Format",
+          "type": "string"
+        },
+        "identity_version": {
+          "const": "1",
+          "title": "Identity Version",
+          "type": "string"
+        },
+        "lineage_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "title": "Lineage Id",
+          "type": "string"
+        },
+        "normalization_version": {
+          "const": "1",
+          "title": "Normalization Version",
+          "type": "string"
+        },
+        "operations_version": {
+          "const": "1",
+          "title": "Operations Version",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/Endpoint"
+        },
+        "target": {
+          "$ref": "#/$defs/Endpoint"
+        }
+      },
+      "required": [
+        "format",
+        "operations_version",
+        "ast_version",
+        "normalization_version",
+        "fingerprint_version",
+        "identity_version",
+        "compilation_policy",
+        "lineage_id",
+        "source",
+        "target"
+      ],
+      "title": "Header",
+      "type": "object"
+    },
+    "Insert": {
+      "additionalProperties": false,
+      "properties": {
+        "anchor": {
+          "$ref": "#/$defs/Anchor"
+        },
+        "depends_on": {
+          "items": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "id": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/NodePayload"
+          },
+          "minItems": 1,
+          "title": "Nodes",
+          "type": "array"
+        },
+        "op": {
+          "const": "insert",
+          "default": "insert",
+          "title": "Op",
+          "type": "string"
+        },
+        "preconditions": {
+          "const": "source-and-ordered-intermediate",
+          "title": "Preconditions",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "depends_on",
+        "preconditions",
+        "anchor",
+        "nodes"
+      ],
+      "title": "Insert",
+      "type": "object"
+    },
+    "LineageRelationship": {
+      "additionalProperties": false,
+      "properties": {
+        "base_ids": {
+          "items": {
+            "pattern": "^(scene|preamble_element|scene_element|dual_turn|dialogue_segment):[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "title": "Base Ids",
+          "type": "array"
+        },
+        "candidate_index": {
+          "minimum": 0,
+          "title": "Candidate Index",
+          "type": "integer"
+        },
+        "continuation_id": {
+          "anyOf": [
+            {
+              "pattern": "^(scene|preamble_element|scene_element|dual_turn|dialogue_segment):[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Continuation Id"
+        },
+        "kind": {
+          "enum": [
+            "split",
+            "merge"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "revision_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "title": "Revision Id",
+          "type": "string"
+        },
+        "target_ids": {
+          "items": {
+            "pattern": "^(scene|preamble_element|scene_element|dual_turn|dialogue_segment):[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "title": "Target Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "revision_id",
+        "base_ids",
+        "target_ids",
+        "continuation_id",
+        "candidate_index"
+      ],
+      "title": "LineageRelationship",
+      "type": "object"
+    },
+    "Metadata": {
+      "additionalProperties": false,
+      "properties": {
+        "media_type": {
+          "enum": [
+            "movie",
+            "tv"
+          ],
+          "title": "Media Type",
+          "type": "string"
+        },
+        "revisions": {
+          "items": {
+            "$ref": "#/$defs/Revision"
+          },
+          "title": "Revisions",
+          "type": "array"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "title_page": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TitlePage"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "type": {
+          "const": "metadata",
+          "default": "metadata",
+          "title": "Type",
+          "type": "string"
+        },
+        "writers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Writers",
+          "type": "array"
+        },
+        "year": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Year"
+        }
+      },
+      "required": [
+        "title",
+        "year",
+        "media_type",
+        "writers",
+        "title_page",
+        "revisions"
+      ],
+      "title": "Metadata",
+      "type": "object"
+    },
+    "NodePayload": {
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/NodeState"
+        },
+        "value": {
+          "discriminator": {
+            "mapping": {
+              "action": "#/$defs/ActionValue",
+              "dialogue": "#/$defs/DialogueValue",
+              "dual_dialogue": "#/$defs/GroupValue",
+              "line": "#/$defs/SegmentValue",
+              "lyric": "#/$defs/TextValue",
+              "note": "#/$defs/TextValue",
+              "page_break": "#/$defs/PageBreakValue",
+              "parenthetical": "#/$defs/SegmentValue",
+              "scene": "#/$defs/SceneValue",
+              "section": "#/$defs/SectionValue",
+              "shot": "#/$defs/TextValue",
+              "synopsis": "#/$defs/TextValue",
+              "transition": "#/$defs/TextValue"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/SceneValue"
+            },
+            {
+              "$ref": "#/$defs/ActionValue"
+            },
+            {
+              "$ref": "#/$defs/SegmentValue"
+            },
+            {
+              "$ref": "#/$defs/DialogueValue"
+            },
+            {
+              "$ref": "#/$defs/GroupValue"
+            },
+            {
+              "$ref": "#/$defs/TextValue"
+            },
+            {
+              "$ref": "#/$defs/SectionValue"
+            },
+            {
+              "$ref": "#/$defs/PageBreakValue"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "state",
+        "value"
+      ],
+      "title": "NodePayload",
+      "type": "object"
+    },
+    "NodeState": {
+      "additionalProperties": false,
+      "properties": {
+        "digest": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Digest",
+          "type": "string"
+        },
+        "index": {
+          "minimum": 0,
+          "title": "Index",
+          "type": "integer"
+        },
+        "kind": {
+          "enum": [
+            "scene",
+            "preamble_element",
+            "scene_element",
+            "dual_turn",
+            "dialogue_segment"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "logical_id": {
+          "pattern": "^(scene|preamble_element|scene_element|dual_turn|dialogue_segment):[a-f0-9]{64}$",
+          "title": "Logical Id",
+          "type": "string"
+        },
+        "parent_id": {
+          "anyOf": [
+            {
+              "pattern": "^(scene|preamble_element|scene_element|dual_turn|dialogue_segment):[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Parent Id"
+        },
+        "subtype": {
+          "enum": [
+            "scene",
+            "action",
+            "dialogue",
+            "dual_dialogue",
+            "transition",
+            "shot",
+            "section",
+            "synopsis",
+            "note",
+            "lyric",
+            "page_break",
+            "line",
+            "parenthetical"
+          ],
+          "title": "Subtype",
+          "type": "string"
+        }
+      },
+      "required": [
+        "logical_id",
+        "kind",
+        "subtype",
+        "parent_id",
+        "index",
+        "digest"
+      ],
+      "title": "NodeState",
+      "type": "object"
+    },
+    "Order": {
+      "additionalProperties": false,
+      "properties": {
+        "after": {
+          "items": {
+            "pattern": "^(scene|preamble_element|scene_element|dual_turn|dialogue_segment):[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "title": "After",
+          "type": "array"
+        },
+        "before": {
+          "items": {
+            "pattern": "^(scene|preamble_element|scene_element|dual_turn|dialogue_segment):[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "title": "Before",
+          "type": "array"
+        },
+        "collection": {
+          "$ref": "#/$defs/Collection"
+        },
+        "depends_on": {
+          "items": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "id": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "op": {
+          "const": "order",
+          "default": "order",
+          "title": "Op",
+          "type": "string"
+        },
+        "preconditions": {
+          "const": "source-and-ordered-intermediate",
+          "title": "Preconditions",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "depends_on",
+        "preconditions",
+        "collection",
+        "before",
+        "after"
+      ],
+      "title": "Order",
+      "type": "object"
+    },
+    "PageBreakValue": {
+      "additionalProperties": false,
+      "properties": {
+        "page_number": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Page Number"
+        },
+        "type": {
+          "const": "page_break",
+          "default": "page_break",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "page_number"
+      ],
+      "title": "PageBreakValue",
+      "type": "object"
+    },
+    "Remove": {
+      "additionalProperties": false,
+      "properties": {
+        "depends_on": {
+          "items": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "id": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/NodePayload"
+          },
+          "minItems": 1,
+          "title": "Nodes",
+          "type": "array"
+        },
+        "op": {
+          "const": "remove",
+          "default": "remove",
+          "title": "Op",
+          "type": "string"
+        },
+        "preconditions": {
+          "const": "source-and-ordered-intermediate",
+          "title": "Preconditions",
+          "type": "string"
+        },
+        "previous_anchor": {
+          "$ref": "#/$defs/Anchor"
+        }
+      },
+      "required": [
+        "id",
+        "depends_on",
+        "preconditions",
+        "previous_anchor",
+        "nodes"
+      ],
+      "title": "Remove",
+      "type": "object"
+    },
+    "Replace": {
+      "additionalProperties": false,
+      "properties": {
+        "after": {
+          "discriminator": {
+            "mapping": {
+              "action": "#/$defs/ActionValue",
+              "dialogue": "#/$defs/DialogueValue",
+              "dual_dialogue": "#/$defs/GroupValue",
+              "line": "#/$defs/SegmentValue",
+              "lyric": "#/$defs/TextValue",
+              "metadata": "#/$defs/Metadata",
+              "note": "#/$defs/TextValue",
+              "page_break": "#/$defs/PageBreakValue",
+              "parenthetical": "#/$defs/SegmentValue",
+              "scene": "#/$defs/SceneValue",
+              "section": "#/$defs/SectionValue",
+              "shot": "#/$defs/TextValue",
+              "synopsis": "#/$defs/TextValue",
+              "transition": "#/$defs/TextValue"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/SceneValue"
+            },
+            {
+              "$ref": "#/$defs/ActionValue"
+            },
+            {
+              "$ref": "#/$defs/SegmentValue"
+            },
+            {
+              "$ref": "#/$defs/DialogueValue"
+            },
+            {
+              "$ref": "#/$defs/GroupValue"
+            },
+            {
+              "$ref": "#/$defs/TextValue"
+            },
+            {
+              "$ref": "#/$defs/SectionValue"
+            },
+            {
+              "$ref": "#/$defs/PageBreakValue"
+            },
+            {
+              "$ref": "#/$defs/Metadata"
+            }
+          ],
+          "title": "After"
+        },
+        "before": {
+          "discriminator": {
+            "mapping": {
+              "action": "#/$defs/ActionValue",
+              "dialogue": "#/$defs/DialogueValue",
+              "dual_dialogue": "#/$defs/GroupValue",
+              "line": "#/$defs/SegmentValue",
+              "lyric": "#/$defs/TextValue",
+              "metadata": "#/$defs/Metadata",
+              "note": "#/$defs/TextValue",
+              "page_break": "#/$defs/PageBreakValue",
+              "parenthetical": "#/$defs/SegmentValue",
+              "scene": "#/$defs/SceneValue",
+              "section": "#/$defs/SectionValue",
+              "shot": "#/$defs/TextValue",
+              "synopsis": "#/$defs/TextValue",
+              "transition": "#/$defs/TextValue"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/SceneValue"
+            },
+            {
+              "$ref": "#/$defs/ActionValue"
+            },
+            {
+              "$ref": "#/$defs/SegmentValue"
+            },
+            {
+              "$ref": "#/$defs/DialogueValue"
+            },
+            {
+              "$ref": "#/$defs/GroupValue"
+            },
+            {
+              "$ref": "#/$defs/TextValue"
+            },
+            {
+              "$ref": "#/$defs/SectionValue"
+            },
+            {
+              "$ref": "#/$defs/PageBreakValue"
+            },
+            {
+              "$ref": "#/$defs/Metadata"
+            }
+          ],
+          "title": "Before"
+        },
+        "depends_on": {
+          "items": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "id": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "op": {
+          "const": "replace",
+          "default": "replace",
+          "title": "Op",
+          "type": "string"
+        },
+        "preconditions": {
+          "const": "source-and-ordered-intermediate",
+          "title": "Preconditions",
+          "type": "string"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NodeState"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "depends_on",
+        "preconditions",
+        "target",
+        "before",
+        "after"
+      ],
+      "title": "Replace",
+      "type": "object"
+    },
+    "Revision": {
+      "additionalProperties": false,
+      "properties": {
+        "color": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Color"
+        },
+        "date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Date"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Label"
+        },
+        "page_numbers": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Page Numbers",
+          "type": "array"
+        }
+      },
+      "required": [
+        "color",
+        "date",
+        "label",
+        "page_numbers"
+      ],
+      "title": "Revision",
+      "type": "object"
+    },
+    "SceneValue": {
+      "additionalProperties": false,
+      "properties": {
+        "external_scene_number": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "External Scene Number"
+        },
+        "heading": {
+          "title": "Heading",
+          "type": "string"
+        },
+        "int_ext": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Int Ext"
+        },
+        "location": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Location"
+        },
+        "time_of_day": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Time Of Day"
+        },
+        "type": {
+          "const": "scene",
+          "default": "scene",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "heading",
+        "external_scene_number",
+        "int_ext",
+        "location",
+        "time_of_day"
+      ],
+      "title": "SceneValue",
+      "type": "object"
+    },
+    "SectionValue": {
+      "additionalProperties": false,
+      "properties": {
+        "level": {
+          "maximum": 6,
+          "minimum": 1,
+          "title": "Level",
+          "type": "integer"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "type": {
+          "const": "section",
+          "default": "section",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "level"
+      ],
+      "title": "SectionValue",
+      "type": "object"
+    },
+    "SegmentValue": {
+      "additionalProperties": false,
+      "properties": {
+        "inline": {
+          "items": {
+            "$ref": "#/$defs/StyleRun"
+          },
+          "title": "Inline",
+          "type": "array"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "line",
+            "parenthetical"
+          ],
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "text",
+        "inline"
+      ],
+      "title": "SegmentValue",
+      "type": "object"
+    },
+    "StyleRun": {
+      "additionalProperties": false,
+      "properties": {
+        "bold": {
+          "title": "Bold",
+          "type": "boolean"
+        },
+        "italic": {
+          "title": "Italic",
+          "type": "boolean"
+        },
+        "strike": {
+          "title": "Strike",
+          "type": "boolean"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "underline": {
+          "title": "Underline",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "text",
+        "bold",
+        "italic",
+        "underline",
+        "strike"
+      ],
+      "title": "StyleRun",
+      "type": "object"
+    },
+    "TextValue": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "transition",
+            "shot",
+            "synopsis",
+            "note",
+            "lyric"
+          ],
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "text"
+      ],
+      "title": "TextValue",
+      "type": "object"
+    },
+    "TitlePage": {
+      "additionalProperties": false,
+      "properties": {
+        "author": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Author"
+        },
+        "contact": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Contact"
+        },
+        "copyright": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Copyright"
+        },
+        "credit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Credit"
+        },
+        "draft_date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Draft Date"
+        },
+        "extra": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Extra",
+          "type": "array"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Source"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Title"
+        }
+      },
+      "required": [
+        "title",
+        "credit",
+        "author",
+        "source",
+        "draft_date",
+        "contact",
+        "copyright",
+        "extra"
+      ],
+      "title": "TitlePage",
+      "type": "object"
+    },
+    "Transform": {
+      "additionalProperties": false,
+      "properties": {
+        "after": {
+          "items": {
+            "$ref": "#/$defs/NodePayload"
+          },
+          "minItems": 1,
+          "title": "After",
+          "type": "array"
+        },
+        "allocated": {
+          "items": {
+            "pattern": "^(scene|preamble_element|scene_element|dual_turn|dialogue_segment):[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "title": "Allocated",
+          "type": "array"
+        },
+        "before": {
+          "items": {
+            "$ref": "#/$defs/NodePayload"
+          },
+          "minItems": 1,
+          "title": "Before",
+          "type": "array"
+        },
+        "depends_on": {
+          "items": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "id": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "op": {
+          "const": "transform",
+          "default": "transform",
+          "title": "Op",
+          "type": "string"
+        },
+        "preconditions": {
+          "const": "source-and-ordered-intermediate",
+          "title": "Preconditions",
+          "type": "string"
+        },
+        "relationship": {
+          "$ref": "#/$defs/LineageRelationship"
+        },
+        "retired": {
+          "items": {
+            "pattern": "^(scene|preamble_element|scene_element|dual_turn|dialogue_segment):[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "title": "Retired",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "depends_on",
+        "preconditions",
+        "relationship",
+        "before",
+        "after",
+        "allocated",
+        "retired"
+      ],
+      "title": "Transform",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "header": {
+      "$ref": "#/$defs/Header"
+    },
+    "operations": {
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "insert": "#/$defs/Insert",
+            "order": "#/$defs/Order",
+            "remove": "#/$defs/Remove",
+            "replace": "#/$defs/Replace",
+            "transform": "#/$defs/Transform"
+          },
+          "propertyName": "op"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Insert"
+          },
+          {
+            "$ref": "#/$defs/Remove"
+          },
+          {
+            "$ref": "#/$defs/Replace"
+          },
+          {
+            "$ref": "#/$defs/Order"
+          },
+          {
+            "$ref": "#/$defs/Transform"
+          }
+        ]
+      },
+      "title": "Operations",
+      "type": "array"
+    },
+    "patch_id": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Patch Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "header",
+    "operations",
+    "patch_id"
+  ],
+  "title": "SemanticPatch",
+  "type": "object"
+}

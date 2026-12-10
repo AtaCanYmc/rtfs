@@ -21,8 +21,28 @@ from .models import (
     Uncertainty,
     Unchanged,
 )
+from .patch import (
+    PatchCompilationError,
+    PatchLimits,
+    PatchOperation,
+    PatchValidationError,
+    SemanticPatch,
+    compile_semantic_patch,
+    dump_semantic_patch,
+    load_semantic_patch,
+    validate_semantic_patch,
+)
 
 __all__ = [
+    "PatchCompilationError",
+    "PatchLimits",
+    "PatchOperation",
+    "PatchValidationError",
+    "SemanticPatch",
+    "compile_semantic_patch",
+    "dump_semantic_patch",
+    "load_semantic_patch",
+    "validate_semantic_patch",
     "Candidate",
     "Change",
     "ChangeKind",
