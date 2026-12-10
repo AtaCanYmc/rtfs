@@ -130,7 +130,8 @@ print(extract_document_features(doc, config=config).document_fingerprint)
 """
     results = [
         subprocess.check_output(
-            [sys.executable, "-c", code], env={**os.environ, "PYTHONHASHSEED": seed}
+            [sys.executable, "-c", code],
+            env={**os.environ, "PYTHONHASHSEED": seed, "PYTHONIOENCODING": "utf-8"},
         )
         for seed in ("1", "943")
     ]
