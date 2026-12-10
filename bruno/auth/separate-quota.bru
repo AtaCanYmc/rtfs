@@ -1,0 +1,20 @@
+meta {
+  name: Second Key Has Separate Quota
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/metrics
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{secondApiKey}}
+}
+
+assert {
+  res.status: eq 200
+  res.body: contains rtfs_http_requests_total
+}

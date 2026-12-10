@@ -1,0 +1,20 @@
+meta {
+  name: First Key via Bearer Shares Quota
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/metrics
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{apiKey}}
+}
+
+assert {
+  res.status: eq 429
+  res.body.detail: eq Rate limit exceeded
+}

@@ -1,0 +1,20 @@
+meta {
+  name: First Key via X-API-Key
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/metrics
+  body: none
+  auth: none
+}
+
+headers {
+  X-API-Key: {{apiKey}}
+}
+
+assert {
+  res.status: eq 200
+  res.body: contains rtfs_http_requests_total
+}

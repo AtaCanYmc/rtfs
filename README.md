@@ -243,9 +243,9 @@ curl -s -X POST "http://127.0.0.1:8000/parse" \
 | :--- | :--- |
 | `RTFS_CACHE_URL` | Cache backend URI used by every request. |
 | `RTFS_API_KEYS` | Comma-separated keys accepted through `X-API-Key` or `Authorization: Bearer`. Unset disables auth for `/search`, `/parse`, and `/stats`. |
-| `RTFS_RATE_LIMIT` | Requests per minute per client. Default `60`, `0` disables the limiter. |
+| `RTFS_RATE_LIMIT` | Requests per minute per API key, or per client IP when authentication is disabled. Default `60`, `0` disables the limiter. |
 
-`/health` and `/metrics` remain public when API keys are configured. Request and response details live in [HTTP API Server](docs/guides/api.md).
+`/health` stays public. Set `RTFS_METRICS_PUBLIC=false` to apply the configured authentication and rate limit to `/metrics`. Request and response details live in [HTTP API Server](docs/guides/api.md).
 
 ## Caching
 
@@ -527,7 +527,7 @@ make check
 .venv/bin/pytest -v
 ```
 
-Other targets include `make bench` for parser and cache latency, `make docker-up` for the API stack, and `make bruno-test` for the HTTP collection.
+Other targets include `make bench` for parser and cache latency, `make docker-up` for the API stack, and `make bruno-test` for the default HTTP collection. The [API guide](docs/guides/api.md#authentication-and-rate-limit-checks) covers the separate Bruno authentication checks.
 
 ## Benchmarks (Measured)
 
