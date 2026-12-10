@@ -7,6 +7,7 @@ MYPY ?= .venv/bin/mypy
 PYTEST ?= .venv/bin/pytest
 RTFS ?= .venv/bin/rtfs
 UV ?= uv
+IDENTITY_REPORT_DIR ?= build/identity
 
 CACHE_DIR ?= $(HOME)/.cache/rtfs
 MCP_HOST ?= 127.0.0.1
@@ -14,7 +15,7 @@ MCP_PORT ?= 8000
 
 .PHONY: help venv install install-redis install-mcp install-all \
         lint format format-check typecheck test test-unit test-e2e test-fast cov \
-        bench bench-json bench-v1 bench-v2 bench-v2-native bench-quality \
+        bench bench-json bench-v1 bench-v2 bench-v2-native bench-quality identity-quality \
         bruno-test pyodide-test skills-test wheel-test wasm-build wasm-smoke wasm-live check \
         mcp-stdio mcp-sse mcp-http serve docker-up docker-down docs-serve doctor doctor-json cache-clear build clean
 
@@ -85,6 +86,11 @@ bench-v2-native: ## Run AST v2 native-only screenplay quality benchmark (corpus 
 	$(RTFS) benchmark compare benchmarks/baselines/corpus-v4/ast-v2-native-only.json /tmp/rtfs-bench-v2-native.json --max-drop 0.02
 
 bench-quality: bench-v1 bench-v2 bench-v2-native ## Run all 3 screenplay benchmark quality gates (corpus v3)
+
+identity-quality: ## Run the offline identity evaluation and compare its measured baseline
+	mkdir -p "$(IDENTITY_REPORT_DIR)"
+	$(RTFS) identity benchmark run --split evaluation --output "$(IDENTITY_REPORT_DIR)/evaluation.json" --markdown "$(IDENTITY_REPORT_DIR)/evaluation.md" --force >/dev/null
+	$(RTFS) identity benchmark compare benchmarks/identity/baselines/evaluation-v1.json "$(IDENTITY_REPORT_DIR)/evaluation.json" >"$(IDENTITY_REPORT_DIR)/comparison.json"
 
 bruno-test: ## Run Bruno API collection tests against local rtfs serve
 	cd bruno && npx @usebruno/cli run --env local

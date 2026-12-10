@@ -271,6 +271,7 @@ def _run(
     base: ScriptDocumentV2,
     revisions: list[ScriptDocumentV2],
     branches: bool,
+    engine: IdentityEngine | None = None,
 ) -> tuple[dict[str, float], dict[str, int]]:
     times: dict[str, float] = dict.fromkeys(
         (
@@ -298,7 +299,7 @@ def _run(
 
         return call
 
-    engine = IdentityEngine()
+    engine = engine or IdentityEngine()
     started = time.perf_counter()
     initial = timed("initialization", engine.initialize)(
         base, lineage_id="benchmark", revision_id="r0"
@@ -338,6 +339,7 @@ def _run(
         "tombstones": len(snapshot.tombstones),
         "bytes": len(data.encode("utf-8")),
         "revisions": len(snapshot.history),
+        "lineage_edges": len(snapshot.relationships),
         "pending_occurrences": pending,
     }
 

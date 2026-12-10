@@ -113,3 +113,25 @@ jobs:
             bench-v2.md
             bench-v2-native.json
             bench-v2-native.md
+
+  identity-quality:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+
+      - name: Set up Python and install RTFS
+        run: uv venv --python 3.12 && uv pip install -e .
+
+      - name: Run offline identity evaluation and check regression baseline
+        run: make identity-quality RTFS="uv run --offline --no-sync rtfs"
+
+      - name: Upload identity quality reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: identity-benchmark-reports
+          path: build/identity/

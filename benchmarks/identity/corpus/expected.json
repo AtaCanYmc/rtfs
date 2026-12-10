@@ -1,0 +1,482 @@
+[
+  {
+    "id": "history-salt",
+    "split": "evaluation",
+    "description": "Salt production rewrites continue through movement, insertion, retirement and reappearance of an original scene.",
+    "root": "salt-0",
+    "steps": [{"revision": "r1", "parent": "root", "document": "salt-1", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "new": [], "deleted": []}}, {"revision": "r2", "parent": "r1", "document": "salt-2", "expected": {"matches": [[[0], [1]], [[0, 0], [1, 0]], [[0, 1], [1, 1]], [[0, 1, 0], [1, 1, 0]], [[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [1]], [[0, 0], [1, 0]], [[0, 1], [1, 1]], [[0, 1, 0], [1, 1, 0]], [[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]]], "new": [], "deleted": []}}, {"revision": "r3", "parent": "r2", "document": "salt-3", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [2]], [[1, 0], [2, 0]], [[1, 1], [2, 1]], [[1, 1, 0], [2, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [2]], [[1, 0], [2, 0]], [[1, 1], [2, 1]], [[1, 1, 0], [2, 1, 0]]], "new": [[1], [1, 0], [1, 1], [1, 1, 0]], "deleted": []}}, {"revision": "r4", "parent": "r3", "document": "salt-4", "expected": {"matches": [[[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]], [[2], [1]], [[2, 0], [1, 0]], [[2, 1], [1, 1]], [[2, 1, 0], [1, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]], [[2], [1]], [[2, 0], [1, 0]], [[2, 1], [1, 1]], [[2, 1, 0], [1, 1, 0]]], "new": [], "deleted": [[0], [0, 0], [0, 1], [0, 1, 0]]}}, {"revision": "r5", "parent": "r4", "document": "salt-5", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "new": [[2], [2, 0], [2, 1], [2, 1, 0]], "deleted": []}}]
+  },
+  {
+    "id": "history-aviary",
+    "split": "evaluation",
+    "description": "Aviary production rewrites continue through movement, insertion, retirement and reappearance of an original scene.",
+    "root": "aviary-0",
+    "steps": [{"revision": "r1", "parent": "root", "document": "aviary-1", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "new": [], "deleted": []}}, {"revision": "r2", "parent": "r1", "document": "aviary-2", "expected": {"matches": [[[0], [1]], [[0, 0], [1, 0]], [[0, 1], [1, 1]], [[0, 1, 0], [1, 1, 0]], [[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [1]], [[0, 0], [1, 0]], [[0, 1], [1, 1]], [[0, 1, 0], [1, 1, 0]], [[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]]], "new": [], "deleted": []}}, {"revision": "r3", "parent": "r2", "document": "aviary-3", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [2]], [[1, 0], [2, 0]], [[1, 1], [2, 1]], [[1, 1, 0], [2, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [2]], [[1, 0], [2, 0]], [[1, 1], [2, 1]], [[1, 1, 0], [2, 1, 0]]], "new": [[1], [1, 0], [1, 1], [1, 1, 0]], "deleted": []}}, {"revision": "r4", "parent": "r3", "document": "aviary-4", "expected": {"matches": [[[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]], [[2], [1]], [[2, 0], [1, 0]], [[2, 1], [1, 1]], [[2, 1, 0], [1, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]], [[2], [1]], [[2, 0], [1, 0]], [[2, 1], [1, 1]], [[2, 1, 0], [1, 1, 0]]], "new": [], "deleted": [[0], [0, 0], [0, 1], [0, 1, 0]]}}, {"revision": "r5", "parent": "r4", "document": "aviary-5", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "new": [[2], [2, 0], [2, 1], [2, 1, 0]], "deleted": []}, "probes": ["replay"]}]
+  },
+  {
+    "id": "history-cello",
+    "split": "evaluation",
+    "description": "Cello production rewrites continue through movement, insertion, retirement and reappearance of an original scene.",
+    "root": "cello-0",
+    "steps": [{"revision": "r1", "parent": "root", "document": "cello-1", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "new": [], "deleted": []}}, {"revision": "r2", "parent": "r1", "document": "cello-2", "expected": {"matches": [[[0], [1]], [[0, 0], [1, 0]], [[0, 1], [1, 1]], [[0, 1, 0], [1, 1, 0]], [[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [1]], [[0, 0], [1, 0]], [[0, 1], [1, 1]], [[0, 1, 0], [1, 1, 0]], [[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]]], "new": [], "deleted": []}}, {"revision": "r3", "parent": "r2", "document": "cello-3", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [2]], [[1, 0], [2, 0]], [[1, 1], [2, 1]], [[1, 1, 0], [2, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [2]], [[1, 0], [2, 0]], [[1, 1], [2, 1]], [[1, 1, 0], [2, 1, 0]]], "new": [[1], [1, 0], [1, 1], [1, 1, 0]], "deleted": []}}, {"revision": "r4", "parent": "r3", "document": "cello-4", "expected": {"matches": [[[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]], [[2], [1]], [[2, 0], [1, 0]], [[2, 1], [1, 1]], [[2, 1, 0], [1, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]], [[2], [1]], [[2, 0], [1, 0]], [[2, 1], [1, 1]], [[2, 1, 0], [1, 1, 0]]], "new": [], "deleted": [[0], [0, 0], [0, 1], [0, 1, 0]]}}, {"revision": "r5", "parent": "r4", "document": "cello-5", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "new": [[2], [2, 0], [2, 1], [2, 1, 0]], "deleted": []}}]
+  },
+  {
+    "id": "history-observatory",
+    "split": "evaluation",
+    "description": "Observatory production rewrites continue through movement, insertion, retirement and reappearance of an original scene.",
+    "root": "observatory-0",
+    "steps": [{"revision": "r1", "parent": "root", "document": "observatory-1", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "new": [], "deleted": []}}, {"revision": "r2", "parent": "r1", "document": "observatory-2", "expected": {"matches": [[[0], [1]], [[0, 0], [1, 0]], [[0, 1], [1, 1]], [[0, 1, 0], [1, 1, 0]], [[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [1]], [[0, 0], [1, 0]], [[0, 1], [1, 1]], [[0, 1, 0], [1, 1, 0]], [[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]]], "new": [], "deleted": []}}, {"revision": "r3", "parent": "r2", "document": "observatory-3", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [2]], [[1, 0], [2, 0]], [[1, 1], [2, 1]], [[1, 1, 0], [2, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [2]], [[1, 0], [2, 0]], [[1, 1], [2, 1]], [[1, 1, 0], [2, 1, 0]]], "new": [[1], [1, 0], [1, 1], [1, 1, 0]], "deleted": []}}, {"revision": "r4", "parent": "r3", "document": "observatory-4", "expected": {"matches": [[[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]], [[2], [1]], [[2, 0], [1, 0]], [[2, 1], [1, 1]], [[2, 1, 0], [1, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]], [[2], [1]], [[2, 0], [1, 0]], [[2, 1], [1, 1]], [[2, 1, 0], [1, 1, 0]]], "new": [], "deleted": [[0], [0, 0], [0, 1], [0, 1, 0]]}}, {"revision": "r5", "parent": "r4", "document": "observatory-5", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "new": [[2], [2, 0], [2, 1], [2, 1, 0]], "deleted": []}}]
+  },
+  {
+    "id": "history-seedbank",
+    "split": "evaluation",
+    "description": "Seedbank production rewrites continue through movement, insertion, retirement and reappearance of an original scene.",
+    "root": "seedbank-0",
+    "steps": [{"revision": "r1", "parent": "root", "document": "seedbank-1", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "new": [], "deleted": []}}, {"revision": "r2", "parent": "r1", "document": "seedbank-2", "expected": {"matches": [[[0], [1]], [[0, 0], [1, 0]], [[0, 1], [1, 1]], [[0, 1, 0], [1, 1, 0]], [[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [1]], [[0, 0], [1, 0]], [[0, 1], [1, 1]], [[0, 1, 0], [1, 1, 0]], [[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]]], "new": [], "deleted": []}}, {"revision": "r3", "parent": "r2", "document": "seedbank-3", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [2]], [[1, 0], [2, 0]], [[1, 1], [2, 1]], [[1, 1, 0], [2, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [2]], [[1, 0], [2, 0]], [[1, 1], [2, 1]], [[1, 1, 0], [2, 1, 0]]], "new": [[1], [1, 0], [1, 1], [1, 1, 0]], "deleted": []}}, {"revision": "r4", "parent": "r3", "document": "seedbank-4", "expected": {"matches": [[[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]], [[2], [1]], [[2, 0], [1, 0]], [[2, 1], [1, 1]], [[2, 1, 0], [1, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]], [[2], [1]], [[2, 0], [1, 0]], [[2, 1], [1, 1]], [[2, 1, 0], [1, 1, 0]]], "new": [], "deleted": [[0], [0, 0], [0, 1], [0, 1, 0]]}}, {"revision": "r5", "parent": "r4", "document": "seedbank-5", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "new": [[2], [2, 0], [2, 1], [2, 1, 0]], "deleted": []}}]
+  },
+  {
+    "id": "history-ferry",
+    "split": "evaluation",
+    "description": "Ferry production rewrites continue through movement, insertion, retirement and reappearance of an original scene.",
+    "root": "ferry-0",
+    "steps": [{"revision": "r1", "parent": "root", "document": "ferry-1", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "new": [], "deleted": []}}, {"revision": "r2", "parent": "r1", "document": "ferry-2", "expected": {"matches": [[[0], [1]], [[0, 0], [1, 0]], [[0, 1], [1, 1]], [[0, 1, 0], [1, 1, 0]], [[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [1]], [[0, 0], [1, 0]], [[0, 1], [1, 1]], [[0, 1, 0], [1, 1, 0]], [[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]]], "new": [], "deleted": []}}, {"revision": "r3", "parent": "r2", "document": "ferry-3", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [2]], [[1, 0], [2, 0]], [[1, 1], [2, 1]], [[1, 1, 0], [2, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [2]], [[1, 0], [2, 0]], [[1, 1], [2, 1]], [[1, 1, 0], [2, 1, 0]]], "new": [[1], [1, 0], [1, 1], [1, 1, 0]], "deleted": []}}, {"revision": "r4", "parent": "r3", "document": "ferry-4", "expected": {"matches": [[[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]], [[2], [1]], [[2, 0], [1, 0]], [[2, 1], [1, 1]], [[2, 1, 0], [1, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]], [[2], [1]], [[2, 0], [1, 0]], [[2, 1], [1, 1]], [[2, 1, 0], [1, 1, 0]]], "new": [], "deleted": [[0], [0, 0], [0, 1], [0, 1, 0]]}}, {"revision": "r5", "parent": "r4", "document": "ferry-5", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "new": [[2], [2, 0], [2, 1], [2, 1, 0]], "deleted": []}, "probes": ["replay"]}]
+  },
+  {
+    "id": "history-glass",
+    "split": "evaluation",
+    "description": "Glass production rewrites continue through movement, insertion, retirement and reappearance of an original scene.",
+    "root": "glass-0",
+    "steps": [{"revision": "r1", "parent": "root", "document": "glass-1", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "new": [], "deleted": []}}, {"revision": "r2", "parent": "r1", "document": "glass-2", "expected": {"matches": [[[0], [1]], [[0, 0], [1, 0]], [[0, 1], [1, 1]], [[0, 1, 0], [1, 1, 0]], [[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [1]], [[0, 0], [1, 0]], [[0, 1], [1, 1]], [[0, 1, 0], [1, 1, 0]], [[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]]], "new": [], "deleted": []}}, {"revision": "r3", "parent": "r2", "document": "glass-3", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [2]], [[1, 0], [2, 0]], [[1, 1], [2, 1]], [[1, 1, 0], [2, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [2]], [[1, 0], [2, 0]], [[1, 1], [2, 1]], [[1, 1, 0], [2, 1, 0]]], "new": [[1], [1, 0], [1, 1], [1, 1, 0]], "deleted": []}}, {"revision": "r4", "parent": "r3", "document": "glass-4", "expected": {"matches": [[[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]], [[2], [1]], [[2, 0], [1, 0]], [[2, 1], [1, 1]], [[2, 1, 0], [1, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]], [[2], [1]], [[2, 0], [1, 0]], [[2, 1], [1, 1]], [[2, 1, 0], [1, 1, 0]]], "new": [], "deleted": [[0], [0, 0], [0, 1], [0, 1, 0]]}}, {"revision": "r5", "parent": "r4", "document": "glass-5", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "new": [[2], [2, 0], [2, 1], [2, 1, 0]], "deleted": []}}]
+  },
+  {
+    "id": "history-tram",
+    "split": "evaluation",
+    "description": "Tram production rewrites continue through movement, insertion, retirement and reappearance of an original scene.",
+    "root": "tram-0",
+    "steps": [{"revision": "r1", "parent": "root", "document": "tram-1", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "new": [], "deleted": []}}, {"revision": "r2", "parent": "r1", "document": "tram-2", "expected": {"matches": [[[0], [1]], [[0, 0], [1, 0]], [[0, 1], [1, 1]], [[0, 1, 0], [1, 1, 0]], [[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [1]], [[0, 0], [1, 0]], [[0, 1], [1, 1]], [[0, 1, 0], [1, 1, 0]], [[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]]], "new": [], "deleted": []}}, {"revision": "r3", "parent": "r2", "document": "tram-3", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [2]], [[1, 0], [2, 0]], [[1, 1], [2, 1]], [[1, 1, 0], [2, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [2]], [[1, 0], [2, 0]], [[1, 1], [2, 1]], [[1, 1, 0], [2, 1, 0]]], "new": [[1], [1, 0], [1, 1], [1, 1, 0]], "deleted": []}}, {"revision": "r4", "parent": "r3", "document": "tram-4", "expected": {"matches": [[[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]], [[2], [1]], [[2, 0], [1, 0]], [[2, 1], [1, 1]], [[2, 1, 0], [1, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]], [[2], [1]], [[2, 0], [1, 0]], [[2, 1], [1, 1]], [[2, 1, 0], [1, 1, 0]]], "new": [], "deleted": [[0], [0, 0], [0, 1], [0, 1, 0]]}}, {"revision": "r5", "parent": "r4", "document": "tram-5", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "new": [[2], [2, 0], [2, 1], [2, 1, 0]], "deleted": []}}]
+  },
+  {
+    "id": "history-archives",
+    "split": "evaluation",
+    "description": "Archives production rewrites continue through movement, insertion, retirement and reappearance of an original scene.",
+    "root": "archives-0",
+    "steps": [{"revision": "r1", "parent": "root", "document": "archives-1", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "new": [], "deleted": []}}, {"revision": "r2", "parent": "r1", "document": "archives-2", "expected": {"matches": [[[0], [1]], [[0, 0], [1, 0]], [[0, 1], [1, 1]], [[0, 1, 0], [1, 1, 0]], [[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [1]], [[0, 0], [1, 0]], [[0, 1], [1, 1]], [[0, 1, 0], [1, 1, 0]], [[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]]], "new": [], "deleted": []}}, {"revision": "r3", "parent": "r2", "document": "archives-3", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [2]], [[1, 0], [2, 0]], [[1, 1], [2, 1]], [[1, 1, 0], [2, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [2]], [[1, 0], [2, 0]], [[1, 1], [2, 1]], [[1, 1, 0], [2, 1, 0]]], "new": [[1], [1, 0], [1, 1], [1, 1, 0]], "deleted": []}}, {"revision": "r4", "parent": "r3", "document": "archives-4", "expected": {"matches": [[[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]], [[2], [1]], [[2, 0], [1, 0]], [[2, 1], [1, 1]], [[2, 1, 0], [1, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]], [[2], [1]], [[2, 0], [1, 0]], [[2, 1], [1, 1]], [[2, 1, 0], [1, 1, 0]]], "new": [], "deleted": [[0], [0, 0], [0, 1], [0, 1, 0]]}}, {"revision": "r5", "parent": "r4", "document": "archives-5", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "new": [[2], [2, 0], [2, 1], [2, 1, 0]], "deleted": []}}]
+  },
+  {
+    "id": "history-caving",
+    "split": "evaluation",
+    "description": "Caving production rewrites continue through movement, insertion, retirement and reappearance of an original scene.",
+    "root": "caving-0",
+    "steps": [{"revision": "r1", "parent": "root", "document": "caving-1", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "new": [], "deleted": []}}, {"revision": "r2", "parent": "r1", "document": "caving-2", "expected": {"matches": [[[0], [1]], [[0, 0], [1, 0]], [[0, 1], [1, 1]], [[0, 1, 0], [1, 1, 0]], [[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [1]], [[0, 0], [1, 0]], [[0, 1], [1, 1]], [[0, 1, 0], [1, 1, 0]], [[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]]], "new": [], "deleted": []}}, {"revision": "r3", "parent": "r2", "document": "caving-3", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [2]], [[1, 0], [2, 0]], [[1, 1], [2, 1]], [[1, 1, 0], [2, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [2]], [[1, 0], [2, 0]], [[1, 1], [2, 1]], [[1, 1, 0], [2, 1, 0]]], "new": [[1], [1, 0], [1, 1], [1, 1, 0]], "deleted": []}}, {"revision": "r4", "parent": "r3", "document": "caving-4", "expected": {"matches": [[[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]], [[2], [1]], [[2, 0], [1, 0]], [[2, 1], [1, 1]], [[2, 1, 0], [1, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]], [[2], [1]], [[2, 0], [1, 0]], [[2, 1], [1, 1]], [[2, 1, 0], [1, 1, 0]]], "new": [], "deleted": [[0], [0, 0], [0, 1], [0, 1, 0]]}}, {"revision": "r5", "parent": "r4", "document": "caving-5", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "new": [[2], [2, 0], [2, 1], [2, 1, 0]], "deleted": []}}]
+  },
+  {
+    "id": "same-scenes",
+    "split": "evaluation",
+    "description": "Two unchanged scenes retain each distinct occurrence.",
+    "root": "same-scenes-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "same-scenes-b", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "new": [], "deleted": []}}]
+  },
+  {
+    "id": "renumber-scene",
+    "split": "evaluation",
+    "description": "Only the authored external scene number changes.",
+    "root": "renumber-scene-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "renumber-scene-b", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "new": [], "deleted": []}}]
+  },
+  {
+    "id": "heading-edit",
+    "split": "evaluation",
+    "description": "Body and speaker anchor a changed lighting and heading.",
+    "root": "heading-edit-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "heading-edit-b", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "new": [], "deleted": []}}]
+  },
+  {
+    "id": "insert-first",
+    "split": "evaluation",
+    "description": "The new opening does not consume either retained scene.",
+    "root": "insert-first-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "insert-first-b", "expected": {"matches": [[[0], [1]], [[0, 0], [1, 0]], [[0, 1], [1, 1]], [[0, 1, 0], [1, 1, 0]], [[1], [2]], [[1, 0], [2, 0]], [[1, 1], [2, 1]], [[1, 1, 0], [2, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [1]], [[0, 0], [1, 0]], [[0, 1], [1, 1]], [[0, 1, 0], [1, 1, 0]], [[1], [2]], [[1, 0], [2, 0]], [[1, 1], [2, 1]], [[1, 1, 0], [2, 1, 0]]], "new": [[0], [0, 0], [0, 1], [0, 1, 0]], "deleted": []}}]
+  },
+  {
+    "id": "remove-middle",
+    "split": "evaluation",
+    "description": "An omitted middle scene retires only its own subtree.",
+    "root": "remove-middle-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "remove-middle-b", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[2], [1]], [[2, 0], [1, 0]], [[2, 1], [1, 1]], [[2, 1, 0], [1, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[2], [1]], [[2, 0], [1, 0]], [[2, 1], [1, 1]], [[2, 1, 0], [1, 1, 0]]], "new": [], "deleted": [[1], [1, 0], [1, 1], [1, 1, 0]]}}]
+  },
+  {
+    "id": "reverse-scenes",
+    "split": "evaluation",
+    "description": "Reverse order with exact scene content.",
+    "root": "reverse-scenes-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "reverse-scenes-b", "expected": {"matches": [[[0], [2]], [[0, 0], [2, 0]], [[0, 1], [2, 1]], [[0, 1, 0], [2, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]], [[2], [0]], [[2, 0], [0, 0]], [[2, 1], [0, 1]], [[2, 1, 0], [0, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [2]], [[0, 0], [2, 0]], [[0, 1], [2, 1]], [[0, 1, 0], [2, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]], [[2], [0]], [[2, 0], [0, 0]], [[2, 1], [0, 1]], [[2, 1, 0], [0, 1, 0]]], "new": [], "deleted": []}}]
+  },
+  {
+    "id": "same-heading-independent",
+    "split": "evaluation",
+    "description": "Repeated headings identify different content.",
+    "root": "same-heading-independent-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "same-heading-independent-b", "expected": {"matches": [[[0], [1]], [[0, 0], [1, 0]], [[0, 1], [1, 1]], [[0, 1, 0], [1, 1, 0]], [[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [1]], [[0, 0], [1, 0]], [[0, 1], [1, 1]], [[0, 1, 0], [1, 1, 0]], [[1], [0]], [[1, 0], [0, 0]], [[1, 1], [0, 1]], [[1, 1, 0], [0, 1, 0]]], "new": [], "deleted": []}}]
+  },
+  {
+    "id": "different-program",
+    "split": "evaluation",
+    "description": "A complete unrelated replacement allocates fresh identities.",
+    "root": "different-program-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "different-program-b", "expected": {"matches": [], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [], "new": [[0], [0, 0], [0, 1], [0, 1, 0]], "deleted": [[0], [0, 0], [0, 1], [0, 1, 0]]}}]
+  },
+  {
+    "id": "duplicates-with-anchors",
+    "split": "development",
+    "description": "Author-labeled repeat continuity with indirect, rather than unique adjacent, anchors.",
+    "root": "duplicates-with-anchors-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "duplicates-with-anchors-b", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]], [[2], [2]], [[2, 0], [2, 0]], [[2, 1], [2, 1]], [[2, 1, 0], [2, 1, 0]], [[3], [3]], [[3, 0], [3, 0]], [[3, 1], [3, 1]], [[3, 1, 0], [3, 1, 0]], [[4], [4]], [[4, 0], [4, 0]], [[4, 1], [4, 1]], [[4, 1, 0], [4, 1, 0]], [[5], [5]], [[5, 0], [5, 0]], [[5, 1], [5, 1]], [[5, 1, 0], [5, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]], [[2], [2]], [[2, 0], [2, 0]], [[2, 1], [2, 1]], [[2, 1, 0], [2, 1, 0]], [[3], [3]], [[3, 0], [3, 0]], [[3, 1], [3, 1]], [[3, 1, 0], [3, 1, 0]], [[4], [4]], [[4, 0], [4, 0]], [[4, 1], [4, 1]], [[4, 1, 0], [4, 1, 0]], [[5], [5]], [[5, 0], [5, 0]], [[5, 1], [5, 1]], [[5, 1, 0], [5, 1, 0]]], "new": [], "deleted": []}}]
+  },
+  {
+    "id": "context-distinguishes-repeat",
+    "split": "evaluation",
+    "description": "Different unique neighbors make the repeated lodge occurrences distinguishable.",
+    "root": "context-distinguishes-repeat-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "context-distinguishes-repeat-b", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]], [[2], [2]], [[2, 0], [2, 0]], [[2, 1], [2, 1]], [[2, 1, 0], [2, 1, 0]], [[3], [3]], [[3, 0], [3, 0]], [[3, 1], [3, 1]], [[3, 1, 0], [3, 1, 0]], [[4], [4]], [[4, 0], [4, 0]], [[4, 1], [4, 1]], [[4, 1, 0], [4, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]], [[2], [2]], [[2, 0], [2, 0]], [[2, 1], [2, 1]], [[2, 1, 0], [2, 1, 0]], [[3], [3]], [[3, 0], [3, 0]], [[3, 1], [3, 1]], [[3, 1, 0], [3, 1, 0]], [[4], [4]], [[4, 0], [4, 0]], [[4, 1], [4, 1]], [[4, 1, 0], [4, 1, 0]]], "new": [], "deleted": []}}]
+  },
+  {
+    "id": "repeated-scene",
+    "split": "evaluation",
+    "description": "Two interchangeable lodge occurrences remain ambiguous.",
+    "root": "dupe-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "dupe-b", "expected": {"matches": [], "ambiguous": {"base": [[0], [0, 0], [0, 1], [0, 1, 0], [1], [1, 0], [1, 1], [1, 1, 0]], "target": [[0], [0, 0], [0, 1], [0, 1, 0], [1], [1, 0], [1, 1], [1, 1, 0]]}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": false, "inherit": [], "new": [], "deleted": []}}]
+  },
+  {
+    "id": "empty-scene-abstention",
+    "split": "evaluation",
+    "description": "Weak exact equality alone cannot establish scene continuity.",
+    "root": "empty-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "empty-b", "expected": {"matches": [], "ambiguous": {"base": [[0]], "target": [[0]]}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": false, "inherit": [], "new": [], "deleted": []}}]
+  },
+  {
+    "id": "short-scene-abstention",
+    "split": "evaluation",
+    "description": "Weak exact equality alone cannot establish scene continuity.",
+    "root": "short-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "short-b", "expected": {"matches": [], "ambiguous": {"base": [[0], [0, 0]], "target": [[0], [0, 0]]}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": false, "inherit": [], "new": [], "deleted": []}}]
+  },
+  {
+    "id": "candidate-limit",
+    "split": "evaluation",
+    "description": "Two eligible pairs exceed an intentionally one-pair search budget.",
+    "root": "pa-budget-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "pa-budget-b", "expected": {"matches": [], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [[0], [0, 0], [0, 1], [0, 1, 0], [1], [1, 0], [1, 1], [1, 1, 0]], "target": [[0], [0, 0], [0, 1], [0, 1, 0], [1], [1, 0], [1, 1], [1, 1, 0]]}, "transformations": [], "conflicts": [], "finalized": false, "inherit": [], "new": [], "deleted": []}}],
+    "pair_budget": 1
+  },
+  {
+    "id": "solver-limit",
+    "split": "evaluation",
+    "description": "A single assignment cannot be certified with one solver work unit.",
+    "root": "so-budget-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "so-budget-b", "expected": {"matches": [], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [[0], [0, 0], [0, 1], [0, 1, 0]], "target": [[0], [0, 0], [0, 1], [0, 1, 0]]}, "transformations": [], "conflicts": [], "finalized": false, "inherit": [], "new": [], "deleted": []}}],
+    "solver_budget": 1
+  },
+  {
+    "id": "action-modified",
+    "split": "evaluation",
+    "description": "An edited action paragraph retains its scene and element identity.",
+    "root": "action-modified-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "action-modified-b", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "new": [], "deleted": []}}]
+  },
+  {
+    "id": "dialogue-modified",
+    "split": "evaluation",
+    "description": "A dialogue edit retains speaker, paragraph, and line identities.",
+    "root": "dialogue-modified-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "dialogue-modified-b", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "new": [], "deleted": []}}]
+  },
+  {
+    "id": "different-character",
+    "split": "evaluation",
+    "description": "Speaker reassignment breaks turn identity while other elements stay continuous.",
+    "root": "speaker-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "speaker-b", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 3], [0, 3]], [[0, 3, 0], [0, 3, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 3], [0, 3]], [[0, 3, 0], [0, 3, 0]]], "new": [[0, 2], [0, 2, 0]], "deleted": [[0, 2], [0, 2, 0]]}}]
+  },
+  {
+    "id": "configured-alias",
+    "split": "evaluation",
+    "description": "The caller explicitly declares LIN and LINDA equivalent.",
+    "root": "configured-alias-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "configured-alias-b", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "new": [], "deleted": []}}],
+    "aliases": {"LIN": "LINDA"}
+  },
+  {
+    "id": "formatting-only",
+    "split": "evaluation",
+    "description": "Styled and unstyled action refer to the same occurrence.",
+    "root": "formatting-only-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "formatting-only-b", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "new": [], "deleted": []}}]
+  },
+  {
+    "id": "element-reordering",
+    "split": "evaluation",
+    "description": "Moving a dialogue before its action does not create new identities.",
+    "root": "el-order-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "el-order-b", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 1]], [[0, 1], [0, 0]], [[0, 1, 0], [0, 0, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 1]], [[0, 1], [0, 0]], [[0, 1, 0], [0, 0, 0]]], "new": [], "deleted": []}}]
+  },
+  {
+    "id": "identical-action-occurrences",
+    "split": "evaluation",
+    "description": "Interchangeable actions remain ambiguous underneath a confirmed scene.",
+    "root": "repeat-act-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "repeat-act-b", "expected": {"matches": [[[0], [0]], [[0, 2], [0, 2]], [[0, 2, 0], [0, 2, 0]]], "ambiguous": {"base": [[0, 0], [0, 1]], "target": [[0, 0], [0, 1]]}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": false, "inherit": [], "new": [], "deleted": []}}]
+  },
+  {
+    "id": "parenthetical-edited",
+    "split": "evaluation",
+    "description": "A changed parenthetical is boxed by an exact spoken line.",
+    "root": "parenthetical-edited-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "parenthetical-edited-b", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[0, 1, 1], [0, 1, 1]], [[0, 1, 2], [0, 1, 2]], [[0, 1, 3], [0, 1, 3]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[0, 1, 1], [0, 1, 1]], [[0, 1, 2], [0, 1, 2]], [[0, 1, 3], [0, 1, 3]]], "new": [], "deleted": []}}]
+  },
+  {
+    "id": "segment-insert",
+    "split": "evaluation",
+    "description": "A newly inserted spoken line leaves neighboring segment identities intact.",
+    "root": "segment-insert-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "segment-insert-b", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[0, 1, 1], [0, 1, 1]], [[0, 1, 2], [0, 1, 3]], [[0, 1, 3], [0, 1, 4]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[0, 1, 1], [0, 1, 1]], [[0, 1, 2], [0, 1, 3]], [[0, 1, 3], [0, 1, 4]]], "new": [[0, 1, 2]], "deleted": []}}]
+  },
+  {
+    "id": "segment-delete",
+    "split": "evaluation",
+    "description": "A removed parenthetical retires independently of spoken lines.",
+    "root": "segment-delete-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "segment-delete-b", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[0, 1, 1], [0, 1, 1]], [[0, 1, 3], [0, 1, 2]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[0, 1, 1], [0, 1, 1]], [[0, 1, 3], [0, 1, 2]]], "new": [], "deleted": [[0, 1, 2]]}}]
+  },
+  {
+    "id": "repeated-spoken-line",
+    "split": "evaluation",
+    "description": "Two identical line occurrences remain ambiguous inside a confirmed dialogue turn.",
+    "root": "repeat-line-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "repeat-line-b", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]]], "ambiguous": {"base": [[0, 1, 0], [0, 1, 1]], "target": [[0, 1, 0], [0, 1, 1]]}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": false, "inherit": [], "new": [], "deleted": []}}]
+  },
+  {
+    "id": "dual-turn-reordering",
+    "split": "evaluation",
+    "description": "The simultaneous dialogue group persists while speaker turns move.",
+    "root": "dual-order-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "dual-order-b", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 1]], [[0, 1, 0, 0], [0, 1, 1, 0]], [[0, 1, 1], [0, 1, 0]], [[0, 1, 1, 0], [0, 1, 0, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 1]], [[0, 1, 0, 0], [0, 1, 1, 0]], [[0, 1, 1], [0, 1, 0]], [[0, 1, 1, 0], [0, 1, 0, 0]]], "new": [], "deleted": []}}]
+  },
+  {
+    "id": "dual-turn-edit",
+    "split": "evaluation",
+    "description": "One simultaneous dialogue turn is revised.",
+    "root": "dual-turn-edit-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "dual-turn-edit-b", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[0, 1, 0, 0], [0, 1, 0, 0]], [[0, 1, 1], [0, 1, 1]], [[0, 1, 1, 0], [0, 1, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[0, 1, 0, 0], [0, 1, 0, 0]], [[0, 1, 1], [0, 1, 1]], [[0, 1, 1, 0], [0, 1, 1, 0]]], "new": [], "deleted": []}}]
+  },
+  {
+    "id": "nested-budget",
+    "split": "evaluation",
+    "description": "The dual group's turn alignment succeeds before segment scopes exhaust their budget.",
+    "root": "nested-limit-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "nested-limit-b", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[0, 1, 1], [0, 1, 1]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [[0, 1, 0, 0], [0, 1, 1, 0]], "target": [[0, 1, 0, 0], [0, 1, 1, 0]]}, "transformations": [], "conflicts": [], "finalized": false, "inherit": [], "new": [], "deleted": []}}],
+    "nested_budget": 1
+  },
+  {
+    "id": "preamble-relocation",
+    "split": "evaluation",
+    "description": "Preamble order changes while note and section identities survive.",
+    "root": "pre-notes-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "pre-notes-b", "expected": {"matches": [[[null, 0], [null, 1]], [[null, 1], [null, 0]], [[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[null, 0], [null, 1]], [[null, 1], [null, 0]], [[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "new": [], "deleted": []}}]
+  },
+  {
+    "id": "preamble-structural-types",
+    "split": "evaluation",
+    "description": "Shot, lyric, transition, synopsis, and page break maintain distinct kinds.",
+    "root": "structure-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "structure-b", "expected": {"matches": [[[null, 0], [null, 0]], [[null, 1], [null, 1]], [[null, 2], [null, 2]], [[null, 3], [null, 3]], [[null, 4], [null, 4]], [[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[null, 0], [null, 0]], [[null, 1], [null, 1]], [[null, 2], [null, 2]], [[null, 3], [null, 3]], [[null, 4], [null, 4]], [[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "new": [], "deleted": []}}]
+  },
+  {
+    "id": "turkish-nfc",
+    "split": "evaluation",
+    "description": "Unicode equivalent Turkish content keeps distinct non-ASCII cue spelling.",
+    "root": "turkish-nfc-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "turkish-nfc-b", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "new": [], "deleted": []}}]
+  },
+  {
+    "id": "split-explicit-continuation",
+    "split": "evaluation",
+    "description": "The curator accepts the adjacent transformation and keeps the existing anchor.",
+    "root": "flood-single",
+    "steps": [{"revision": "draft", "parent": "root", "document": "flood-parts", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 2], [0, 2]], [[0, 3], [0, 3]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [{"kind": "split", "base": [0], "target": [0, 1]}], "conflicts": [], "finalized": true, "inherit": [[[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 2], [0, 2]], [[0, 3], [0, 3]], [[0, 4], [1, 0]], [[0, 5], [1, 1]], [[0], [0]]], "new": [[1]], "deleted": []}, "decisions": [{"action": "accept_transformation", "candidate": {"kind": "split", "base": [0], "target": [0, 1]}, "continuation": 0, "replace_anchor": false}]}]
+  },
+  {
+    "id": "split-explicit-new",
+    "split": "evaluation",
+    "description": "The curator selects new result scene identities and preserves supported element continuity.",
+    "root": "flood-single",
+    "steps": [{"revision": "draft", "parent": "root", "document": "flood-parts", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 2], [0, 2]], [[0, 3], [0, 3]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [{"kind": "split", "base": [0], "target": [0, 1]}], "conflicts": [], "finalized": true, "inherit": [[[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 2], [0, 2]], [[0, 3], [0, 3]], [[0, 4], [1, 0]], [[0, 5], [1, 1]]], "new": [[0], [1]], "deleted": [[0]]}, "decisions": [{"action": "accept_transformation", "candidate": {"kind": "split", "base": [0], "target": [0, 1]}, "continuation": null, "replace_anchor": true}]}]
+  },
+  {
+    "id": "split-pending",
+    "split": "evaluation",
+    "description": "A transformation candidate remains staged until the curator decides.",
+    "root": "flood-single",
+    "steps": [{"revision": "draft", "parent": "root", "document": "flood-parts", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 2], [0, 2]], [[0, 3], [0, 3]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [{"kind": "split", "base": [0], "target": [0, 1]}], "conflicts": [], "finalized": false, "inherit": [], "new": [], "deleted": []}}]
+  },
+  {
+    "id": "split-rejected",
+    "split": "evaluation",
+    "description": "Rejecting the candidate preserves the original one-to-one anchor.",
+    "root": "flood-single",
+    "steps": [{"revision": "draft", "parent": "root", "document": "flood-parts", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 2], [0, 2]], [[0, 3], [0, 3]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [{"kind": "split", "base": [0], "target": [0, 1]}], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 2], [0, 2]], [[0, 3], [0, 3]]], "new": [[1], [1, 0], [1, 1]], "deleted": [[0, 4], [0, 5]]}, "decisions": [{"action": "reject_transformation", "candidate": {"kind": "split", "base": [0], "target": [0, 1]}, "continuation": null, "replace_anchor": false}]}]
+  },
+  {
+    "id": "merge-explicit-continuation",
+    "split": "evaluation",
+    "description": "The curator accepts the adjacent transformation and keeps the existing anchor.",
+    "root": "flood-parts",
+    "steps": [{"revision": "draft", "parent": "root", "document": "flood-single", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 2], [0, 2]], [[0, 3], [0, 3]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [{"kind": "merge", "base": [0, 1], "target": [0]}], "conflicts": [], "finalized": true, "inherit": [[[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 2], [0, 2]], [[0, 3], [0, 3]], [[1, 0], [0, 4]], [[1, 1], [0, 5]], [[0], [0]]], "new": [], "deleted": [[1]]}, "decisions": [{"action": "accept_transformation", "candidate": {"kind": "merge", "base": [0, 1], "target": [0]}, "continuation": 0, "replace_anchor": false}]}]
+  },
+  {
+    "id": "merge-explicit-new",
+    "split": "evaluation",
+    "description": "The curator selects new result scene identities and preserves supported element continuity.",
+    "root": "flood-parts",
+    "steps": [{"revision": "draft", "parent": "root", "document": "flood-single", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 2], [0, 2]], [[0, 3], [0, 3]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [{"kind": "merge", "base": [0, 1], "target": [0]}], "conflicts": [], "finalized": true, "inherit": [[[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 2], [0, 2]], [[0, 3], [0, 3]], [[1, 0], [0, 4]], [[1, 1], [0, 5]]], "new": [[0]], "deleted": [[0], [1]]}, "decisions": [{"action": "accept_transformation", "candidate": {"kind": "merge", "base": [0, 1], "target": [0]}, "continuation": null, "replace_anchor": true}]}]
+  },
+  {
+    "id": "merge-pending",
+    "split": "evaluation",
+    "description": "A transformation candidate remains staged until the curator decides.",
+    "root": "flood-parts",
+    "steps": [{"revision": "draft", "parent": "root", "document": "flood-single", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 2], [0, 2]], [[0, 3], [0, 3]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [{"kind": "merge", "base": [0, 1], "target": [0]}], "conflicts": [], "finalized": false, "inherit": [], "new": [], "deleted": []}}]
+  },
+  {
+    "id": "merge-rejected",
+    "split": "evaluation",
+    "description": "Rejecting the candidate preserves the original one-to-one anchor.",
+    "root": "flood-parts",
+    "steps": [{"revision": "draft", "parent": "root", "document": "flood-single", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 2], [0, 2]], [[0, 3], [0, 3]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [{"kind": "merge", "base": [0, 1], "target": [0]}], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 2], [0, 2]], [[0, 3], [0, 3]]], "new": [[0, 4], [0, 5]], "deleted": [[1], [1, 0], [1, 1]]}, "decisions": [{"action": "reject_transformation", "candidate": {"kind": "merge", "base": [0, 1], "target": [0]}, "continuation": null, "replace_anchor": false}]}]
+  },
+  {
+    "id": "competing-split",
+    "split": "evaluation",
+    "description": "Two non-overlapping fragment groups provide competing transformations.",
+    "root": "flood-single",
+    "steps": [{"revision": "draft", "parent": "root", "document": "flood-competing-fragments", "expected": {"matches": [], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [{"kind": "split", "base": [0], "target": [0, 1]}, {"kind": "split", "base": [0], "target": [2, 3]}], "conflicts": [[{"kind": "split", "base": [0], "target": [0, 1]}, {"kind": "split", "base": [0], "target": [2, 3]}]], "finalized": false, "inherit": [], "new": [], "deleted": []}}]
+  },
+  {
+    "id": "competing-merge",
+    "split": "evaluation",
+    "description": "Two non-overlapping fragment groups provide competing transformations.",
+    "root": "flood-competing-fragments",
+    "steps": [{"revision": "draft", "parent": "root", "document": "flood-single", "expected": {"matches": [], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [{"kind": "merge", "base": [0, 1], "target": [0]}, {"kind": "merge", "base": [2, 3], "target": [0]}], "conflicts": [[{"kind": "merge", "base": [0, 1], "target": [0]}, {"kind": "merge", "base": [2, 3], "target": [0]}]], "finalized": false, "inherit": [], "new": [], "deleted": []}}]
+  },
+  {
+    "id": "weak-merge-evidence",
+    "split": "evaluation",
+    "description": "Generic two-word actions do not establish merge identity.",
+    "root": "weak-merge-evidence-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "weak-merge-evidence-b", "expected": {"matches": [], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [], "new": [[0], [0, 0], [0, 1], [0, 2], [0, 3]], "deleted": [[0], [0, 0], [0, 1], [1], [1, 0], [1, 1]]}}]
+  },
+  {
+    "id": "fountain-to-fdx",
+    "split": "evaluation",
+    "description": "Independent format transcriptions share only simple scene, action and spoken semantics.",
+    "root": "clock-fountain",
+    "steps": [{"revision": "draft", "parent": "root", "document": "clock-fdx", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "new": [], "deleted": []}}]
+  },
+  {
+    "id": "fdx-to-fountain",
+    "split": "evaluation",
+    "description": "Independent format transcriptions share only simple scene, action and spoken semantics.",
+    "root": "clock-fdx",
+    "steps": [{"revision": "draft", "parent": "root", "document": "clock-fountain", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "new": [], "deleted": []}}]
+  },
+  {
+    "id": "fountain-to-html",
+    "split": "evaluation",
+    "description": "Independent format transcriptions share only simple scene, action and spoken semantics.",
+    "root": "clock-fountain",
+    "steps": [{"revision": "draft", "parent": "root", "document": "clock-html", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "new": [], "deleted": []}}]
+  },
+  {
+    "id": "html-to-fountain",
+    "split": "evaluation",
+    "description": "Independent format transcriptions share only simple scene, action and spoken semantics.",
+    "root": "clock-html",
+    "steps": [{"revision": "draft", "parent": "root", "document": "clock-fountain", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "new": [], "deleted": []}}]
+  },
+  {
+    "id": "transcript-edit",
+    "split": "evaluation",
+    "description": "Speaker-labeled transcript words change without reassigning the turn.",
+    "root": "transcript-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "transcript-b", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 0, 0], [0, 0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 0, 0], [0, 0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "new": [], "deleted": []}}]
+  },
+  {
+    "id": "dev-control-1",
+    "split": "development",
+    "description": "Development control for the 1th separately authored setting.",
+    "root": "dev-control-1-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "dev-control-1-b", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "new": [], "deleted": []}}]
+  },
+  {
+    "id": "dev-control-2",
+    "split": "development",
+    "description": "Development control for the 2th separately authored setting.",
+    "root": "dev-control-2-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "dev-control-2-b", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "new": [], "deleted": []}}]
+  },
+  {
+    "id": "dev-control-3",
+    "split": "development",
+    "description": "Development control for the 3th separately authored setting.",
+    "root": "dev-control-3-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "dev-control-3-b", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "new": [], "deleted": []}}]
+  },
+  {
+    "id": "dev-control-4",
+    "split": "development",
+    "description": "Development control for the 4th separately authored setting.",
+    "root": "dev-control-4-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "dev-control-4-b", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "new": [], "deleted": []}}]
+  },
+  {
+    "id": "dev-control-5",
+    "split": "development",
+    "description": "Development control for the 5th separately authored setting.",
+    "root": "dev-control-5-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "dev-control-5-b", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "new": [], "deleted": []}}]
+  },
+  {
+    "id": "dev-control-6",
+    "split": "development",
+    "description": "Development control for the 6th separately authored setting.",
+    "root": "dev-control-6-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "dev-control-6-b", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "new": [], "deleted": []}}]
+  },
+  {
+    "id": "dev-control-7",
+    "split": "development",
+    "description": "Development control for the 7th separately authored setting.",
+    "root": "dev-control-7-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "dev-control-7-b", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "new": [], "deleted": []}}]
+  },
+  {
+    "id": "dev-control-8",
+    "split": "development",
+    "description": "Development control for the 8th separately authored setting.",
+    "root": "dev-control-8-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "dev-control-8-b", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "new": [], "deleted": []}}]
+  },
+  {
+    "id": "dev-control-9",
+    "split": "development",
+    "description": "Development control for the 9th separately authored setting.",
+    "root": "dev-control-9-a",
+    "steps": [{"revision": "draft", "parent": "root", "document": "dev-control-9-b", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]], "new": [], "deleted": []}}]
+  },
+  {
+    "id": "branch-and-invalid-input",
+    "split": "evaluation",
+    "description": "Two sibling drafts allocate unrelated new scenes, with independent malformed-context probes.",
+    "root": "branch-root",
+    "steps": [{"revision": "branch-a", "parent": "root", "document": "branch-left", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "new": [[2], [2, 0], [2, 1], [2, 1, 0]], "deleted": []}, "probes": ["stale_snapshot", "invalid_parent", "corrupt_snapshot", "invalid_decision", "replay"]}, {"revision": "branch-b", "parent": "root", "document": "branch-right", "expected": {"matches": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "ambiguous": {"base": [], "target": []}, "unresolved": {"base": [], "target": []}, "transformations": [], "conflicts": [], "finalized": true, "inherit": [[[0], [0]], [[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]], [[1], [1]], [[1, 0], [1, 0]], [[1, 1], [1, 1]], [[1, 1, 0], [1, 1, 0]]], "new": [[2], [2, 0], [2, 1], [2, 1, 0]], "deleted": []}}]
+  }
+]

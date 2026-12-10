@@ -363,6 +363,7 @@ rtfs/
 | `rtfs convert` | `<script_path> --format <fmt>` | `fountain` | Convert local screenplay (`json\|fountain\|fdx\|txt`) with `--ast-version 1\|2`, `--strict`, `--losses-json`, `-o`. |
 | `rtfs benchmark run` | `--ast-version 1\|2` | `1` | Run offline benchmark corpus (`--require-native`, `--output`, `--markdown`). |
 | `rtfs benchmark compare` | `<base> <curr> --max-drop` | `0.02` | Compare benchmark reports with strict corpus/AST/fixture compatibility checks. |
+| `rtfs identity` | `fingerprint\|match\|init\|advance\|validate\|benchmark` | JSON | Compare native AST v2 content and persist revision identities. See the [identity CLI reference](docs/guides/cli-and-mcp.md#semantic-identity-cli). |
 | `rtfs patch` | `<a_path> <b_path> --color` | `Blue` | Generate a Final Draft revision-color (`Blue\|Pink\|Yellow\|Green`) `ScreenplayPatch` JSON. |
 | `rtfs get` | `<query_or_url>` | Required | Title query string or direct script URL. |
 | `rtfs get` | `--format`, `-f` | `fountain` | Output format: `json`, `jsonl`, `fountain`, `txt`, `fdx`. |
@@ -437,6 +438,18 @@ fdx_exp = rtfs.export_fdx_v2(parsed.document, strict=False)
 for loss in fdx_exp.losses:
     print(loss.code, loss.message)
 ```
+
+### Semantic identity SDK
+
+Import `rtfs.identity` to fingerprint native AST v2 documents, inspect scene and element correspondence, and advance versioned identity snapshots. The CLI exposes the same offline workflows.
+
+```bash
+rtfs identity init draft-a.fountain --lineage screenplay --revision a -o a.json
+rtfs identity advance a.json draft-a.fountain draft-b.fdx --revision b -o b.json
+rtfs identity validate b.json draft-b.fdx --revision b
+```
+
+Ambiguous or budget-unresolved revisions return pending decisions without publishing a snapshot. See the [public SDK](docs/guides/identity-sdk.md), [CLI reference](docs/guides/cli-and-mcp.md#semantic-identity-cli), and [independent identity benchmark](docs/identity-benchmark.md).
 
 ### AST v1 Async SDK (Frozen Backward-Compatible API)
 

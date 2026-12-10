@@ -1,0 +1,3482 @@
+{
+  "scenes": {
+    "salt-a": {
+      "heading": "INT. SALT WORKS - DAWN",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Salt crystals glitter across the empty conveyor belt."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "MIRA",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "The evaporator needs a new copper gasket."
+            }
+          ]
+        }
+      ],
+      "external_scene_number": "4"
+    },
+    "salt-am": {
+      "heading": "INT. SALT WORKS - DAWN",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Salt crystals glitter across the stalled conveyor belt."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "MIRA",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "The evaporator needs a new copper gasket."
+            }
+          ]
+        }
+      ],
+      "external_scene_number": "91A"
+    },
+    "salt-b": {
+      "heading": "EXT. TIDE WALL - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "The harbor light misses three beats before sunrise."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "JON",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Search the flooded staircase after the mend."
+            }
+          ]
+        }
+      ]
+    },
+    "salt-c": {
+      "heading": "EXT. DRY DOCK - DUSK",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Orange ropes bind the cracked fishing hull."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "LYS",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Tie another knot around the rudder."
+            }
+          ]
+        }
+      ]
+    },
+    "aviary-a": {
+      "heading": "INT. AVIARY - DAY",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Dusty feathers scatter beneath the broken nesting box."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "INA",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Please bring the bird ring inside tonight."
+            }
+          ]
+        }
+      ],
+      "external_scene_number": "4"
+    },
+    "aviary-am": {
+      "heading": "INT. AVIARY - DAY",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Dusty feathers scatter beneath the damaged nesting box."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "INA",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Please bring the bird ring inside tonight."
+            }
+          ]
+        }
+      ],
+      "external_scene_number": "4"
+    },
+    "aviary-b": {
+      "heading": "EXT. PINES - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Owls circle above the lightning-struck eastern pine."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "MEL",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Wait beside that fallen trunk until dawn."
+            }
+          ]
+        }
+      ]
+    },
+    "aviary-c": {
+      "heading": "INT. VET ROOM - DUSK",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Silver forceps rest beside the hatchling basket."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "NOOR",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "We can check its left wing."
+            }
+          ]
+        }
+      ]
+    },
+    "cello-a": {
+      "heading": "INT. REHEARSAL ROOM - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Rosin marks shine across the old cello bridge."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "ADE",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Tighten the second string before my entrance."
+            }
+          ]
+        }
+      ],
+      "external_scene_number": "4"
+    },
+    "cello-am": {
+      "heading": "INT. REHEARSAL ROOM - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Rosin marks shine across the dark cello bridge."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "ADE",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Tighten the second string before my entrance."
+            }
+          ]
+        }
+      ],
+      "external_scene_number": "91A"
+    },
+    "cello-b": {
+      "heading": "EXT. CONCERT HALL - DAY",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Velvet ropes hang between brass courtyard poles."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "LEI",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "The usher opens the southern door later."
+            }
+          ]
+        }
+      ]
+    },
+    "cello-c": {
+      "heading": "INT. DRESSING ROOM - DAWN",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Cracked mirrors ring around the costume rail."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "RHEA",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Leave the beaded jacket with me."
+            }
+          ]
+        }
+      ]
+    },
+    "observatory-a": {
+      "heading": "INT. OBSERVATORY - DUSK",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "A copper dial clicks beneath the telescope shield."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "IRA",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Track the new comet past the zenith."
+            }
+          ]
+        }
+      ],
+      "external_scene_number": "4"
+    },
+    "observatory-am": {
+      "heading": "INT. OBSERVATORY - DUSK",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "A copper dial clicks beneath the telescope frame."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "IRA",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Track the new comet past the zenith."
+            }
+          ]
+        }
+      ],
+      "external_scene_number": "4"
+    },
+    "observatory-b": {
+      "heading": "EXT. RIDGE STATION - DAY",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Snow settles inside the abandoned weather screen."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "TAO",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Read those old measurements out loud."
+            }
+          ]
+        }
+      ]
+    },
+    "observatory-c": {
+      "heading": "INT. MAP ROOM - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Carbon charts curl beneath an amber lamp."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "SENA",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "The lower map has the coordinates."
+            }
+          ]
+        }
+      ]
+    },
+    "seedbank-a": {
+      "heading": "INT. SEED BANK - DAY",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Dry packets rattle inside the labeled freezer drawer."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "EVA",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "The rare bean packet has split open."
+            }
+          ]
+        }
+      ],
+      "external_scene_number": "4"
+    },
+    "seedbank-am": {
+      "heading": "INT. SEED BANK - DAY",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Dry packets rattle inside the numbered freezer drawer."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "EVA",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "The rare bean packet has split open."
+            }
+          ]
+        }
+      ],
+      "external_scene_number": "91A"
+    },
+    "seedbank-b": {
+      "heading": "EXT. WALLED GARDEN - DAWN",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Tall thistles bow over the mossy southern gate."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "JAE",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Take the carts round the stone path."
+            }
+          ]
+        }
+      ]
+    },
+    "seedbank-c": {
+      "heading": "INT. CONSERVATORY - DUSK",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Rain strikes glass panes above the citrus trees."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "AMAL",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Move the watering cans before dark."
+            }
+          ]
+        }
+      ]
+    },
+    "ferry-a": {
+      "heading": "INT. FERRY CABIN - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Heavy lanterns sway above the varnished cabin bench."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "RIN",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "The harbor bells signal a rough crossing."
+            }
+          ]
+        }
+      ],
+      "external_scene_number": "4"
+    },
+    "ferry-am": {
+      "heading": "INT. FERRY CABIN - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Heavy lanterns sway above the empty cabin bench."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "RIN",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "The harbor bells signal a rough crossing."
+            }
+          ]
+        }
+      ],
+      "external_scene_number": "4"
+    },
+    "ferry-b": {
+      "heading": "EXT. QUAYSIDE - DAWN",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Black crates stand stacked beside an iron bollard."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "CAL",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Leave the yellow envelope at the office."
+            }
+          ]
+        }
+      ]
+    },
+    "ferry-c": {
+      "heading": "INT. TICKET BOOTH - DAY",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Wet footprints fade beside the cracked payment terminal."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "KAI",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "I have enough change for two."
+            }
+          ]
+        }
+      ]
+    },
+    "glass-a": {
+      "heading": "INT. GLASS STUDIO - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Orange sparks flare around the open furnace door."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "DEV",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Rotate the blowpipe another quarter turn now."
+            }
+          ]
+        }
+      ],
+      "external_scene_number": "4"
+    },
+    "glass-am": {
+      "heading": "INT. GLASS STUDIO - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Orange sparks flare around the narrow furnace door."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "DEV",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Rotate the blowpipe another quarter turn now."
+            }
+          ]
+        }
+      ],
+      "external_scene_number": "91A"
+    },
+    "glass-b": {
+      "heading": "EXT. SCULPTURE COURT - DAY",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Clear spheres roll slowly down the slate plinth."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "MIKA",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "That round sculpture should face the street."
+            }
+          ]
+        }
+      ]
+    },
+    "glass-c": {
+      "heading": "INT. PACKING ROOM - DUSK",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Folded quilts line the empty shipping crate."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "JUNO",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Wrap the blue piece in linen."
+            }
+          ]
+        }
+      ]
+    },
+    "tram-a": {
+      "heading": "INT. TRAM DEPOT - DAY",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Heavy brushes scrape rust from the abandoned tram."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "TESS",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "We should test the old brake lever."
+            }
+          ]
+        }
+      ],
+      "external_scene_number": "4"
+    },
+    "tram-am": {
+      "heading": "INT. TRAM DEPOT - DAY",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Heavy brushes scrape paint from the abandoned tram."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "TESS",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "We should test the old brake lever."
+            }
+          ]
+        }
+      ],
+      "external_scene_number": "4"
+    },
+    "tram-b": {
+      "heading": "EXT. TERMINUS - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Red signals blink across the deserted tram platform."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "SAM",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Take the last carriage around the bend."
+            }
+          ]
+        }
+      ]
+    },
+    "tram-c": {
+      "heading": "INT. CONTROL ROOM - DAWN",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Broken switches dangle below the route diagram."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "HARI",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Trace the green cable toward the relay."
+            }
+          ]
+        }
+      ]
+    },
+    "archives-a": {
+      "heading": "INT. SOUND ARCHIVE - DUSK",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Spools of magnetic tape crowd the editing desk."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "UMA",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Check the trumpet solo on reel seven."
+            }
+          ]
+        }
+      ],
+      "external_scene_number": "4"
+    },
+    "archives-am": {
+      "heading": "INT. SOUND ARCHIVE - DUSK",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Spools of magnetic tape crowd the narrow editing desk."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "UMA",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Check the trumpet solo on reel seven."
+            }
+          ]
+        }
+      ],
+      "external_scene_number": "91A"
+    },
+    "archives-b": {
+      "heading": "EXT. WAREHOUSE RAMP - DAY",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Yellow forklifts idle beneath the painted loading ramp."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "NILS",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Bring the early recordings out before lunch."
+            }
+          ]
+        }
+      ]
+    },
+    "archives-c": {
+      "heading": "INT. LISTENING BOOTH - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Padded headphones hang beside the numbered cassette rack."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "ZOE",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Please start with the second recording."
+            }
+          ]
+        }
+      ]
+    },
+    "caving-a": {
+      "heading": "INT. LIMESTONE CAVERN - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "White limestone glows beneath the helmet lamp beam."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "AYSU",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "The dark tunnel forks below the pool."
+            }
+          ]
+        }
+      ],
+      "external_scene_number": "4"
+    },
+    "caving-am": {
+      "heading": "INT. LIMESTONE CAVERN - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "White limestone glows beneath the narrow lamp beam."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "AYSU",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "The dark tunnel forks below the pool."
+            }
+          ]
+        }
+      ],
+      "external_scene_number": "4"
+    },
+    "caving-b": {
+      "heading": "EXT. QUARRY - DAWN",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Old wheel tracks cross the broken quarry floor."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "EDEN",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Keep those ropes off the wet ledge."
+            }
+          ]
+        }
+      ]
+    },
+    "caving-c": {
+      "heading": "INT. FIELD TENT - DAY",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Orange markers dot the hand-drawn survey board."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "MEI",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Measure the lower tunnel once more."
+            }
+          ]
+        }
+      ]
+    },
+    "rig": {
+      "heading": "INT. RIGGING LOFT - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Lin coils the heavy curtain cable."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "LIN",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Keep the upper trap door open."
+            }
+          ]
+        }
+      ]
+    },
+    "lodge": {
+      "heading": "EXT. FOREST LODGE - DAWN",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Brown pine cones litter the red chimney base."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "ORIN",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "The noon rain should reach the clearing."
+            }
+          ]
+        }
+      ]
+    },
+    "aquifer": {
+      "heading": "INT. PUMP CHAMBER - DAY",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Green sediment stains the broken intake grille."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "TALA",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Raise the gate before the reservoir fills."
+            }
+          ]
+        }
+      ]
+    },
+    "snow": {
+      "heading": "EXT. SNOWY PASS - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Avalanche flags snap against the frozen guide rope."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "DARA",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "We can meet beyond the stone bridge."
+            }
+          ]
+        }
+      ]
+    },
+    "renumber-rig": {
+      "heading": "INT. RIGGING LOFT - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Lin coils the heavy curtain cable."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "LIN",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Keep the upper trap door open."
+            }
+          ]
+        }
+      ],
+      "external_scene_number": "4B"
+    },
+    "rig-deck": {
+      "heading": "EXT. RIGGING LOFT - MORNING",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Lin coils the heavy curtain cable."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "LIN",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Keep the upper trap door open."
+            }
+          ]
+        }
+      ]
+    },
+    "different-loft": {
+      "heading": "INT. RIGGING LOFT - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Green sediment stains the broken intake grille."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "TALA",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Raise the gate before the reservoir fills."
+            }
+          ]
+        }
+      ]
+    },
+    "dev-echo-harp": {
+      "heading": "INT. HARP ROOM - DAY",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Ivory strings hum in the narrow practice room."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "KARL",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Bring the spare tuning fork closer."
+            }
+          ]
+        }
+      ]
+    },
+    "dev-echo-box": {
+      "heading": "EXT. POSTAL DEPOT - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Three crates slide across the empty packing bay."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "MARA",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Send the brown parcel marked urgent."
+            }
+          ]
+        }
+      ]
+    },
+    "dev-echo-roof": {
+      "heading": "EXT. HOSPITAL ROOF - DUSK",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Silver ducts trail across the wet asphalt roof."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "SETH",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Either lift can still reach the ward."
+            }
+          ]
+        }
+      ]
+    },
+    "dev-echo-cello": {
+      "heading": "INT. ANTIQUE SHOP - DAWN",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Dented clock faces glitter along the dusty shelf."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "LENA",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "The smaller mantel clock needs winding."
+            }
+          ]
+        }
+      ]
+    },
+    "empty-scene": {
+      "heading": "INT. ATTIC - NIGHT",
+      "elements": []
+    },
+    "short-scene": {
+      "heading": "INT. ATTIC - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Hush."
+        }
+      ]
+    },
+    "rig-action-edit": {
+      "heading": "INT. RIGGING LOFT - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Lin gathers the heavy curtain cable."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "LIN",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Keep the upper trap door open."
+            }
+          ]
+        }
+      ]
+    },
+    "rig-line-edit": {
+      "heading": "INT. RIGGING LOFT - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Lin coils the heavy curtain cable."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "LIN",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Keep the upper trap door closed."
+            }
+          ]
+        }
+      ]
+    },
+    "rig-speaker": {
+      "heading": "INT. RIGGING LOFT - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Lin coils the heavy curtain cable."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "TALA",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Keep the upper trap door open."
+            }
+          ]
+        }
+      ]
+    },
+    "rig-rich": {
+      "heading": "INT. RIGGING LOFT - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Warm ventilation fans rattle over the scaffold walkway."
+        },
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Lin coils the heavy curtain cable."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "LIN",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Keep the upper trap door open."
+            }
+          ]
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "MAYA",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Bring that heavy pulley toward the stage."
+            }
+          ]
+        }
+      ]
+    },
+    "rig-rich-recast": {
+      "heading": "INT. RIGGING LOFT - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Warm ventilation fans rattle over the scaffold walkway."
+        },
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Lin coils the heavy curtain cable."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "TALA",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Keep the upper trap door open."
+            }
+          ]
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "MAYA",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Bring that heavy pulley toward the stage."
+            }
+          ]
+        }
+      ]
+    },
+    "rig-alias": {
+      "heading": "INT. RIGGING LOFT - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Lin coils the heavy curtain cable."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "LINDA",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Keep the upper trap door open."
+            }
+          ]
+        }
+      ]
+    },
+    "rig-format": {
+      "heading": "INT. RIGGING LOFT - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Lin coils the heavy curtain cable.",
+          "inline_spans": [
+            {
+              "text": "Lin coils the heavy curtain cable.",
+              "bold": true
+            }
+          ]
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "LIN",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Keep the upper trap door open."
+            }
+          ]
+        }
+      ]
+    },
+    "rig-lines-first": {
+      "heading": "INT. RIGGING LOFT - NIGHT",
+      "elements": [
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "LIN",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Keep the upper trap door open."
+            }
+          ]
+        },
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Lin coils the heavy curtain cable."
+        }
+      ]
+    },
+    "rig-repeat": {
+      "heading": "INT. RIGGING LOFT - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Lin coils the heavy curtain cable."
+        },
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Lin coils the heavy curtain cable."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "LIN",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Keep the upper trap door open."
+            }
+          ]
+        }
+      ]
+    },
+    "spoken-plain": {
+      "heading": "INT. FREIGHT OFFICE - DAY",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Rafael pushes the battered dispatch ledger aside."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "RAFAEL",
+          "segments": [
+            {
+              "kind": "parenthetical",
+              "text": "gently"
+            },
+            {
+              "kind": "line",
+              "text": "Check the west loading gate."
+            },
+            {
+              "kind": "parenthetical",
+              "text": "pausing"
+            },
+            {
+              "kind": "line",
+              "text": "The truck has to clear the bridge."
+            }
+          ]
+        }
+      ]
+    },
+    "spoken-cue": {
+      "heading": "INT. FREIGHT OFFICE - DAY",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Rafael pushes the battered dispatch ledger aside."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "RAFAEL",
+          "segments": [
+            {
+              "kind": "parenthetical",
+              "text": "quietly"
+            },
+            {
+              "kind": "line",
+              "text": "Check the west loading gate."
+            },
+            {
+              "kind": "parenthetical",
+              "text": "pausing"
+            },
+            {
+              "kind": "line",
+              "text": "The truck has to clear the bridge."
+            }
+          ]
+        }
+      ]
+    },
+    "segment-insert-fixture": {
+      "heading": "INT. FREIGHT OFFICE - DAY",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Rafael pushes the battered dispatch ledger aside."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "RAFAEL",
+          "segments": [
+            {
+              "kind": "parenthetical",
+              "text": "gently"
+            },
+            {
+              "kind": "line",
+              "text": "Check the west loading gate."
+            },
+            {
+              "kind": "line",
+              "text": "Leave the side gate unlocked."
+            },
+            {
+              "kind": "parenthetical",
+              "text": "pausing"
+            },
+            {
+              "kind": "line",
+              "text": "The truck has to clear the bridge."
+            }
+          ]
+        }
+      ]
+    },
+    "segment-delete-fixture": {
+      "heading": "INT. FREIGHT OFFICE - DAY",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Rafael pushes the battered dispatch ledger aside."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "RAFAEL",
+          "segments": [
+            {
+              "kind": "parenthetical",
+              "text": "gently"
+            },
+            {
+              "kind": "line",
+              "text": "Check the west loading gate."
+            },
+            {
+              "kind": "line",
+              "text": "The truck has to clear the bridge."
+            }
+          ]
+        }
+      ]
+    },
+    "repeat-line": {
+      "heading": "INT. FREIGHT OFFICE - DAY",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Rafael pushes the battered dispatch ledger aside."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "RAFAEL",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Check the west loading gate."
+            },
+            {
+              "kind": "line",
+              "text": "Check the west loading gate."
+            }
+          ]
+        }
+      ]
+    },
+    "dual-vat": {
+      "heading": "INT. CERAMICS ROOM - DAY",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Blue clay dries beneath the perforated grate."
+        },
+        {
+          "type": "dual_dialogue",
+          "id": "source-dual_dialogue",
+          "turns": [
+            {
+              "type": "dialogue",
+              "id": "source-dialogue",
+              "character": "SEL",
+              "segments": [
+                {
+                  "kind": "line",
+                  "text": "The plaster molds have dried overnight."
+                }
+              ]
+            },
+            {
+              "type": "dialogue",
+              "id": "source-dialogue",
+              "character": "ARI",
+              "segments": [
+                {
+                  "kind": "line",
+                  "text": "Set the cracked tile by the door."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "dual-vat-reversed": {
+      "heading": "INT. CERAMICS ROOM - DAY",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Blue clay dries beneath the perforated grate."
+        },
+        {
+          "type": "dual_dialogue",
+          "id": "source-dual_dialogue",
+          "turns": [
+            {
+              "type": "dialogue",
+              "id": "source-dialogue",
+              "character": "ARI",
+              "segments": [
+                {
+                  "kind": "line",
+                  "text": "Set the cracked tile by the door."
+                }
+              ]
+            },
+            {
+              "type": "dialogue",
+              "id": "source-dialogue",
+              "character": "SEL",
+              "segments": [
+                {
+                  "kind": "line",
+                  "text": "The plaster molds have dried overnight."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "dual-vat-edited": {
+      "heading": "INT. CERAMICS ROOM - DAY",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Blue clay dries beneath the perforated grate."
+        },
+        {
+          "type": "dual_dialogue",
+          "id": "source-dual_dialogue",
+          "turns": [
+            {
+              "type": "dialogue",
+              "id": "source-dialogue",
+              "character": "SEL",
+              "segments": [
+                {
+                  "kind": "line",
+                  "text": "The plaster molds have dried overnight."
+                }
+              ]
+            },
+            {
+              "type": "dialogue",
+              "id": "source-dialogue",
+              "character": "ARI",
+              "segments": [
+                {
+                  "kind": "line",
+                  "text": "Set the cracked tile by the window."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "turk": {
+      "heading": "İÇ. İSKELE - GECE",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "İpek çiçekleri İstanbul'dan getirdi."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "İPEK",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Çocuklar köprüye kadar birlikte yürüdü."
+            }
+          ]
+        }
+      ]
+    },
+    "turk-decomp": {
+      "heading": "İÇ. İSKELE - GECE",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "İpek çiçekleri İstanbul'dan getirdi."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "İPEK",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Çocuklar köprüye kadar birlikte yürüdü."
+            }
+          ]
+        }
+      ]
+    },
+    "flood-full": {
+      "heading": "INT. FLOODGATE ROOM - DAY",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "A rusted gantry creaks above the locked sluice."
+        },
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Fine sand trickles through the pierced reservoir screen."
+        },
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Red warning lamps blink against the concrete tunnel wall."
+        },
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Two cormorants dive beyond the iron floodgate."
+        },
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Yellow rescue cords tighten around the empty anchor post."
+        },
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "A weathered tide chart hangs beside the old compass."
+        }
+      ]
+    },
+    "flood-front": {
+      "heading": "INT. FLOODGATE ROOM - DAY",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "A rusted gantry creaks above the locked sluice."
+        },
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Fine sand trickles through the pierced reservoir screen."
+        },
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Red warning lamps blink against the concrete tunnel wall."
+        },
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Two cormorants dive beyond the iron floodgate."
+        }
+      ]
+    },
+    "flood-rear": {
+      "heading": "EXT. RIVER OUTFLOW - DAWN",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Yellow rescue cords tighten around the empty anchor post."
+        },
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "A weathered tide chart hangs beside the old compass."
+        }
+      ]
+    },
+    "flood-competing-a": {
+      "heading": "EXT. BREAKWATER - MORNING",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "A rusted gantry creaks above the locked sluice."
+        },
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Fine sand trickles through the pierced reservoir screen."
+        },
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Red warning lamps blink against the concrete tunnel wall."
+        }
+      ]
+    },
+    "flood-competing-b": {
+      "heading": "EXT. PIER - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Two cormorants dive beyond the iron floodgate."
+        },
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Yellow rescue cords tighten around the empty anchor post."
+        },
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "A weathered tide chart hangs beside the old compass."
+        }
+      ]
+    },
+    "weak-first": {
+      "heading": "INT. SERVICE ROOM - DAY",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "They wait."
+        },
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "She looks."
+        }
+      ]
+    },
+    "weak-second": {
+      "heading": "INT. PARKING LOT - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "They leave."
+        },
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "She looks."
+        }
+      ]
+    },
+    "weak-full": {
+      "heading": "EXT. WATER TOWER - DUSK",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "They wait."
+        },
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "She looks."
+        },
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "They leave."
+        },
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "She looks."
+        }
+      ]
+    },
+    "dev-control-1-original": {
+      "heading": "INT. KILN - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Grey ash settles beneath the chimney."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "NAYA",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Keep the northern damper open."
+            }
+          ]
+        }
+      ]
+    },
+    "dev-control-1-edit": {
+      "heading": "INT. KILN - DAY",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Grey ash gathers beneath the chimney."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "NAYA",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Keep the northern damper open."
+            }
+          ]
+        }
+      ]
+    },
+    "dev-control-2-original": {
+      "heading": "EXT. STAIR - DAWN",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Frost whitens the iron stair rail."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "PAZ",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Carry the basket along the landing."
+            }
+          ]
+        }
+      ]
+    },
+    "dev-control-2-edit": {
+      "heading": "EXT. STAIR - DUSK",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Frost dusts the iron stair rail."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "PAZ",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Carry the basket along the landing."
+            }
+          ]
+        }
+      ]
+    },
+    "dev-control-3-original": {
+      "heading": "INT. PANTRY - DAY",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Clear jars line the upper shelf."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "KIM",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Set the olive oil beside them."
+            }
+          ]
+        }
+      ]
+    },
+    "dev-control-3-edit": {
+      "heading": "INT. PANTRY - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Clear jars line the wooden shelf."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "KIM",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Set the olive oil beside them."
+            }
+          ]
+        }
+      ]
+    },
+    "dev-control-4-original": {
+      "heading": "EXT. BEACH - DAY",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Kelp clings to the copper ladder."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "INA",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Throw the blue rope toward me."
+            }
+          ]
+        }
+      ]
+    },
+    "dev-control-4-edit": {
+      "heading": "EXT. BEACH - DUSK",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Kelp wraps around the copper ladder."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "INA",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Throw the blue rope toward me."
+            }
+          ]
+        }
+      ]
+    },
+    "dev-control-5-original": {
+      "heading": "INT. TICKETING - DAWN",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Brass coins fill the shallow drawer."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "IVO",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Pull the receipt from the slot."
+            }
+          ]
+        }
+      ]
+    },
+    "dev-control-5-edit": {
+      "heading": "INT. TICKETING - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Brass coins rattle in the shallow drawer."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "IVO",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Pull the receipt from the slot."
+            }
+          ]
+        }
+      ]
+    },
+    "dev-control-6-original": {
+      "heading": "EXT. CISTERN - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Water glints below the iron lid."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "MIN",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "The narrow ladder feels quite loose."
+            }
+          ]
+        }
+      ]
+    },
+    "dev-control-6-edit": {
+      "heading": "EXT. CISTERN - DAY",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Water sparkles below the iron lid."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "MIN",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "The narrow ladder feels quite loose."
+            }
+          ]
+        }
+      ]
+    },
+    "dev-control-7-original": {
+      "heading": "INT. GALLERY - DAY",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Marble birds line the wide plinth."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "RUI",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Wait beside the glass display case."
+            }
+          ]
+        }
+      ]
+    },
+    "dev-control-7-edit": {
+      "heading": "INT. GALLERY - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Marble birds line the curved plinth."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "RUI",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Wait beside the glass display case."
+            }
+          ]
+        }
+      ]
+    },
+    "dev-control-8-original": {
+      "heading": "EXT. MEADOW - DAY",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Bees circle the flowering prickly thistles."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "UMA",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "The hive keeper comes after dawn."
+            }
+          ]
+        }
+      ]
+    },
+    "dev-control-8-edit": {
+      "heading": "EXT. MEADOW - DAWN",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "Bees swarm near the flowering prickly thistles."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "UMA",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "The hive keeper comes after dawn."
+            }
+          ]
+        }
+      ]
+    },
+    "dev-control-9-original": {
+      "heading": "INT. CROSSING - NIGHT",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "A red bell dangles from the ceiling."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "VIC",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Test the green signal before leaving."
+            }
+          ]
+        }
+      ]
+    },
+    "dev-control-9-edit": {
+      "heading": "INT. CROSSING - DUSK",
+      "elements": [
+        {
+          "type": "action",
+          "id": "source-action",
+          "text": "A red bell swings from the ceiling."
+        },
+        {
+          "type": "dialogue",
+          "id": "source-dialogue",
+          "character": "VIC",
+          "segments": [
+            {
+              "kind": "line",
+              "text": "Test the green signal before leaving."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "documents": {
+    "salt-0": {
+      "title": "Salt draft 0",
+      "scenes": [
+        "salt-a",
+        "salt-b"
+      ],
+      "preamble": []
+    },
+    "salt-1": {
+      "title": "Salt draft 1",
+      "scenes": [
+        "salt-am",
+        "salt-b"
+      ],
+      "preamble": []
+    },
+    "salt-2": {
+      "title": "Salt draft 2",
+      "scenes": [
+        "salt-b",
+        "salt-am"
+      ],
+      "preamble": []
+    },
+    "salt-3": {
+      "title": "Salt draft 3",
+      "scenes": [
+        "salt-b",
+        "salt-c",
+        "salt-am"
+      ],
+      "preamble": []
+    },
+    "salt-4": {
+      "title": "Salt draft 4",
+      "scenes": [
+        "salt-c",
+        "salt-am"
+      ],
+      "preamble": []
+    },
+    "salt-5": {
+      "title": "Salt draft 5",
+      "scenes": [
+        "salt-c",
+        "salt-am",
+        "salt-b"
+      ],
+      "preamble": []
+    },
+    "aviary-0": {
+      "title": "Aviary draft 0",
+      "scenes": [
+        "aviary-a",
+        "aviary-b"
+      ],
+      "preamble": []
+    },
+    "aviary-1": {
+      "title": "Aviary draft 1",
+      "scenes": [
+        "aviary-am",
+        "aviary-b"
+      ],
+      "preamble": []
+    },
+    "aviary-2": {
+      "title": "Aviary draft 2",
+      "scenes": [
+        "aviary-b",
+        "aviary-am"
+      ],
+      "preamble": []
+    },
+    "aviary-3": {
+      "title": "Aviary draft 3",
+      "scenes": [
+        "aviary-b",
+        "aviary-c",
+        "aviary-am"
+      ],
+      "preamble": []
+    },
+    "aviary-4": {
+      "title": "Aviary draft 4",
+      "scenes": [
+        "aviary-c",
+        "aviary-am"
+      ],
+      "preamble": []
+    },
+    "aviary-5": {
+      "title": "Aviary draft 5",
+      "scenes": [
+        "aviary-c",
+        "aviary-am",
+        "aviary-b"
+      ],
+      "preamble": []
+    },
+    "cello-0": {
+      "title": "Cello draft 0",
+      "scenes": [
+        "cello-a",
+        "cello-b"
+      ],
+      "preamble": []
+    },
+    "cello-1": {
+      "title": "Cello draft 1",
+      "scenes": [
+        "cello-am",
+        "cello-b"
+      ],
+      "preamble": []
+    },
+    "cello-2": {
+      "title": "Cello draft 2",
+      "scenes": [
+        "cello-b",
+        "cello-am"
+      ],
+      "preamble": []
+    },
+    "cello-3": {
+      "title": "Cello draft 3",
+      "scenes": [
+        "cello-b",
+        "cello-c",
+        "cello-am"
+      ],
+      "preamble": []
+    },
+    "cello-4": {
+      "title": "Cello draft 4",
+      "scenes": [
+        "cello-c",
+        "cello-am"
+      ],
+      "preamble": []
+    },
+    "cello-5": {
+      "title": "Cello draft 5",
+      "scenes": [
+        "cello-c",
+        "cello-am",
+        "cello-b"
+      ],
+      "preamble": []
+    },
+    "observatory-0": {
+      "title": "Observatory draft 0",
+      "scenes": [
+        "observatory-a",
+        "observatory-b"
+      ],
+      "preamble": []
+    },
+    "observatory-1": {
+      "title": "Observatory draft 1",
+      "scenes": [
+        "observatory-am",
+        "observatory-b"
+      ],
+      "preamble": []
+    },
+    "observatory-2": {
+      "title": "Observatory draft 2",
+      "scenes": [
+        "observatory-b",
+        "observatory-am"
+      ],
+      "preamble": []
+    },
+    "observatory-3": {
+      "title": "Observatory draft 3",
+      "scenes": [
+        "observatory-b",
+        "observatory-c",
+        "observatory-am"
+      ],
+      "preamble": []
+    },
+    "observatory-4": {
+      "title": "Observatory draft 4",
+      "scenes": [
+        "observatory-c",
+        "observatory-am"
+      ],
+      "preamble": []
+    },
+    "observatory-5": {
+      "title": "Observatory draft 5",
+      "scenes": [
+        "observatory-c",
+        "observatory-am",
+        "observatory-b"
+      ],
+      "preamble": []
+    },
+    "seedbank-0": {
+      "title": "Seedbank draft 0",
+      "scenes": [
+        "seedbank-a",
+        "seedbank-b"
+      ],
+      "preamble": []
+    },
+    "seedbank-1": {
+      "title": "Seedbank draft 1",
+      "scenes": [
+        "seedbank-am",
+        "seedbank-b"
+      ],
+      "preamble": []
+    },
+    "seedbank-2": {
+      "title": "Seedbank draft 2",
+      "scenes": [
+        "seedbank-b",
+        "seedbank-am"
+      ],
+      "preamble": []
+    },
+    "seedbank-3": {
+      "title": "Seedbank draft 3",
+      "scenes": [
+        "seedbank-b",
+        "seedbank-c",
+        "seedbank-am"
+      ],
+      "preamble": []
+    },
+    "seedbank-4": {
+      "title": "Seedbank draft 4",
+      "scenes": [
+        "seedbank-c",
+        "seedbank-am"
+      ],
+      "preamble": []
+    },
+    "seedbank-5": {
+      "title": "Seedbank draft 5",
+      "scenes": [
+        "seedbank-c",
+        "seedbank-am",
+        "seedbank-b"
+      ],
+      "preamble": []
+    },
+    "ferry-0": {
+      "title": "Ferry draft 0",
+      "scenes": [
+        "ferry-a",
+        "ferry-b"
+      ],
+      "preamble": []
+    },
+    "ferry-1": {
+      "title": "Ferry draft 1",
+      "scenes": [
+        "ferry-am",
+        "ferry-b"
+      ],
+      "preamble": []
+    },
+    "ferry-2": {
+      "title": "Ferry draft 2",
+      "scenes": [
+        "ferry-b",
+        "ferry-am"
+      ],
+      "preamble": []
+    },
+    "ferry-3": {
+      "title": "Ferry draft 3",
+      "scenes": [
+        "ferry-b",
+        "ferry-c",
+        "ferry-am"
+      ],
+      "preamble": []
+    },
+    "ferry-4": {
+      "title": "Ferry draft 4",
+      "scenes": [
+        "ferry-c",
+        "ferry-am"
+      ],
+      "preamble": []
+    },
+    "ferry-5": {
+      "title": "Ferry draft 5",
+      "scenes": [
+        "ferry-c",
+        "ferry-am",
+        "ferry-b"
+      ],
+      "preamble": []
+    },
+    "glass-0": {
+      "title": "Glass draft 0",
+      "scenes": [
+        "glass-a",
+        "glass-b"
+      ],
+      "preamble": []
+    },
+    "glass-1": {
+      "title": "Glass draft 1",
+      "scenes": [
+        "glass-am",
+        "glass-b"
+      ],
+      "preamble": []
+    },
+    "glass-2": {
+      "title": "Glass draft 2",
+      "scenes": [
+        "glass-b",
+        "glass-am"
+      ],
+      "preamble": []
+    },
+    "glass-3": {
+      "title": "Glass draft 3",
+      "scenes": [
+        "glass-b",
+        "glass-c",
+        "glass-am"
+      ],
+      "preamble": []
+    },
+    "glass-4": {
+      "title": "Glass draft 4",
+      "scenes": [
+        "glass-c",
+        "glass-am"
+      ],
+      "preamble": []
+    },
+    "glass-5": {
+      "title": "Glass draft 5",
+      "scenes": [
+        "glass-c",
+        "glass-am",
+        "glass-b"
+      ],
+      "preamble": []
+    },
+    "tram-0": {
+      "title": "Tram draft 0",
+      "scenes": [
+        "tram-a",
+        "tram-b"
+      ],
+      "preamble": []
+    },
+    "tram-1": {
+      "title": "Tram draft 1",
+      "scenes": [
+        "tram-am",
+        "tram-b"
+      ],
+      "preamble": []
+    },
+    "tram-2": {
+      "title": "Tram draft 2",
+      "scenes": [
+        "tram-b",
+        "tram-am"
+      ],
+      "preamble": []
+    },
+    "tram-3": {
+      "title": "Tram draft 3",
+      "scenes": [
+        "tram-b",
+        "tram-c",
+        "tram-am"
+      ],
+      "preamble": []
+    },
+    "tram-4": {
+      "title": "Tram draft 4",
+      "scenes": [
+        "tram-c",
+        "tram-am"
+      ],
+      "preamble": []
+    },
+    "tram-5": {
+      "title": "Tram draft 5",
+      "scenes": [
+        "tram-c",
+        "tram-am",
+        "tram-b"
+      ],
+      "preamble": []
+    },
+    "archives-0": {
+      "title": "Archives draft 0",
+      "scenes": [
+        "archives-a",
+        "archives-b"
+      ],
+      "preamble": []
+    },
+    "archives-1": {
+      "title": "Archives draft 1",
+      "scenes": [
+        "archives-am",
+        "archives-b"
+      ],
+      "preamble": []
+    },
+    "archives-2": {
+      "title": "Archives draft 2",
+      "scenes": [
+        "archives-b",
+        "archives-am"
+      ],
+      "preamble": []
+    },
+    "archives-3": {
+      "title": "Archives draft 3",
+      "scenes": [
+        "archives-b",
+        "archives-c",
+        "archives-am"
+      ],
+      "preamble": []
+    },
+    "archives-4": {
+      "title": "Archives draft 4",
+      "scenes": [
+        "archives-c",
+        "archives-am"
+      ],
+      "preamble": []
+    },
+    "archives-5": {
+      "title": "Archives draft 5",
+      "scenes": [
+        "archives-c",
+        "archives-am",
+        "archives-b"
+      ],
+      "preamble": []
+    },
+    "caving-0": {
+      "title": "Caving draft 0",
+      "scenes": [
+        "caving-a",
+        "caving-b"
+      ],
+      "preamble": []
+    },
+    "caving-1": {
+      "title": "Caving draft 1",
+      "scenes": [
+        "caving-am",
+        "caving-b"
+      ],
+      "preamble": []
+    },
+    "caving-2": {
+      "title": "Caving draft 2",
+      "scenes": [
+        "caving-b",
+        "caving-am"
+      ],
+      "preamble": []
+    },
+    "caving-3": {
+      "title": "Caving draft 3",
+      "scenes": [
+        "caving-b",
+        "caving-c",
+        "caving-am"
+      ],
+      "preamble": []
+    },
+    "caving-4": {
+      "title": "Caving draft 4",
+      "scenes": [
+        "caving-c",
+        "caving-am"
+      ],
+      "preamble": []
+    },
+    "caving-5": {
+      "title": "Caving draft 5",
+      "scenes": [
+        "caving-c",
+        "caving-am",
+        "caving-b"
+      ],
+      "preamble": []
+    },
+    "same-scenes-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "rig",
+        "lodge"
+      ],
+      "preamble": []
+    },
+    "same-scenes-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "rig",
+        "lodge"
+      ],
+      "preamble": []
+    },
+    "renumber-scene-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "rig"
+      ],
+      "preamble": []
+    },
+    "renumber-scene-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "renumber-rig"
+      ],
+      "preamble": []
+    },
+    "heading-edit-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "rig"
+      ],
+      "preamble": []
+    },
+    "heading-edit-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "rig-deck"
+      ],
+      "preamble": []
+    },
+    "insert-first-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "rig",
+        "lodge"
+      ],
+      "preamble": []
+    },
+    "insert-first-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "snow",
+        "rig",
+        "lodge"
+      ],
+      "preamble": []
+    },
+    "remove-middle-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "rig",
+        "lodge",
+        "aquifer"
+      ],
+      "preamble": []
+    },
+    "remove-middle-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "rig",
+        "aquifer"
+      ],
+      "preamble": []
+    },
+    "reverse-scenes-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "rig",
+        "lodge",
+        "aquifer"
+      ],
+      "preamble": []
+    },
+    "reverse-scenes-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "aquifer",
+        "lodge",
+        "rig"
+      ],
+      "preamble": []
+    },
+    "same-heading-independent-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "rig",
+        "different-loft"
+      ],
+      "preamble": []
+    },
+    "same-heading-independent-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "different-loft",
+        "rig"
+      ],
+      "preamble": []
+    },
+    "different-program-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "rig"
+      ],
+      "preamble": []
+    },
+    "different-program-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "snow"
+      ],
+      "preamble": []
+    },
+    "duplicates-with-anchors-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "dev-echo-harp",
+        "dev-echo-box",
+        "dev-echo-roof",
+        "dev-echo-cello",
+        "dev-echo-box",
+        "dev-echo-harp"
+      ],
+      "preamble": []
+    },
+    "duplicates-with-anchors-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "dev-echo-harp",
+        "dev-echo-box",
+        "dev-echo-roof",
+        "dev-echo-cello",
+        "dev-echo-box",
+        "dev-echo-harp"
+      ],
+      "preamble": []
+    },
+    "context-distinguishes-repeat-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "rig",
+        "lodge",
+        "aquifer",
+        "lodge",
+        "snow"
+      ],
+      "preamble": []
+    },
+    "context-distinguishes-repeat-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "rig",
+        "lodge",
+        "aquifer",
+        "lodge",
+        "snow"
+      ],
+      "preamble": []
+    },
+    "dupe-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "lodge",
+        "lodge"
+      ],
+      "preamble": []
+    },
+    "dupe-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "lodge",
+        "lodge"
+      ],
+      "preamble": []
+    },
+    "empty-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "empty-scene"
+      ],
+      "preamble": []
+    },
+    "empty-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "empty-scene"
+      ],
+      "preamble": []
+    },
+    "short-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "short-scene"
+      ],
+      "preamble": []
+    },
+    "short-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "short-scene"
+      ],
+      "preamble": []
+    },
+    "pa-budget-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "rig",
+        "lodge"
+      ],
+      "preamble": []
+    },
+    "pa-budget-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "rig",
+        "lodge"
+      ],
+      "preamble": []
+    },
+    "so-budget-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "aquifer"
+      ],
+      "preamble": []
+    },
+    "so-budget-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "aquifer"
+      ],
+      "preamble": []
+    },
+    "action-modified-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "rig"
+      ],
+      "preamble": []
+    },
+    "action-modified-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "rig-action-edit"
+      ],
+      "preamble": []
+    },
+    "dialogue-modified-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "rig"
+      ],
+      "preamble": []
+    },
+    "dialogue-modified-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "rig-line-edit"
+      ],
+      "preamble": []
+    },
+    "speaker-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "rig-rich"
+      ],
+      "preamble": []
+    },
+    "speaker-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "rig-rich-recast"
+      ],
+      "preamble": []
+    },
+    "configured-alias-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "rig"
+      ],
+      "preamble": []
+    },
+    "configured-alias-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "rig-alias"
+      ],
+      "preamble": []
+    },
+    "formatting-only-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "rig"
+      ],
+      "preamble": []
+    },
+    "formatting-only-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "rig-format"
+      ],
+      "preamble": []
+    },
+    "el-order-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "rig"
+      ],
+      "preamble": []
+    },
+    "el-order-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "rig-lines-first"
+      ],
+      "preamble": []
+    },
+    "repeat-act-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "rig-repeat"
+      ],
+      "preamble": []
+    },
+    "repeat-act-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "rig-repeat"
+      ],
+      "preamble": []
+    },
+    "parenthetical-edited-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "spoken-plain"
+      ],
+      "preamble": []
+    },
+    "parenthetical-edited-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "spoken-cue"
+      ],
+      "preamble": []
+    },
+    "segment-insert-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "spoken-plain"
+      ],
+      "preamble": []
+    },
+    "segment-insert-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "segment-insert-fixture"
+      ],
+      "preamble": []
+    },
+    "segment-delete-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "spoken-plain"
+      ],
+      "preamble": []
+    },
+    "segment-delete-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "segment-delete-fixture"
+      ],
+      "preamble": []
+    },
+    "repeat-line-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "repeat-line"
+      ],
+      "preamble": []
+    },
+    "repeat-line-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "repeat-line"
+      ],
+      "preamble": []
+    },
+    "dual-order-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "dual-vat"
+      ],
+      "preamble": []
+    },
+    "dual-order-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "dual-vat-reversed"
+      ],
+      "preamble": []
+    },
+    "dual-turn-edit-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "dual-vat"
+      ],
+      "preamble": []
+    },
+    "dual-turn-edit-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "dual-vat-edited"
+      ],
+      "preamble": []
+    },
+    "nested-limit-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "dual-vat"
+      ],
+      "preamble": []
+    },
+    "nested-limit-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "dual-vat"
+      ],
+      "preamble": []
+    },
+    "pre-notes-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "rig"
+      ],
+      "preamble": [
+        {
+          "type": "note",
+          "id": "source-note",
+          "text": "Confirm the drapes before the evening cue."
+        },
+        {
+          "type": "section",
+          "id": "source-section",
+          "text": "Act One",
+          "level": 1
+        }
+      ]
+    },
+    "pre-notes-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "rig"
+      ],
+      "preamble": [
+        {
+          "type": "section",
+          "id": "source-section",
+          "text": "Act One",
+          "level": 2
+        },
+        {
+          "type": "note",
+          "id": "source-note",
+          "text": "Confirm the cables before the evening cue."
+        }
+      ]
+    },
+    "structure-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "rig"
+      ],
+      "preamble": [
+        {
+          "type": "shot",
+          "id": "source-shot",
+          "text": "WIDE ON THE RIVER"
+        },
+        {
+          "type": "lyric",
+          "id": "source-lyric",
+          "text": "The tide brings back our lanterns"
+        },
+        {
+          "type": "transition",
+          "id": "source-transition",
+          "text": "CUT TO:"
+        },
+        {
+          "type": "synopsis",
+          "id": "source-synopsis",
+          "text": "Dawn breaks over the island."
+        },
+        {
+          "type": "page_break",
+          "id": "source-page_break",
+          "page_number": 2
+        }
+      ]
+    },
+    "structure-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "rig"
+      ],
+      "preamble": [
+        {
+          "type": "shot",
+          "id": "source-shot",
+          "text": "WIDE ON THE RIVER"
+        },
+        {
+          "type": "lyric",
+          "id": "source-lyric",
+          "text": "The tide brings back our lanterns"
+        },
+        {
+          "type": "transition",
+          "id": "source-transition",
+          "text": "CUT TO:"
+        },
+        {
+          "type": "synopsis",
+          "id": "source-synopsis",
+          "text": "Dawn breaks over the island."
+        },
+        {
+          "type": "page_break",
+          "id": "source-page_break",
+          "page_number": 2
+        }
+      ]
+    },
+    "turkish-nfc-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "turk"
+      ],
+      "preamble": []
+    },
+    "turkish-nfc-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "turk-decomp"
+      ],
+      "preamble": []
+    },
+    "flood-single": {
+      "title": "Field Notes",
+      "scenes": [
+        "flood-full"
+      ],
+      "preamble": []
+    },
+    "flood-parts": {
+      "title": "Field Notes",
+      "scenes": [
+        "flood-front",
+        "flood-rear"
+      ],
+      "preamble": []
+    },
+    "flood-competing-fragments": {
+      "title": "Field Notes",
+      "scenes": [
+        "flood-competing-a",
+        "flood-competing-b",
+        "flood-competing-a",
+        "flood-competing-b"
+      ],
+      "preamble": []
+    },
+    "weak-merge-evidence-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "weak-first",
+        "weak-second"
+      ],
+      "preamble": []
+    },
+    "weak-merge-evidence-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "weak-full"
+      ],
+      "preamble": []
+    },
+    "clock-fountain": {
+      "title": "Clock Shop",
+      "format": "fountain",
+      "text": "INT. CLOCK SHOP - NIGHT\n\nHelena oils the tiny brass gears.\n\nHELENA\nWatch the smaller spring unwind.\n"
+    },
+    "clock-fdx": {
+      "title": "Clock Shop",
+      "format": "fdx",
+      "text": "<FinalDraft DocumentType=\"Script\" Version=\"5\"><Content><Paragraph Type=\"Scene Heading\"><Text>INT. CLOCK SHOP - NIGHT</Text></Paragraph><Paragraph Type=\"Action\"><Text>Helena oils the tiny brass gears.</Text></Paragraph><Paragraph Type=\"Character\"><Text>HELENA</Text></Paragraph><Paragraph Type=\"Dialogue\"><Text>Watch the smaller spring unwind.</Text></Paragraph></Content></FinalDraft>"
+    },
+    "clock-html": {
+      "title": "Clock Shop",
+      "format": "html",
+      "text": "<html><body><p class=\"scene-heading\">INT. CLOCK SHOP - NIGHT</p><p class=\"action\">Helena oils the tiny brass gears.</p><p class=\"character\">HELENA</p><p class=\"dialogue\">Watch the smaller spring unwind.</p></body></html>"
+    },
+    "transcript-a": {
+      "title": "Station Transcript",
+      "format": "text",
+      "text": "SOPHIA: Please open the north gate slowly.\nMARTIN: The red freight truck waits outside.\n"
+    },
+    "transcript-b": {
+      "title": "Station Transcript",
+      "format": "text",
+      "text": "SOPHIA: Please open the north gate now.\nMARTIN: The red freight truck waits outside.\n"
+    },
+    "dev-control-1-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "dev-control-1-original"
+      ],
+      "preamble": []
+    },
+    "dev-control-1-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "dev-control-1-edit"
+      ],
+      "preamble": []
+    },
+    "dev-control-2-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "dev-control-2-original"
+      ],
+      "preamble": []
+    },
+    "dev-control-2-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "dev-control-2-edit"
+      ],
+      "preamble": []
+    },
+    "dev-control-3-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "dev-control-3-original"
+      ],
+      "preamble": []
+    },
+    "dev-control-3-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "dev-control-3-edit"
+      ],
+      "preamble": []
+    },
+    "dev-control-4-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "dev-control-4-original"
+      ],
+      "preamble": []
+    },
+    "dev-control-4-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "dev-control-4-edit"
+      ],
+      "preamble": []
+    },
+    "dev-control-5-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "dev-control-5-original"
+      ],
+      "preamble": []
+    },
+    "dev-control-5-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "dev-control-5-edit"
+      ],
+      "preamble": []
+    },
+    "dev-control-6-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "dev-control-6-original"
+      ],
+      "preamble": []
+    },
+    "dev-control-6-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "dev-control-6-edit"
+      ],
+      "preamble": []
+    },
+    "dev-control-7-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "dev-control-7-original"
+      ],
+      "preamble": []
+    },
+    "dev-control-7-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "dev-control-7-edit"
+      ],
+      "preamble": []
+    },
+    "dev-control-8-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "dev-control-8-original"
+      ],
+      "preamble": []
+    },
+    "dev-control-8-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "dev-control-8-edit"
+      ],
+      "preamble": []
+    },
+    "dev-control-9-a": {
+      "title": "Field Notes",
+      "scenes": [
+        "dev-control-9-original"
+      ],
+      "preamble": []
+    },
+    "dev-control-9-b": {
+      "title": "Field Notes",
+      "scenes": [
+        "dev-control-9-edit"
+      ],
+      "preamble": []
+    },
+    "branch-root": {
+      "title": "Field Notes",
+      "scenes": [
+        "rig",
+        "lodge"
+      ],
+      "preamble": []
+    },
+    "branch-left": {
+      "title": "Field Notes",
+      "scenes": [
+        "rig",
+        "lodge",
+        "aquifer"
+      ],
+      "preamble": []
+    },
+    "branch-right": {
+      "title": "Field Notes",
+      "scenes": [
+        "rig",
+        "lodge",
+        "snow"
+      ],
+      "preamble": []
+    }
+  }
+}

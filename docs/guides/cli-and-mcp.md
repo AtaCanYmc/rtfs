@@ -363,3 +363,59 @@ rtfs doctor
 ## MCP Registry (`server.json`)
 
 The repository includes [`server.json`](../../server.json) (`io.github.atacanymc/rtfs`) for one-click discovery in the official MCP Registry, Smithery, and Glama (`uvx pyrtfs mcp`).
+
+## Semantic identity CLI
+
+The identity group accepts local Fountain, FDX, HTML, text transcript, and PDF files supported by the native AST v2 parsers. A `.json` input must be a native AST v2 export. These are offline commands.
+
+| Command | Arguments and options |
+| --- | --- |
+| `rtfs identity fingerprint` | `DOCUMENT [--profile strict\|tolerant] [--aliases FILE]` |
+| `rtfs identity match` | `BASE TARGET [--aliases FILE]` |
+| `rtfs identity init` | `DOCUMENT --lineage NAME --revision NAME -o SNAPSHOT [--aliases FILE] [--force]` |
+| `rtfs identity advance` | `SNAPSHOT BASE TARGET --revision NAME -o OUTPUT [--decisions FILE] [--report FILE] [--aliases FILE] [--force]` |
+| `rtfs identity validate` | `SNAPSHOT DOCUMENT [--lineage NAME] [--revision NAME]` |
+| `rtfs identity benchmark run` | `[--manifest FILE] [--split development\|evaluation] [-o JSON] [--markdown FILE] [--force]` |
+| `rtfs identity benchmark compare` | `BASELINE CURRENT` |
+
+Aliases are a UTF-8 JSON object such as `{"Robert":"Bob"}`. They require the tolerant profile. Use the same alias policy when initializing and advancing snapshots. `match` exposes unmatched, ambiguous, and unresolved occurrences separately. An unmatched occurrence can participate in a split or merge candidate.
+
+From a checkout, this workflow advances a Fountain revision to an independently authored FDX revision:
+
+```bash
+rtfs identity fingerprint tests/fixtures/identity/kettle.fountain --profile tolerant
+rtfs identity init tests/fixtures/identity/kettle.fountain --lineage kettle --revision a -o kettle-a.json
+rtfs identity advance kettle-a.json tests/fixtures/identity/kettle.fountain tests/fixtures/identity/kettle.fdx --revision b -o kettle-b.json
+rtfs identity validate kettle-b.json tests/fixtures/identity/kettle.fdx --revision b
+```
+
+To continue back to Fountain, pass `kettle-b.json`, the same FDX file as the exact base, and the new Fountain draft as target. Keep any source file or exported AST needed to validate its snapshot. Copying a source screenplay to a different path can change parser provenance even when its text is identical.
+
+### Pending decisions and persistence
+
+A pending advance emits its `context_key` and `pending` groups in JSON. Use the reported occurrence objects verbatim. Submit a JSON array of decisions with `--decisions` on the same revision pair. For example, if the report identifies split candidate 0 and you want new scene IDs, use this shape, with the actual context key from stdout:
+
+```json
+[
+  {
+    "kind": "accept_transformation",
+    "context_key": "replace-with-the-reported-64-character-context-key",
+    "candidate_index": 0,
+    "replace_anchor": true
+  }
+]
+```
+
+Omit `replace_anchor` if the decision does not displace a confirmed anchor. Supply the reported scene occurrence as `continuation` to keep one scene ID. For a split it must be a target scene. For a merge it must be a base scene. Use `reject_transformation` for unwanted candidates and `accept`, `reject`, `add`, or `delete` for occurrence decisions. [Decision scope and constraints](../semantic-identity.md#staged-decisions)
+
+Machine results go to stdout as JSON and diagnostics go to stderr. With `--report`, detailed evidence can also be saved as UTF-8 JSON. A finalized advance validates and writes the snapshot using a temporary file in the destination directory. Existing outputs are protected unless `--force` is supplied. Creating an output without replacement uses an exclusive hard link, so the filesystem must support hard links for that operation. With `--force`, the final move is an atomic replacement on the same filesystem. Pending or invalid input leaves snapshot files untouched. A detailed report is written before snapshot publication and describes resolution evidence. The stdout status `finalized` confirms publication. An I/O failure at the publication step can leave a resolved evidence report without a new snapshot.
+
+| Exit code | Meaning |
+| ---: | --- |
+| 0 | Operation completed. |
+| 2 | Invalid arguments, screenplay, decisions, report, or output path. |
+| 3 | Explicit decisions remain pending. |
+| 4 | Invalid snapshot or incompatible document, revision, lineage or matching policy. |
+| 5 | Identity benchmark regression or hard-integrity failure. |
+
+[Python SDK](identity-sdk.md) · [Identity benchmarks](../identity-benchmark.md)

@@ -187,7 +187,8 @@
   [Element correspondence and conservative split/merge evidence](docs/semantic-identity.md#element-correspondence-in-milestone-18c).
 - [x] **18D:**
   [Persistent identity and revision lineage](docs/semantic-identity.md#persistent-identity-and-revision-lineage-in-milestone-18d).
-- [ ] **18E:** Identity evaluation framework and SDK/CLI integration.
+- [x] **18E:**
+  [Independent identity evaluation](docs/identity-benchmark.md), [public SDK](docs/guides/identity-sdk.md), and [identity CLI](docs/guides/cli-and-mcp.md#semantic-identity-cli).
 
 ## v2.1.0: Production & Ecosystem Automation
 

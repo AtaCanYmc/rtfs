@@ -1,0 +1,15 @@
+{
+  "schema_version": "1",
+  "corpus_version": "1.0.0",
+  "ground_truth_version": "1",
+  "license": "AGPL-3.0-or-later",
+  "provenance": "Original synthetic screenplay excerpts and manually specified occurrence labels for RTFS 18E. No external screenplay or matcher output used.",
+  "documents": {
+    "file": "documents.json",
+    "sha256": "b3bc7745cb5d07f3e99907bad8838a94c473490f61aa0f300bfd5c1edee2b68a"
+  },
+  "ground_truth": {
+    "file": "expected.json",
+    "sha256": "6daed255b47fdc25b43169b3bafebadaa58fae1369e46a00632b45ab6b22f13c"
+  }
+}

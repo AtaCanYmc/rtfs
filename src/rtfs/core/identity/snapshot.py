@@ -9,6 +9,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, model_validator
 
 from rtfs.core.identity.canonical import FINGERPRINT_VERSION, fingerprint_document_v2
+from rtfs.core.identity.errors import IdentityError, SnapshotValidationError
 from rtfs.core.identity.normalization import NORMALIZATION_VERSION
 from rtfs.core.models_v2 import (
     DialogueV2,
@@ -74,7 +75,7 @@ class IdentityOccurrence(_Record):
         else:
             valid = n in (2, 3) and self.element_type in ("parenthetical", "line")
         if not valid or (self.parser_id is None) != (self.kind == "dialogue_segment"):
-            raise ValueError("Invalid identity occurrence shape")
+            raise IdentityError("Invalid identity occurrence shape")
         return self
 
     @property
@@ -164,7 +165,7 @@ class SnapshotLimits:
         for field in fields(self):
             value = getattr(self, field.name)
             if type(value) is not int or value < 1:
-                raise ValueError(f"{field.name} must be a positive integer")
+                raise IdentityError(f"{field.name} must be a positive integer")
 
 
 DEFAULT_LIMITS = SnapshotLimits()
@@ -184,7 +185,7 @@ def _hash(value: object) -> str:
 
 def _label(value: str) -> str:
     if not isinstance(value, str) or not _LABEL_RE.fullmatch(value):
-        raise ValueError("Invalid lineage or revision identifier")
+        raise IdentityError("Invalid lineage or revision identifier")
     return value
 
 
@@ -226,14 +227,14 @@ class _Document:
 
 def _index_document(doc: ScriptDocumentV2, limits: SnapshotLimits) -> _Document:
     if not isinstance(doc, ScriptDocumentV2) or doc.schema_version != "2.0":
-        raise ValueError("Identity requires ScriptDocumentV2")
+        raise IdentityError("Identity requires ScriptDocumentV2")
     occurrences: list[IdentityOccurrence] = []
     hasher = hashlib.sha256(b"rtfs-identity-document-1\n")
     size = 0
 
     def add(ref: IdentityOccurrence) -> None:
         if len(occurrences) >= limits.max_nodes:
-            raise ValueError("Identity document node limit exceeded")
+            raise IdentityError("Identity document node limit exceeded")
         occurrences.append(ref)
 
     def feed(domain: bytes, payload: object) -> None:
@@ -241,7 +242,7 @@ def _index_document(doc: ScriptDocumentV2, limits: SnapshotLimits) -> _Document:
         raw = _json(payload)
         size += len(raw) + len(domain) + 1
         if size > limits.max_document_bytes:
-            raise ValueError("Identity document byte limit exceeded")
+            raise IdentityError("Identity document byte limit exceeded")
         hasher.update(domain)
         hasher.update(raw)
         hasher.update(b"\n")
@@ -282,7 +283,7 @@ def _index_document(doc: ScriptDocumentV2, limits: SnapshotLimits) -> _Document:
         feed(domain, payload)
 
     if not isinstance(doc.scenes, list) or not isinstance(doc.preamble, list):
-        raise ValueError("Invalid AST v2 scene or preamble collection")
+        raise IdentityError("Invalid AST v2 scene or preamble collection")
     header = doc.model_dump(mode="python", exclude={"scenes", "preamble"}, warnings="error")
     ScriptDocumentV2.model_validate(header)
     feed(b"D", header)
@@ -296,7 +297,7 @@ def _index_document(doc: ScriptDocumentV2, limits: SnapshotLimits) -> _Document:
             )
         )
         if not isinstance(scene.elements, list):
-            raise ValueError("Invalid AST v2 element collection")
+            raise IdentityError("Invalid AST v2 element collection")
         scene_header = scene.model_dump(mode="python", exclude={"elements"}, warnings="error")
         SceneV2.model_validate(scene_header)
         feed(b"S", scene_header)
@@ -305,14 +306,14 @@ def _index_document(doc: ScriptDocumentV2, limits: SnapshotLimits) -> _Document:
             feed_element(b"E", item)
     errors = validate_ast_v2(doc)
     if errors:
-        raise ValueError(f"Invalid AST v2: {errors[0]}")
+        raise IdentityError(f"Invalid AST v2: {errors[0]}")
     return _Document(tuple(occurrences), hasher.hexdigest(), fingerprint_document_v2(doc))
 
 
 def _checksum(snapshot: IdentitySnapshot, limits: SnapshotLimits) -> str:
     body = _json(snapshot.model_dump(mode="json", exclude={"checksum"}))
     if len(body) + _CHECKSUM_FIELD_LENGTH > limits.max_snapshot_bytes:
-        raise ValueError("Identity snapshot byte limit exceeded")
+        raise SnapshotValidationError("Identity snapshot byte limit exceeded")
     return hashlib.sha256(body).hexdigest()
 
 
@@ -342,7 +343,7 @@ def _validate_history(
                 snapshot.lineage_id, snapshot.matching_config_digest, parent_key, record
             )
         ):
-            raise ValueError("Invalid, duplicate, or cyclic revision history")
+            raise SnapshotValidationError("Invalid, duplicate, or cyclic revision history")
         revisions[record.revision_id] = record
         parent = record
     return revisions, {name: index for index, name in enumerate(revisions)}
@@ -362,7 +363,7 @@ def _validate_ledgers(snapshot: IdentitySnapshot, current: _Document | None) -> 
             or allocation.logical_id
             != _logical_id(allocation.kind, record.revision_key, allocation.occurrence_index)
         ):
-            raise ValueError("Invalid historical identity allocation")
+            raise SnapshotValidationError("Invalid historical identity allocation")
         allocations[allocation.logical_id] = allocation
         slots.add(slot)
 
@@ -379,10 +380,10 @@ def _validate_ledgers(snapshot: IdentitySnapshot, current: _Document | None) -> 
             or binding.logical_id in accounted
             or ref.location in active
         ):
-            raise ValueError("Invalid or duplicate active identity binding")
+            raise SnapshotValidationError("Invalid or duplicate active identity binding")
         if ref.parser_id is not None:
             if ref.parser_id in parser_ids:
-                raise ValueError("Duplicate parser identity in active bindings")
+                raise SnapshotValidationError("Duplicate parser identity in active bindings")
             parser_ids.add(ref.parser_id)
         group = (ref.parent_location, ref.kind == "scene")
         index = ref.path[-1] if ref.path else ref.scene_index
@@ -392,17 +393,17 @@ def _validate_ledgers(snapshot: IdentitySnapshot, current: _Document | None) -> 
         active[ref.location] = binding
         accounted.add(binding.logical_id)
     if any(count != maximum + 1 for count, maximum in sibling_extent.values()):
-        raise ValueError("Active occurrence indices are not contiguous")
+        raise SnapshotValidationError("Active occurrence indices are not contiguous")
     for binding in snapshot.bindings:
         parent_at = binding.occurrence.parent_location
         if (
             binding.occurrence.element_type == "dual_dialogue"
             and sibling_extent.get((binding.occurrence.location, False), (0, 0))[0] < 2
         ):
-            raise ValueError("Active dual dialogue group is missing turns")
+            raise SnapshotValidationError("Active dual dialogue group is missing turns")
         if parent_at is None:
             if binding.parent_logical_id is not None:
-                raise ValueError("Root binding must have no parent")
+                raise SnapshotValidationError("Root binding must have no parent")
         else:
             ancestor = active.get(parent_at)
             if (
@@ -410,7 +411,7 @@ def _validate_ledgers(snapshot: IdentitySnapshot, current: _Document | None) -> 
                 or ancestor.logical_id != binding.parent_logical_id
                 or not _parent_compatible(binding.occurrence, ancestor.occurrence)
             ):
-                raise ValueError("Invalid active identity parent")
+                raise SnapshotValidationError("Invalid active identity parent")
 
     retired: dict[str, int] = {}
     for tombstone in snapshot.tombstones:
@@ -425,30 +426,30 @@ def _validate_ledgers(snapshot: IdentitySnapshot, current: _Document | None) -> 
             or deletion.parent_revision_id != tombstone.last_active_revision_id
             or order[allocated.revision_id] >= order[deletion.revision_id]
         ):
-            raise ValueError("Invalid identity tombstone")
+            raise SnapshotValidationError("Invalid identity tombstone")
         retired[identity] = order[deletion.revision_id]
         accounted.add(identity)
     if accounted != allocations.keys():
-        raise ValueError("Allocation ledger has unaccounted identities")
+        raise SnapshotValidationError("Allocation ledger has unaccounted identities")
 
     if current is not None:
         if (
             snapshot.revision.binding_fingerprint != current.binding
             or snapshot.revision.semantic_fingerprint != current.semantic
         ):
-            raise ValueError("Snapshot does not bind to the supplied document")
+            raise SnapshotValidationError("Snapshot does not bind to the supplied document")
         if len(active) != len(current.occurrences):
-            raise ValueError("Snapshot does not cover all document occurrences")
+            raise SnapshotValidationError("Snapshot does not cover all document occurrences")
         for index, ref in enumerate(current.occurrences):
             current_binding = active.get(ref.location)
             if current_binding is None or current_binding.occurrence != ref:
-                raise ValueError("Snapshot has an invalid document occurrence")
+                raise SnapshotValidationError("Snapshot has an invalid document occurrence")
             record_allocation = allocations[current_binding.logical_id]
             if (
                 record_allocation.revision_id == snapshot.revision_id
                 and record_allocation.occurrence_index != index
             ):
-                raise ValueError("Snapshot has an invalid allocation occurrence index")
+                raise SnapshotValidationError("Snapshot has an invalid allocation occurrence index")
 
     relation_slots: set[tuple[str, str, str]] = set()
     for relation in snapshot.relationships:
@@ -461,7 +462,7 @@ def _validate_ledgers(snapshot: IdentitySnapshot, current: _Document | None) -> 
             or (len(base), len(target)) != expected
             or base & target != ({relation.continuation_id} if relation.continuation_id else set())
         ):
-            raise ValueError("Invalid lineage relationship")
+            raise SnapshotValidationError("Invalid lineage relationship")
         for side, identities, instant in (("base", base, at - 1), ("target", target, at)):
             for identity in identities:
                 allocated = allocations.get(identity)
@@ -474,12 +475,12 @@ def _validate_ledgers(snapshot: IdentitySnapshot, current: _Document | None) -> 
                     <= instant
                     < retired.get(identity, len(order))
                 ):
-                    raise ValueError("Invalid lineage relationship identity")
+                    raise SnapshotValidationError("Invalid lineage relationship identity")
                 relation_slots.add(relation_slot)
         if any(retired.get(identity) != at for identity in base - target) or any(
             order[allocations[identity].revision_id] != at for identity in target - base
         ):
-            raise ValueError("Invalid lineage relationship creation or retirement")
+            raise SnapshotValidationError("Invalid lineage relationship creation or retirement")
 
 
 def _validate(
@@ -495,7 +496,7 @@ def _validate(
         or snapshot.fingerprint_version != FINGERPRINT_VERSION
         or snapshot.normalization_version != NORMALIZATION_VERSION
     ):
-        raise ValueError("Incompatible snapshot version")
+        raise SnapshotValidationError("Incompatible snapshot version")
     if (
         len(snapshot.bindings) > limits.max_nodes
         or len(snapshot.history) > limits.max_revisions
@@ -503,12 +504,12 @@ def _validate(
         or len(snapshot.tombstones) > limits.max_allocations
         or len(snapshot.relationships) > limits.max_allocations
     ):
-        raise ValueError("Identity snapshot record limit exceeded")
+        raise SnapshotValidationError("Identity snapshot record limit exceeded")
     depth = 5 if snapshot.bindings or snapshot.tombstones else 3
     if depth > limits.max_json_depth:
-        raise ValueError("Identity snapshot nesting limit exceeded")
+        raise SnapshotValidationError("Identity snapshot nesting limit exceeded")
     if check_checksum and snapshot.checksum != _checksum(snapshot, limits):
-        raise ValueError("Identity snapshot checksum mismatch")
+        raise SnapshotValidationError("Identity snapshot checksum mismatch")
     _validate_ledgers(snapshot, current)
 
 
@@ -518,8 +519,13 @@ def validate_identity_snapshot(
     *,
     limits: SnapshotLimits = DEFAULT_LIMITS,
 ) -> None:
-    current = _index_document(document, limits) if document is not None else None
-    _validate(snapshot, current, limits)
+    try:
+        current = _index_document(document, limits) if document is not None else None
+        _validate(snapshot, current, limits)
+    except SnapshotValidationError:
+        raise
+    except ValueError as exc:
+        raise SnapshotValidationError(str(exc)) from exc
 
 
 def _seal(snapshot: IdentitySnapshot, limits: SnapshotLimits) -> IdentitySnapshot:
@@ -534,7 +540,7 @@ def dump_identity_snapshot(
     validate_identity_snapshot(snapshot, limits=limits)
     raw = _json(snapshot.model_dump(mode="json"))
     if len(raw) > limits.max_snapshot_bytes:
-        raise ValueError("Identity snapshot byte limit exceeded")
+        raise SnapshotValidationError("Identity snapshot byte limit exceeded")
     return raw.decode("utf-8")
 
 
@@ -554,18 +560,18 @@ def _check_json(raw: bytes, limits: SnapshotLimits) -> None:
         elif char in (91, 123):
             depth += 1
             if depth > limits.max_json_depth:
-                raise ValueError("Identity snapshot nesting limit exceeded")
+                raise SnapshotValidationError("Identity snapshot nesting limit exceeded")
         elif char in (93, 125):
             depth -= 1
 
     def unique(pairs: list[tuple[str, object]]) -> dict[str, object]:
         data = dict(pairs)
         if len(data) != len(pairs):
-            raise ValueError("Duplicate identity snapshot JSON field")
+            raise SnapshotValidationError("Duplicate identity snapshot JSON field")
         return data
 
     def invalid_constant(value: str) -> None:
-        raise ValueError(f"Non-finite identity snapshot value: {value}")
+        raise SnapshotValidationError(f"Non-finite identity snapshot value: {value}")
 
     json.loads(raw, object_pairs_hook=unique, parse_constant=invalid_constant)
 
@@ -577,11 +583,16 @@ def load_identity_snapshot(
     limits: SnapshotLimits = DEFAULT_LIMITS,
 ) -> IdentitySnapshot:
     if len(data) > limits.max_snapshot_bytes:
-        raise ValueError("Identity snapshot byte limit exceeded")
+        raise SnapshotValidationError("Identity snapshot byte limit exceeded")
     raw = data.encode("utf-8") if isinstance(data, str) else data
     if len(raw) > limits.max_snapshot_bytes:
-        raise ValueError("Identity snapshot byte limit exceeded")
-    _check_json(raw, limits)
-    snapshot = IdentitySnapshot.model_validate_json(raw)
-    validate_identity_snapshot(snapshot, document, limits=limits)
+        raise SnapshotValidationError("Identity snapshot byte limit exceeded")
+    try:
+        _check_json(raw, limits)
+        snapshot = IdentitySnapshot.model_validate_json(raw)
+        validate_identity_snapshot(snapshot, document, limits=limits)
+    except SnapshotValidationError:
+        raise
+    except ValueError as exc:
+        raise SnapshotValidationError(str(exc)) from exc
     return snapshot

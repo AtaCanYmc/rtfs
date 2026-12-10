@@ -377,3 +377,8 @@ The advance column includes correspondence, decisions and materialization. Valid
 | Duplicate-heavy staged update | 25 | 25 | 0 | 12,428 | 0.67 |
 
 The six-branch row describes the last sibling's snapshot. The duplicate-heavy row describes the unchanged parent snapshot and the advancement left 48 occurrences pending. The churn fixture retained 132 tombstones after 24 advances, while a ten-advance unchanged history retained the same 110 allocations it started with.
+
+
+## Public integration in Milestone 18E
+
+The 18A–18D algorithms are available through the [public Python SDK](guides/identity-sdk.md) and [identity CLI](guides/cli-and-mcp.md#semantic-identity-cli). The CLI retains staged resolution semantics and atomically publishes finalized snapshots. The [independent identity benchmark](identity-benchmark.md) documents the checksummed evaluation split, quality gate, observed failures, and measured long-chain growth.

@@ -37,5 +37,6 @@ def test_wheel_includes_py_typed_and_mcp_templates(tmp_path: Path) -> None:
         names = set(zf.namelist())
 
     assert "rtfs/py.typed" in names
+    assert {"rtfs/identity.py", "rtfs/cli/identity.py", "rtfs/benchmark/identity.py"} <= names
     for template in EXPECTED_TEMPLATES:
         assert template in names

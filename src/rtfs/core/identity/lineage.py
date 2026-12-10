@@ -25,6 +25,7 @@ from rtfs.core.identity.elements import (
     _prepare,
     _refs,
 )
+from rtfs.core.identity.errors import IdentityDecisionError, IdentityError, SnapshotValidationError
 from rtfs.core.identity.matching import DEFAULT_MATCHING_CONFIG, SceneOccurrence
 from rtfs.core.identity.similarity import SceneMatchingConfig
 from rtfs.core.identity.snapshot import (
@@ -73,9 +74,9 @@ class LineageConfig:
 
     def __post_init__(self) -> None:
         if self.element is not None and self.element.normalization != self.scene.normalization:
-            raise ValueError("Scene and element normalization policies must agree")
+            raise IdentityError("Scene and element normalization policies must agree")
         if type(self.max_decisions) is not int or self.max_decisions < 1:
-            raise ValueError("max_decisions must be a positive integer")
+            raise IdentityError("max_decisions must be a positive integer")
 
     @property
     def element_policy(self) -> ElementMatchingConfig:
@@ -130,7 +131,7 @@ class IdentityDecision(_Record):
             )
             or (self.continuation is not None and self.continuation.kind != "scene")
         ):
-            raise ValueError("Invalid identity decision fields")
+            raise IdentityDecisionError("Invalid identity decision fields")
         return self
 
 
@@ -189,12 +190,12 @@ class _Registry:
     def scene(self, ref: SceneOccurrence) -> IdentityOccurrence:
         occurrence = self.locations.get((ref.index, ()))
         if occurrence is None or occurrence.parser_id != ref.parser_scene_id:
-            raise ValueError("Correspondence refers to an invalid scene")
+            raise IdentityError("Correspondence refers to an invalid scene")
         return occurrence
 
     def element(self, ref: ElementOccurrence, side: Side) -> IdentityOccurrence:
         if ref.side != side:
-            raise ValueError("Correspondence has an invalid document side")
+            raise IdentityError("Correspondence has an invalid document side")
         if ref.scene is not None:
             self.scene(ref.scene)
         occurrence = self.locations.get((ref.scene.index if ref.scene else None, ref.path))
@@ -203,7 +204,7 @@ class _Registry:
             or occurrence.parser_id != ref.parser_element_id
             or occurrence.element_type != ref.element_type
         ):
-            raise ValueError("Correspondence refers to an invalid element")
+            raise IdentityError("Correspondence refers to an invalid element")
         return occurrence
 
 
@@ -258,11 +259,11 @@ class _Planner:
             if decision.base is not None and decision.target is not None:
                 key = (decision.base, decision.target)
                 if key in self.pair_decisions:
-                    raise ValueError("Conflicting correspondence decisions")
+                    raise IdentityDecisionError("Conflicting correspondence decisions")
                 self.pair_decisions[key] = decision
             elif decision.candidate_index is not None:
                 if decision.candidate_index in self.transform_decisions:
-                    raise ValueError("Conflicting transformation decisions")
+                    raise IdentityDecisionError("Conflicting transformation decisions")
                 self.transform_decisions[decision.candidate_index] = decision
             else:
                 side: Side = "base" if decision.base is not None else "target"
@@ -279,7 +280,7 @@ class _Planner:
             or old in self.inherited_base
             or old in self.retired
         ):
-            raise ValueError("Conflicting or incompatible identity inheritance")
+            raise IdentityError("Conflicting or incompatible identity inheritance")
         self.inherit[new] = old
         self.inherited_base.add(old)
 
@@ -293,12 +294,12 @@ class _Planner:
     ) -> None:
         if side == "base":
             if ref in self.retired or ref in self.inherited_base:
-                raise ValueError("Conflicting deletion and inheritance")
+                raise IdentityError("Conflicting deletion and inheritance")
             self.retired[ref] = reason
             children = self.base.below(ref)
         else:
             if ref in self.fresh or ref in self.inherit:
-                raise ValueError("Conflicting addition and inheritance")
+                raise IdentityError("Conflicting addition and inheritance")
             self.fresh.add(ref)
             children = self.target.below(ref)
         if cascade:
@@ -329,7 +330,9 @@ class _Planner:
                     or ("base", a) in self.node_decisions
                     or ("target", b) in self.node_decisions
                 ):
-                    raise ValueError("A decision conflicts with another occurrence decision")
+                    raise IdentityDecisionError(
+                        "A decision conflicts with another occurrence decision"
+                    )
                 pending_a.remove(a)
                 pending_b.remove(b)
                 accepted[pair] = None
@@ -480,7 +483,7 @@ class _Planner:
             if decision.kind == "reject_transformation":
                 continue
             if taken_a.intersection(base) or taken_b.intersection(target):
-                raise ValueError("Conflicting accepted transformations")
+                raise IdentityDecisionError("Conflicting accepted transformations")
             selected = decision.continuation
             continuation = None
             if selected is not None:
@@ -489,16 +492,20 @@ class _Planner:
                 elif candidate.kind == "merge" and selected in base:
                     continuation = (selected, target[0])
                 else:
-                    raise ValueError("Transformation continuation is not a candidate member")
+                    raise IdentityDecisionError(
+                        "Transformation continuation is not a candidate member"
+                    )
             related = {(a, pairs_a[a]) for a in base if a in pairs_a}
             related.update((pairs_b[b], b) for b in target if b in pairs_b)
             if any(a not in base or b not in target for a, b in related):
-                raise ValueError("Transformation conflicts with a scene outside its members")
+                raise IdentityDecisionError(
+                    "Transformation conflicts with a scene outside its members"
+                )
             if (
                 related - ({continuation} if continuation is not None else set())
                 and not decision.replace_anchor
             ):
-                raise ValueError(
+                raise IdentityError(
                     "Replacing a confirmed scene anchor requires explicit authorization"
                 )
             taken_a.update(base)
@@ -572,7 +579,7 @@ class _Planner:
             self.correspondence.preamble,
         )
         if len(self.used) != len(decisions):
-            raise ValueError("A decision does not refer to currently eligible evidence")
+            raise IdentityDecisionError("A decision does not refer to currently eligible evidence")
 
 
 def _known_revisions(
@@ -581,21 +588,21 @@ def _known_revisions(
     limits: SnapshotLimits,
 ) -> dict[str, RevisionRecord]:
     if len(supplied) > limits.max_revisions:
-        raise ValueError("Known revision history limit exceeded")
+        raise IdentityError("Known revision history limit exceeded")
     records = {record.revision_id: record for record in snapshot.history}
     for record in supplied:
         if records.get(record.revision_id, record) != record:
-            raise ValueError("Inconsistent records for the same revision identifier")
+            raise IdentityError("Inconsistent records for the same revision identifier")
         records[record.revision_id] = record
     if len(records) > limits.max_revisions:
-        raise ValueError("Known revision history limit exceeded")
+        raise IdentityError("Known revision history limit exceeded")
     root = snapshot.history[0]
     children: dict[str, list[RevisionRecord]] = defaultdict(list)
     for record in records.values():
         if record == root:
             continue
         if record.parent_revision_id not in records:
-            raise ValueError("Known revision history has an unrelated root or missing parent")
+            raise IdentityError("Known revision history has an unrelated root or missing parent")
         children[record.parent_revision_id].append(record)
     queue = deque([root])
     count = 0
@@ -606,10 +613,10 @@ def _known_revisions(
             if record.revision_key != _revision_key(
                 snapshot.lineage_id, snapshot.matching_config_digest, parent.revision_key, record
             ):
-                raise ValueError("Known revision history has an invalid revision key")
+                raise IdentityError("Known revision history has an invalid revision key")
             queue.append(record)
     if count != len(records):
-        raise ValueError("Known revision history contains cycles")
+        raise IdentityError("Known revision history contains cycles")
     return records
 
 
@@ -670,9 +677,9 @@ def _commit(
         parent_id = bindings[parent_at].logical_id if parent_at is not None else None
         if before is None:
             if plan is not None and ref not in plan.fresh:
-                raise ValueError("Target identity plan is incomplete")
+                raise IdentityError("Target identity plan is incomplete")
             if len(alloc) + len(allocations) >= config.limits.max_allocations:
-                raise ValueError("Identity allocation history limit exceeded")
+                raise IdentityError("Identity allocation history limit exceeded")
             identity = _logical_id(ref.kind, revision.revision_key, i)
             allocations.append(
                 IdentityAllocation(
@@ -695,7 +702,7 @@ def _commit(
         for ref, identity in old.items():
             if ref not in plan.inherited_base:
                 if ref not in plan.retired:
-                    raise ValueError("Base identity plan is incomplete")
+                    raise IdentityError("Base identity plan is incomplete")
                 deleted.append(
                     IdentityTombstone(
                         logical_id=identity,
@@ -739,6 +746,15 @@ def _commit(
     )
 
 
+def _engine_document(document: ScriptDocumentV2, limits: SnapshotLimits) -> _Document:
+    try:
+        return _index_document(document, limits)
+    except IdentityError:
+        raise
+    except ValueError as exc:
+        raise IdentityError(str(exc)) from exc
+
+
 class IdentityEngine:
     """Stage and finalize one revision at a time in a caller-owned lineage."""
 
@@ -753,7 +769,7 @@ class IdentityEngine:
         revision_id: str,
     ) -> IdentitySnapshot:
         lineage_id, revision_id = _label(lineage_id), _label(revision_id)
-        doc = _index_document(document, self.config.limits)
+        doc = _engine_document(document, self.config.limits)
         revision = _revision(
             lineage_id, revision_id, doc, self.config.matching_digest, None, _EMPTY_DECISIONS
         )
@@ -772,36 +788,36 @@ class IdentityEngine:
         target_revision_id = _label(target_revision_id)
         config = self.config
         if len(decisions) > config.max_decisions:
-            raise ValueError("Identity decision limit exceeded")
+            raise IdentityDecisionError("Identity decision limit exceeded")
         if (
             base_snapshot.matching_config_digest != config.matching_digest
             or base_snapshot.normalization_config_digest != config.scene.normalization.alias_digest
         ):
-            raise ValueError("Incompatible identity matching or normalization policy")
-        current = _index_document(base_document, config.limits)
+            raise SnapshotValidationError("Incompatible identity matching or normalization policy")
+        current = _engine_document(base_document, config.limits)
         _validate(base_snapshot, current, config.limits)
         if len(base_snapshot.history) >= config.limits.max_revisions:
-            raise ValueError("Identity revision history limit exceeded")
+            raise IdentityError("Identity revision history limit exceeded")
         if target_revision_id in {record.revision_id for record in base_snapshot.history}:
-            raise ValueError("Target revision identifier already exists in the parent chain")
+            raise IdentityError("Target revision identifier already exists in the parent chain")
         known = (
             _known_revisions(base_snapshot, known_revisions, config.limits)
             if known_revisions
             else {}
         )
-        following = _index_document(target_document, config.limits)
+        following = _engine_document(target_document, config.limits)
         previously_known = known.get(target_revision_id)
         if previously_known is not None and (
             previously_known.parent_revision_id != base_snapshot.revision_id
             or previously_known.binding_fingerprint != following.binding
         ):
-            raise ValueError("Target revision identifier refers to a different revision")
+            raise IdentityError("Target revision identifier refers to a different revision")
         context = _hash(
             ["decision-context", base_snapshot.checksum, target_revision_id, following.binding]
         )
         ordered = tuple(sorted(set(decisions), key=lambda d: _json(d.model_dump(mode="json"))))
         if any(d.context_key != context for d in ordered):
-            raise ValueError("Stale identity decision for a different revision pair")
+            raise IdentityDecisionError("Stale identity decision for a different revision pair")
         correspondence = analyze_correspondence(
             base_document,
             target_document,
@@ -827,7 +843,9 @@ class IdentityEngine:
             _hash([d.model_dump(mode="json") for d in ordered]),
         )
         if previously_known is not None and previously_known != revision:
-            raise ValueError("Target revision identifier refers to inconsistent identity decisions")
+            raise IdentityError(
+                "Target revision identifier refers to inconsistent identity decisions"
+            )
         snapshot, inherited, allocated, deleted, relationships = _commit(
             following,
             revision,
