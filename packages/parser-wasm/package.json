@@ -1,6 +1,6 @@
 {
   "name": "rtfs-parser-wasm",
-  "version": "0.1.13",
+  "version": "0.1.14",
   "description": "Zero-backend WebAssembly (Pyodide) screenplay parser for Fountain, Final Draft (.fdx), and transcripts.",
   "type": "module",
   "main": "./dist/index.js",
