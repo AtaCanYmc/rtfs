@@ -382,3 +382,7 @@ The six-branch row describes the last sibling's snapshot. The duplicate-heavy ro
 ## Public integration in Milestone 18E
 
 The 18A–18D algorithms are available through the [public Python SDK](guides/identity-sdk.md) and [identity CLI](guides/cli-and-mcp.md#semantic-identity-cli). The CLI retains staged resolution semantics and atomically publishes finalized snapshots. The [independent identity benchmark](identity-benchmark.md) documents the checksummed evaluation split, quality gate, observed failures, and measured long-chain growth.
+
+## Semantic revision comparison
+
+Milestone 19A builds descriptive native AST v2 revision reports on these correspondence and lineage contracts. Use validated endpoint snapshots to report retained logical identity and accepted structural changes. See the [semantic revision engine](semantic-revision.md).

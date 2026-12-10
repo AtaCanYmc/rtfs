@@ -190,6 +190,12 @@
 - [x] **18E:**
   [Independent identity evaluation](docs/identity-benchmark.md), [public SDK](docs/guides/identity-sdk.md), and [identity CLI](docs/guides/cli-and-mcp.md#semantic-identity-cli).
 
+## Milestone 19: Semantic Revision
+
+- [x] **19A:**
+  [Native AST v2 semantic diff](docs/semantic-revision.md) with correspondence and validated lineage modes.
+- [ ] **19B:** Define executable semantic patch contracts.
+
 ## v2.1.0: Production & Ecosystem Automation
 
 - [ ] **MCP**: Streaming scene-level resource subscriptions (`notifications/resources/updated`) and
