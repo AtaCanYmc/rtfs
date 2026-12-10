@@ -274,3 +274,106 @@ Run `.venv/bin/python scripts/evaluate_element_correspondence.py --performance -
 | Forced pair budget 25 × 20 | 0 | 0 | 0 |
 
 The transformation workload returned eight candidates and the generic control returned zero. The 48-element duplicate group exceeded the assignment budget and reported 96 unresolved occurrences. The forced pair budget left 1,000 unresolved occurrences across confirmed scenes before pair scoring. These are structural budget outcomes rather than timing thresholds.
+
+## Persistent identity and revision lineage in Milestone 18D
+
+A caller creates a **lineage** by naming it and initializing a root native AST v2 document. A **revision** is a named node with one parent in that lineage. The portable snapshot holds a revision record and its ancestor chain. A **parser ID** addresses an occurrence in a particular AST. The **semantic fingerprint** summarizes represented content across formats. The **binding fingerprint** hashes the deterministic field serialization of the supplied AST, including parser IDs, source metadata and spans. It is sensitive to occurrence changes even when the semantic fingerprint agrees.
+
+A **logical ID** belongs to an allocated node within the lineage. Supported node kinds are scene, preamble element, scene element, dual dialogue turn, and dialogue segment. An active binding connects the logical ID to a parser occurrence and its logical parent. Segment paths support both native segments and the documented 18A virtual legacy sequence. Preamble roots have no scene or logical parent. Every finalized snapshot covers every active occurrence exactly once. The ledger accounts for each allocated ID as active or tombstoned.
+
+### Initialization and advancement
+
+```python
+from rtfs import parse_file_v2
+from rtfs.core.identity import IdentityEngine, dump_identity_snapshot, load_identity_snapshot
+
+draft_a = parse_file_v2("tests/fixtures/identity/kettle.fountain", title="Kettle").document
+draft_b = parse_file_v2("tests/fixtures/identity/kettle.fdx", title="Kettle").document
+engine = IdentityEngine()
+root = engine.initialize(draft_a, lineage_id="kettle", revision_id="A")
+update = engine.advance(draft_a, draft_b, base_snapshot=root, target_revision_id="B")
+assert update.snapshot is not None
+assert len(update.inherited) == len(root.bindings)
+snapshot = load_identity_snapshot(dump_identity_snapshot(update.snapshot), draft_b)
+assert snapshot.revision.parent_revision_id == "A"
+```
+
+Initialization validates the AST and allocates independently for each occurrence, including duplicates and empty scenes. Lineage and revision labels are 1–128 ASCII letters, digits, periods, underscores or hyphens and start with a letter or digit. Use distinct lineage labels for independent projects. Repeating initialization with the same label, exact AST, and policy replays the same root allocation.
+
+Advancement validates the exact base binding and policy against the supplied document, computes 18C correspondence, then builds an inheritance plan. Accepted scene or element pairs retain their original IDs across edits and reorderings. Nested inheritance is scoped to accepted parents. Confirmed additions allocate, and confirmed deletions add tombstones. A tombstone retains the ID, last occurrence, last active revision, deletion revision and reason. Reappearing content receives a fresh allocation. Historical restoration would require a separate explicit policy.
+
+The revision key is SHA-256 over a structured, versioned envelope containing lineage label, matching policy digest, parent revision key, revision label, exact binding and semantic fingerprints, and canonical explicit-decision digest. Each new ID uses a node-kind prefix and SHA-256 of an allocation envelope containing the revision key, kind and zero-based traversal ordinal. Traversal starts with preamble, followed by scenes and children in AST order. New allocation is separate from inheritance. Existing logical IDs are carried forward unchanged. Collision resistance plus validation of allocation slots prevents accidental ID reuse. Different children of the same parent have separate allocation namespaces, even when the caller uses the same revision label for different target ASTs in isolation.
+
+A snapshot validates its own linear ancestry and rejects reuse of an ancestor label. Supply branch records via `known_revisions` to reject inconsistent labels across records the caller knows about. The supplied graph must share the snapshot root, have available parents and valid revision keys, and contain no cycles. Isolated snapshots cannot establish global label uniqueness. A tombstone is branch-local. Deletion in one child revision has no effect on a sibling. Comparing or reconciling divergent branches belongs to later work.
+
+### Staged decisions
+
+If ambiguity, incomplete search or a possible split/merge affects identity, advancement returns `snapshot=None` and explicit pending groups. It publishes no bindings, allocations, inheritance or tombstones for that revision. Pending groups carry actual base and target occurrence references, candidate pairs when available, or transformation indices. Proposals include heuristic evidence scores. The original 18C result and budget diagnostics are available alongside the pending groups.
+
+Pass typed `IdentityDecision` objects back to `advance()` with the same input documents, parent snapshot and target label. Each decision includes the stage's `context_key`. It is bound to the parent snapshot checksum, target binding and revision label. For an ambiguous group with a known proposal:
+
+```python
+from rtfs.core.identity import IdentityDecision
+
+# stage is the pending result from advance().
+group = next(group for group in stage.pending if group.proposals)
+proposal = group.proposals[0]
+accept = IdentityDecision(
+    kind="accept",
+    context_key=stage.context_key,
+    base=proposal.base,
+    target=proposal.target,
+)
+```
+
+Use `reject` to remove a proposed pair, `add` to confirm a pending target occurrence as new, and `delete` to confirm a pending base occurrence as deleted. Rejection alone leaves the occurrence pending. Acceptance validates that the pair is proposed at the correct scope and does not conflict with another decision. Missing or budget-unresolved proposals can be explicitly classified as additions or deletions. They are ineligible for arbitrary inheritance. Resolving a parent can expose child decisions on the next pass. Pass the complete accepted decision set again when adding more choices. Identical decision objects are deduplicated and decisions are canonically ordered. Replays against the same parent and target produce the same snapshot and records. Each replay recomputes correspondence from the supplied ASTs to keep caller-supplied scores out of identity decisions.
+
+### Split and merge policy
+
+An 18C candidate always requires an explicit `accept_transformation` or `reject_transformation` decision. Carry its candidate index and the revision context. For a split, optionally specify one valid target scene as `continuation`. For a merge, optionally specify one valid contributing base scene. With no continuation, all resulting scenes receive new IDs. Any displaced confirmed 18B anchor requires `replace_anchor=True`. Other rejected or pending scene evidence remains visible in the original correspondence result.
+
+A lineage relationship records all source and target scene IDs and the selected continuation, if any. One continuation ID can be active at only one target occurrence. Retired source scene IDs become tombstones. Supported nonoverlapping element correspondences may reparent an inherited element under an explicitly accepted transformation. Child matching then proceeds under that confirmed element. Competing candidates sharing an occurrence cannot both be accepted. Other candidates stay pending until explicitly rejected. Split and merge evidence supports a caller decision about identity. It does not establish how an author made the edit.
+
+### Snapshot schema and validation
+
+Schema `"1"` records the lineage label, revision history and keys, strict semantic and exact binding fingerprints, normalization and fingerprint versions, alias digest, identity policy version, matching policy digest, active bindings, historical allocations, tombstones, accepted relationships, and checksum. A finalized snapshot contains a complete active mapping. Pending data belongs to staged results rather than the snapshot format. The snapshot stores occurrence references and hashes without a second screenplay copy. Revision records retain a digest of explicit decisions. Callers can archive the returned decision list if they need to inspect it later.
+
+`dump_identity_snapshot()` produces sorted compact UTF-8-compatible JSON. `load_identity_snapshot()` checks byte and nesting limits, rejects duplicate keys and non-finite values, then parses strict typed records and checks the checksum and ledger. It validates allocation derivation, unique IDs, contiguous occurrence paths, nesting relationships, revision ancestry, tombstone lifetimes and transformation cardinality. Supply the AST to validate exact referenced occurrences and complete coverage. Equivalent reparses with changed parser IDs must be advanced as a new revision or supplied with their original exact base. There is no implicit rebinding. The checksum detects accidental corruption and has no signing or authenticity role.
+
+Default limits allow **80,000 active occurrences**, **1,000 revisions**, **200,000 history allocations**, **64 MiB** each for serialized snapshots and hashed AST records, and **32 JSON nesting levels**. The default decision limit is **20,000** inputs per advancement. The existing scene, element and transformation budgets also apply. Inputs are indexed once per side per advancement. Binding input is hashed one AST element at a time. Work after matching is proportional to the occurrence count, pending evidence, lineage records and serialized bytes, with sorting for canonical JSON and explicit decisions. Finalization retains the allocation and deletion ledgers. Snapshots grow with historical edits, and portable serialization and validation revisit those retained records.
+
+### Lineage development evaluation
+
+Run `.venv/bin/python scripts/evaluate_identity_lineage.py`. A continuity unit is a base occurrence paired with a target occurrence that inherits its logical ID. Precision divides correctly inherited pairs by attempted inheritance. Recall uses independently labeled unique pairs. Pending coverage counts correctly staged occurrences across both sides. Separate checks inspect nested parent references, transitive continuity over a chain, accepted transformation outcomes, and stale snapshot rejection.
+
+The 17 authored scenarios passed. All 40 expected inherited pairs were carried forward, with zero false inheritance, duplicate active IDs or deleted-ID reuse. Precision, recall and F1 were 1.00 on these fixtures. All four transitive identities and 33 checked parent links were consistent. All 12 expected pending occurrences remained staged. Both split decisions and both merge decisions produced their expected lineage relationships. Both stale snapshot attempts were rejected. These synthetic fixtures measure the implemented policy on the labeled input, including cases where abstention is expected.
+
+The package uses no database or external service. Complete snapshot-history synchronization, explicit historical restoration, revision merge and executable patches are outside this milestone.
+
+### Lineage performance
+
+Run `.venv/bin/python scripts/evaluate_identity_lineage.py --performance --repeats 7`. Measurements used macOS arm64 and Python 3.14.10, with one warmup and seven measured runs per workload. Inputs are constructed outside the timed interval. History and branch times sum all advancements in the run. At seven samples the nearest-rank p95 is the maximum, so it is a limited tail observation. Peak traced Python allocation is measured separately with prebuilt inputs excluded.
+
+| Workload | Init ms | Advance ms | Correspondence ms | Decisions ms | Materialize ms | Validate ms | Dump ms | Load ms | Total median / p95 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 10 scenes / 100 elements | 1.50 | 7.47 | 4.50 | 0.30 | 0.90 | 1.13 | 0.71 | 1.49 | 12.46 / 12.60 |
+| 100 scenes / 2,000 elements | 28.79 | 130.01 | 74.82 | 5.19 | 17.48 | 21.47 | 13.74 | 28.06 | 231.78 / 237.06 |
+| 500 scenes / 10,000 elements | 162.91 | 734.20 | 410.08 | 27.37 | 97.41 | 112.67 | 73.66 | 147.72 | 1268.10 / 1290.15 |
+| 10 advances | 1.54 | 75.89 | 45.55 | 2.95 | 9.42 | 1.17 | 0.77 | 1.58 | 81.28 / 92.66 |
+| 24 insert/delete advances | 1.55 | 206.39 | 114.84 | 7.22 | 31.42 | 1.74 | 1.71 | 3.44 | 215.85 / 225.69 |
+| Six sibling branches | 1.52 | 47.24 | 28.33 | 1.81 | 6.10 | 1.24 | 0.79 | 1.59 | 52.66 / 61.48 |
+| Duplicate-heavy staged update | 0.43 | 30.91 | 29.19 | 1.28 | 0.00 | 0.34 | 0.18 | 0.38 | 32.26 / 32.72 |
+
+The advance column includes correspondence, decisions and materialization. Validation is an independent round with the AST. Dump and load each include structural validation. The memory sample includes correspondence, snapshots and serialization allocations.
+
+| Workload | Active nodes | Historical allocations | Tombstones | Snapshot bytes | Peak MiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 10 scenes / 100 elements | 110 | 110 | 0 | 51,010 | 1.12 |
+| 100 scenes / 2,000 elements | 2,100 | 2,100 | 0 | 969,630 | 24.17 |
+| 500 scenes / 10,000 elements | 10,500 | 10,500 | 0 | 4,866,530 | 110.24 |
+| 10 advances | 110 | 110 | 0 | 54,548 | 1.27 |
+| 24 insert/delete advances | 110 | 242 | 132 | 119,856 | 2.21 |
+| Six sibling branches | 121 | 121 | 0 | 56,062 | 1.31 |
+| Duplicate-heavy staged update | 25 | 25 | 0 | 12,428 | 0.67 |
+
+The six-branch row describes the last sibling's snapshot. The duplicate-heavy row describes the unchanged parent snapshot and the advancement left 48 occurrences pending. The churn fixture retained 132 tombstones after 24 advances, while a ten-advance unchanged history retained the same 110 allocations it started with.

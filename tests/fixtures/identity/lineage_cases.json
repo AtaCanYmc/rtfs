@@ -1,0 +1,47 @@
+{
+  "scenes": {
+    "A": {"heading": "INT. THEATER - NIGHT", "elements": ["Copper gears clatter against the casing.", "Ivory shutters rattle beside the balcony."]},
+    "A-edit": {"heading": "INT. THEATER - NIGHT", "elements": ["Copper gears chatter against the casing.", "Ivory shutters rattle beside the balcony."]},
+    "B": {"heading": "EXT. GARDEN - DAWN", "elements": ["Maple branches sweep above the greenhouse.", "Marble statues glisten along the path."]},
+    "C": {"heading": "EXT. LAKE - AFTERNOON", "elements": ["Orange kayaks drift around the inlet.", "Distant herons circle the island."]},
+    "DUP": {"heading": "INT. ARCHIVE - DAY", "elements": ["Aurora inspects dusty parchment under lamplight.", "Glass jars hold dry sandstone samples."]},
+    "REPEAT": {"heading": "INT. STAIRWELL - DAWN", "elements": ["Metal treads ring beneath heavy boots.", "Metal treads ring beneath heavy boots."]},
+    "NESTED-A": {"heading": "INT. FERRY CABIN - NIGHT", "elements": ["Frost coats the copper pipes.", "The orange ladder rattles above deck.", {"type": "dual_dialogue", "turns": [{"type": "dialogue", "character": "ANA", "segments": [{"kind":"line","text":"The silver curtains draw slowly."},{"kind":"parenthetical","text":"quietly"},{"kind":"line","text":"Bring the lantern back."}]},{"type":"dialogue","character":"BOB","segments":[{"kind":"line","text":"The ferry stays outside until midnight."}]}]}]},
+    "NESTED-B": {"heading": "INT. FERRY CABIN - NIGHT", "elements": ["Frost coats the copper pipes.", "The orange ladder rattles above deck.", {"type": "dual_dialogue", "turns": [{"type": "dialogue", "character": "ANA", "segments": [{"kind":"line","text":"The silver curtains draw slowly."},{"kind":"line","text":"Take a seat."},{"kind":"line","text":"Bring the lantern here."}]},{"type":"dialogue","character":"BOB","segments":[{"kind":"line","text":"The ferry stays outside until midnight."}]}]}]}
+  },
+  "histories": [
+    {
+      "lineage": "theater",
+      "root": {"id": "r1", "scenes": ["A", "B"]},
+      "steps": [
+        {"id": "r2", "scenes": ["A", "B"], "pairs": [[[0],[0]],[[0,0],[0,0]],[[0,1],[0,1]],[[1],[1]],[[1,0],[1,0]],[[1,1],[1,1]]]},
+        {"id": "r3", "scenes": ["A", "B"], "title": "Production draft", "pairs": [[[0],[0]],[[0,0],[0,0]],[[0,1],[0,1]],[[1],[1]],[[1,0],[1,0]],[[1,1],[1,1]]]},
+        {"id": "r4", "scenes": ["B", "A-edit", "C"], "pairs": [[[0],[1]],[[0,0],[1,0]],[[0,1],[1,1]],[[1],[0]],[[1,0],[0,0]],[[1,1],[0,1]]]},
+        {"id": "r5", "scenes": ["A-edit", "C"], "pairs": [[[1],[0]],[[1,0],[0,0]],[[1,1],[0,1]],[[2],[1]],[[2,0],[1,0]],[[2,1],[1,1]]]},
+        {"id": "r6", "scenes": ["A-edit", "C", "B"], "pairs": [[[0],[0]],[[0,0],[0,0]],[[0,1],[0,1]],[[1],[1]],[[1,0],[1,0]],[[1,1],[1,1]]]}
+      ],
+      "transitive": [[[0],[0]], [[0,0],[0,0]], [[0,1],[0,1]]],
+      "reappeared": [[[1],[2]], [[1,0],[2,0]], [[1,1],[2,1]]]
+    },
+    {
+      "lineage": "nested",
+      "root": {"id": "r1", "scenes": ["NESTED-A"], "preamble": "Check the brass gears after rehearsal."},
+      "steps": [
+        {"id": "r2", "scenes": ["NESTED-B"], "preamble": "Check the copper gears after rehearsal.",
+          "pairs": [[[null,0],[null,0]],[[0],[0]],[[0,0],[0,0]],[[0,1],[0,1]],[[0,2],[0,2]],[[0,2,0],[0,2,0]],[[0,2,0,0],[0,2,0,0]],[[0,2,0,2],[0,2,0,2]],[[0,2,1],[0,2,1]],[[0,2,1,0],[0,2,1,0]]]}
+      ],
+      "transitive": [[[0,2,0,2],[0,2,0,2]]]
+    }
+  ],
+  "pending": [
+    {"name":"duplicate-scenes","scenes":["DUP","DUP"],"expected_base":[[0],[1]],"expected_target":[[0],[1]],"reason":"ambiguous"},
+    {"name":"duplicate-elements","scenes":["REPEAT"],"expected_base":[[0,0],[0,1]],"expected_target":[[0,0],[0,1]],"reason":"ambiguous"},
+    {"name":"pair-budget","scenes":["A","B"],"expected_base":[[0],[1]],"expected_target":[[0],[1]],"reason":"unresolved","max_pair_evaluations":1}
+  ],
+  "transformations": [
+    {"fixture":"anchored_split","kind":"split","continuation":0,"element_pairs":6},
+    {"fixture":"anchored_split","kind":"split","continuation":null,"element_pairs":6},
+    {"fixture":"anchored_merge","kind":"merge","continuation":0,"element_pairs":6},
+    {"fixture":"anchored_merge","kind":"merge","continuation":null,"element_pairs":6}
+  ]
+}

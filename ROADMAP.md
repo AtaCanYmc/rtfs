@@ -185,7 +185,9 @@
   [Scene similarity, bounded candidate generation, and duplicate-aware correspondence](docs/semantic-identity.md#scene-matching-in-milestone-18b).
 - [x] **18C:**
   [Element correspondence and conservative split/merge evidence](docs/semantic-identity.md#element-correspondence-in-milestone-18c).
-- [ ] **18D:** Persistent identity and revision lineage.
+- [x] **18D:**
+  [Persistent identity and revision lineage](docs/semantic-identity.md#persistent-identity-and-revision-lineage-in-milestone-18d).
+- [ ] **18E:** Identity evaluation framework and SDK/CLI integration.
 
 ## v2.1.0: Production & Ecosystem Automation
 
