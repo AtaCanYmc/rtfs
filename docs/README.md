@@ -22,6 +22,7 @@
 | Guide | Scope |
 | :--- | :--- |
 | [Core Architecture](guides/core.md) | `RTFSClient`, `ScriptAggregator`, Pydantic v2 AST models, caching, and SSRF/DNS-pinning security. |
+| [Semantic Revision Diff](semantic-revision.md) | Native AST v2 change reports, persistent identity, revision lineage, and a Fountain example. |
 | [Parsers](guides/parsers.md) | `PdfScreenplayParser` (dual-column & OCR hook), `FdxParser`, `FountainParser`, `HtmlScreenplayParser`, and `TranscriptParser`. |
 | [OCR & Scanned PDFs](guides/ocr.md) | `ScannedPdfError`, `pyrtfs[ocr]` (`tesseract_ocr_hook`), `rtfs parse --ocr`, and custom OCR hooks. |
 | [Providers](guides/providers.md) | Built-in sources (`imsdb`, `scriptslug`, `tvwriting`, `subslikescript`) and `rtfs.providers` entry-point plugins. |

@@ -774,6 +774,31 @@
 
         </div>
 
+        <section id="semantic-revision" aria-labelledby="semantic-revision-title"
+                 class="mt-8 p-7 sm:p-9 rounded-lg border border-hairline bg-charcoal/40 scroll-mt-24">
+          <div class="grid gap-6 lg:grid-cols-2 lg:items-center">
+            <div>
+              <h3 id="semantic-revision-title" class="font-serif text-3xl text-ivory mb-3">Semantic diff for screenplay revisions</h3>
+              <p class="text-sm text-slateMuted leading-relaxed">
+                Compare native AST v2 drafts to see changes to scenes, dialogue, formatting, and order.
+                Supply validated identity snapshots to trace retained identities and confirmed scene splits
+                or merges. Ambiguous matches remain explicit in the report.
+              </p>
+              <a href="https://github.com/AtaCanYmc/rtfs/blob/main/docs/semantic-revision.md"
+                 class="inline-flex mt-4 text-sm font-medium text-amberCinema underline underline-offset-4 hover:text-ivory focus-visible:outline focus-visible:outline-2">
+                Semantic diff guide and Fountain example
+              </a>
+            </div>
+            <pre class="min-w-0 overflow-x-auto p-4 rounded border border-hairline bg-obsidian text-xs leading-relaxed text-ivory"><code>from rtfs import parse_file_v2
+from rtfs.core.revision import semantic_diff
+
+before = parse_file_v2("draft-a.fountain").document
+after = parse_file_v2("draft-b.fountain").document
+report = semantic_diff(before, after)
+print(report.model_dump_json(indent=2))</code></pre>
+          </div>
+        </section>
+
         <!-- Skills Suite (9 Shipped Agent Skills) -->
         <div id="skills-section" class="mt-8 p-7 sm:p-9 rounded-lg border border-hairline bg-charcoal/40 reveal">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
