@@ -1,5 +1,7 @@
 # RTFS Screenplay Benchmark & Evaluation Framework
 
+[![The offline corpus runs in v1, v2 and native-only modes before results are compared with versioned baselines.](diagrams/parser-quality.svg)](diagrams/parser-quality.html)
+
 ## Corpus Structure (`benchmarks/corpus/`)
 - `manifest.json`: Versioned manifest (`corpus_version = "4.0.0"`, 29 synthetic fixtures across Fountain, FDX, PDF, HTML, and Text/Transcript).
 - `fixtures/`: Synthetic, AGPL-3.0-or-later screenplay fixtures with SHA-256 checksums, including distinct PDF outcomes (`en_pdf_blank`, `en_pdf_scanned_image`, `en_pdf_mixed_content`, `en_pdf_encrypted`, `en_malformed_pdf`), structured/malformed HTML, and Unicode/Turkish transcripts.

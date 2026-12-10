@@ -4,6 +4,8 @@ Milestone 18A adds offline content normalization, fingerprints, and matching fea
 
 A **parser-local ID** addresses a node within its parsed AST. A **content fingerprint** summarizes normalized content under a version and configuration. **Matching features** are evidence for a later correspondence algorithm. A **logical semantic identity** identifies a scene or element across accepted revision correspondences. Two separate occurrences can have the same fingerprint. The ordered feature records keep both occurrences, including empty scenes, with their parser IDs and zero-based indices. Logical identity assignment belongs to a later milestone.
 
+[![Normalization and fingerprints feed correspondence, and validated lineage records identity after decisions are resolved.](diagrams/semantic-identity-flow.svg)](diagrams/semantic-identity-flow.html)
+
 ## Normalization profiles
 
 Both profiles convert CRLF and bare CR to LF, then apply Unicode NFC. **Strict** preserves case, punctuation, accents, and internal whitespace. Heading and cue boundaries are trimmed. Other text fields retain leading and trailing whitespace. Cue syntax and inline formatting are represented structurally when recognized.

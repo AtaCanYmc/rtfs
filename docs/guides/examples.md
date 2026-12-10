@@ -4,6 +4,8 @@
 
 Verified, runnable examples using a sample `.fountain` screenplay (`diner_v1.fountain`).
 
+[![A local Fountain draft can be exported as JSONL, converted to Final Draft or compared with another draft.](../diagrams/example-workflows.svg)](../diagrams/example-workflows.html)
+
 ## Sample Input (`diner_v1.fountain`)
 
 ```fountain

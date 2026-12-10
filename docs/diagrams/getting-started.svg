@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="diagram" viewBox="0 0 912 356" role="img" aria-labelledby="getting-started-title getting-started-desc">
+<title id="getting-started-title">Start using RTFS</title>
+<desc id="getting-started-desc">Install RTFS and choose direct Python access or the MCP integration.</desc>
+<style>.diagram {--obsidian:#FAF9F6;--panel:#F4F2ED;--ivory:#18181B;--slate-muted:#52525B;--vermilion:#DC2626;--amber:#B45309}
+@media (prefers-color-scheme: dark) {.diagram {--obsidian:#08080A;--panel:#0B0B0E;--ivory:#F2EFE9;--slate-muted:#8A8A93;--vermilion:#FF3B30;--amber:#E5A93C}}
+.paper {fill:var(--obsidian)}
+.node {fill:var(--panel);stroke:var(--slate-muted);stroke-width:1.2}
+.focus {stroke:var(--vermilion);stroke-width:2}
+.edge {fill:none;stroke:var(--slate-muted);stroke-width:1.5}
+.tip {fill:var(--slate-muted)}
+.heading {fill:var(--ivory);font:32px 'Instrument Serif',Georgia,serif}
+.name {fill:var(--ivory);font:600 15px Inter,system-ui,sans-serif}
+.detail {fill:var(--slate-muted);font:12px Inter,system-ui,sans-serif}
+.route {fill:var(--amber);font:600 11px ui-monospace,monospace;letter-spacing:0.5px}</style>
+<defs><marker id="getting-started-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="tip" d="M0 0 L8 4 L0 8 Z"/></marker></defs>
+<rect class="paper" width="100%" height="100%"/>
+<text x="32" y="47" class="heading" text-anchor="start">Start using RTFS</text>
+<path class="edge" d="M404 132 V140 Q404 148 396 148 H232 Q224 148 224 156 V164" marker-end="url(#getting-started-arrow)"/>
+<path class="edge" d="M508 132 V140 Q508 148 516 148 H680 Q688 148 688 156 V164" marker-end="url(#getting-started-arrow)"/>
+<path class="edge" d="M688 228 V272" marker-end="url(#getting-started-arrow)"/>
+<text x="305" y="139" class="route" text-anchor="middle">PYTHON</text>
+<text x="607" y="139" class="route" text-anchor="middle">MCP</text>
+<rect class="node" x="344" y="72" width="224" height="60" rx="6"/>
+<text x="360" y="98" class="name" text-anchor="start">Install pyrtfs</text>
+<text x="360" y="118" class="detail" text-anchor="start">Add the MCP extra if needed</text>
+<rect class="node" x="112" y="164" width="224" height="64" rx="6"/>
+<text x="128" y="192" class="name" text-anchor="start">Python SDK</text>
+<text x="128" y="212" class="detail" text-anchor="start">Open RTFSClient</text>
+<rect class="node focus" x="576" y="164" width="224" height="64" rx="6"/>
+<text x="592" y="192" class="name" text-anchor="start">MCP integration</text>
+<text x="592" y="212" class="detail" text-anchor="start">Start the server</text>
+<rect class="node" x="576" y="272" width="224" height="60" rx="6"/>
+<text x="592" y="298" class="name" text-anchor="start">Configure the client</text>
+<text x="592" y="318" class="detail" text-anchor="start">Connect and list tools</text>
+</svg>

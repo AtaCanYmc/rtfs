@@ -4,6 +4,8 @@
 
 This guide covers `rtfs.exporters.fountain_exp`, `rtfs.exporters.json_exp`, `rtfs.exporters.fdx_exp`, and `rtfs.exporters.stats_exp`.
 
+[![Structured screenplay data can be serialized for interchange or summarized for analysis.](../diagrams/export-pipeline.svg)](../diagrams/export-pipeline.html)
+
 ## Table of Contents
 
 - [1. Fountain & Plain-Text Exporter (`rtfs.exporters.fountain_exp`)](#1-fountain--plain-text-exporter-rtfsexportersfountain_exp)

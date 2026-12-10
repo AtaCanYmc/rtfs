@@ -2,6 +2,8 @@
 
 [Back to docs index](../README.md)
 
+[![An input corpus is parsed and exported as JSONL so downstream consumers can process scene records incrementally.](../diagrams/recipe-jsonl.svg)](../diagrams/recipe-jsonl.html)
+
 ## 1. Stream JSONL Corpora for ML / NLP Pipelines
 
 Export any parsed script to newline-delimited JSON (`JSONL`), one record per screenplay element:

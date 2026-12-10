@@ -4,6 +4,8 @@
 
 This guide covers `rtfs.providers.base`, `rtfs.providers.imsdb`, `rtfs.providers.scriptslug`, `rtfs.providers.tvwriting`, and `rtfs.providers.subslikescript`.
 
+[![Provider adapters search allowed sources through HttpClient, then the aggregator ranks results and fetches a selected candidate.](../diagrams/provider-lookup.svg)](../diagrams/provider-lookup.html)
+
 ## Table of Contents
 
 - [1. Provider Architecture & Security Boundaries](#1-provider-architecture--security-boundaries)

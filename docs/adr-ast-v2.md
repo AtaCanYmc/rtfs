@@ -1,5 +1,7 @@
 # ADR: Canonical Screenplay AST v2 (`ScriptDocumentV2`)
 
+[![One input can use the stable v1 parse contract or the native v2 parse contract.](diagrams/ast-contracts.svg)](diagrams/ast-contracts.html)
+
 ## Status
 Accepted
 

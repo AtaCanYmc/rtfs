@@ -4,6 +4,8 @@
 
 Install the `rtfs` skill suite for AI coding agents or connect the FastMCP server to your editor.
 
+[![Agent instructions guide the workflow, while a separately installed MCP server supplies tools and script resources.](../diagrams/agent-setup.svg)](../diagrams/agent-setup.html)
+
 ## Included Skills
 
 | Skill | Focus | File |

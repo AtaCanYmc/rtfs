@@ -2,6 +2,8 @@
 
 Milestone 19A exposes the initial revision API at `rtfs.core.revision`. It compares two `ScriptDocumentV2` instances in memory and emits a versioned, descriptive report. Broader SDK stability is planned for 19F. Semantic diff reports have no guarantees of direct execution, reversal, or mergeability. Those operations need separate contracts.
 
+[![A revision pair uses correspondence or validated logical identities to produce a descriptive report.](diagrams/semantic-revision-flow.svg)](diagrams/semantic-revision-flow.html)
+
 ## Comparison modes
 
 ```python

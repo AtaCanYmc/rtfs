@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Provider lookup and fetch</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&amp;family=Inter:wght@300;400;500;600&amp;family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" rel="stylesheet">
+<style>
+body { margin: 0; font-family: Inter, system-ui, sans-serif; background: #FAF9F6; color: #18181B; }
+@media (prefers-color-scheme: dark) { body { background: #08080A; color: #F2EFE9; } }
+main { max-width: 912px; margin: 1rem auto; }
+.diagram-scroll { overflow-x: auto; }
+svg { display: block; width: 100%; min-width: 912px; }
+figcaption { margin: 0; padding: 0.75rem 1rem; font-size: .875rem; }
+figure { margin: 0; }
+.diagram {--obsidian:#FAF9F6;--panel:#F4F2ED;--ivory:#18181B;--slate-muted:#52525B;--vermilion:#DC2626;--amber:#B45309}
+@media (prefers-color-scheme: dark) {.diagram {--obsidian:#08080A;--panel:#0B0B0E;--ivory:#F2EFE9;--slate-muted:#8A8A93;--vermilion:#FF3B30;--amber:#E5A93C}}
+.paper {fill:var(--obsidian)}
+.node {fill:var(--panel);stroke:var(--slate-muted);stroke-width:1.2}
+.focus {stroke:var(--vermilion);stroke-width:2}
+.edge {fill:none;stroke:var(--slate-muted);stroke-width:1.5}
+.tip {fill:var(--slate-muted)}
+.heading {fill:var(--ivory);font:32px 'Instrument Serif',Georgia,serif}
+.name {fill:var(--ivory);font:600 15px Inter,system-ui,sans-serif}
+.detail {fill:var(--slate-muted);font:12px Inter,system-ui,sans-serif}
+.route {fill:var(--amber);font:600 11px ui-monospace,monospace;letter-spacing:0.5px}
+</style>
+</head>
+<body>
+<main>
+<figure>
+<div class="diagram-scroll" tabindex="0" aria-label="Scrollable diagram">
+<svg xmlns="http://www.w3.org/2000/svg" class="diagram" viewBox="0 0 912 208" role="img" aria-labelledby="provider-lookup-title provider-lookup-desc">
+<title id="provider-lookup-title">Provider lookup and fetch</title>
+<desc id="provider-lookup-desc">Provider adapters search allowed sources through HttpClient, then the aggregator ranks results and fetches a selected candidate.</desc>
+<defs><marker id="provider-lookup-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="tip" d="M0 0 L8 4 L0 8 Z"/></marker></defs>
+<rect class="paper" width="100%" height="100%"/>
+<text x="32" y="47" class="heading" text-anchor="start">Provider lookup and fetch</text>
+<path class="edge" d="M212 122 H244" marker-end="url(#provider-lookup-arrow)"/>
+<path class="edge" d="M424 122 H456" marker-end="url(#provider-lookup-arrow)"/>
+<path class="edge" d="M636 122 H668" marker-end="url(#provider-lookup-arrow)"/>
+<rect class="node" x="32" y="80" width="180" height="84" rx="6"/>
+<text x="48" y="118" class="name" text-anchor="start">Search query</text>
+<text x="48" y="138" class="detail" text-anchor="start">Title and filters</text>
+<rect class="node" x="244" y="80" width="180" height="84" rx="6"/>
+<text x="260" y="118" class="name" text-anchor="start">Provider adapters</text>
+<text x="260" y="138" class="detail" text-anchor="start">Search via HttpClient</text>
+<rect class="node" x="456" y="80" width="180" height="84" rx="6"/>
+<text x="472" y="118" class="name" text-anchor="start">Rank candidates</text>
+<text x="472" y="138" class="detail" text-anchor="start">Similarity and priority</text>
+<rect class="node focus" x="668" y="80" width="180" height="84" rx="6"/>
+<text x="684" y="118" class="name" text-anchor="start">Fetch screenplay</text>
+<text x="684" y="138" class="detail" text-anchor="start">Allowed source URL</text>
+</svg>
+</div>
+<figcaption>Provider adapters search allowed sources through HttpClient, then the aggregator ranks results and fetches a selected candidate.</figcaption>
+</figure>
+</main>
+</body>
+</html>

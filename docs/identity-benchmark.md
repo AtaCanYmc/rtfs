@@ -4,6 +4,8 @@ The 18E corpus evaluates the public RTFS identity engine offline. It is separate
 
 Use the development split for algorithm changes. Keep evaluation labels and failures in place, and establish a new version when changing the corpus or metric contract. The evaluation split includes native Fountain, FDX, structured HTML and transcript inputs plus authored AST v2 fixtures. The cross-format pairs cover shared scene, action, cue and spoken-line semantics. Structured HTML cues are used for those cases because unindented preformatted HTML can lose dialogue structure. PDF geometry, OCR, and arbitrary text-to-screenplay equivalence are outside this corpus.
 
+[![The evaluation split compares correspondence and lineage against hand-labeled expectations and a versioned baseline.](diagrams/identity-quality-gate.svg)](diagrams/identity-quality-gate.html)
+
 ## Run and compare
 
 From the repository root:

@@ -2,6 +2,8 @@
 
 [Back to docs index](../README.md)
 
+[![Parsed screenplays support structured extraction, comparison of drafts and retrieval by an agent.](../diagrams/use-case-routing.svg)](../diagrams/use-case-routing.html)
+
 ## Use Cases
 
 | Domain | Workflow | Recommended Entry Point |

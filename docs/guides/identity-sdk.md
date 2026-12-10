@@ -2,6 +2,8 @@
 
 Use `rtfs.identity` for offline semantic identity on `ScriptDocumentV2`. The namespace exposes typed fingerprints, matching evidence, lineage decisions, portable snapshots, and related configuration and result classes. It uses the existing identity algorithms and does not require a service or filesystem. `rtfs.parse_file_v2()` is a separate convenience for loading local screenplays.
 
+[![A root snapshot is advanced with a new draft, and only a resolved advance produces a new snapshot.](../diagrams/identity-sdk-flow.svg)](../diagrams/identity-sdk-flow.html)
+
 ```python
 from rtfs import parse_file_v2
 from rtfs.identity import (

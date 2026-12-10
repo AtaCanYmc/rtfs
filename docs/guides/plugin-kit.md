@@ -4,6 +4,8 @@
 
 Add a new screenplay archive to `rtfs` in under 15 minutes using the `rtfs.providers` entry-point registry.
 
+[![A BaseProvider plugin is registered as an entry point and loaded by ScriptAggregator for search and fetch.](../diagrams/plugin-entrypoint.svg)](../diagrams/plugin-entrypoint.html)
+
 ## 1. Implement `BaseProvider` (Single-File Template)
 
 ```python

@@ -4,6 +4,8 @@
 
 `rtfs` includes an optional FastAPI microservice wrapper for self-hosted deployments.
 
+[![A protected request is authenticated and rate limited before a provider lookup or an inline v2 parse or conversion.](../diagrams/api-request.svg)](../diagrams/api-request.html)
+
 ## Installation
 
 ```bash

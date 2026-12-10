@@ -1,5 +1,7 @@
 # RTFS Production MCP Server Guide
 
+[![MCP transport and filesystem settings control access, and per-request budgets constrain returned screenplay context.](diagrams/mcp-boundaries.svg)](diagrams/mcp-boundaries.html)
+
 ## Supported Transports & Security Defaults
 - **Local `stdio`** (`rtfs mcp`): Intended for local desktop clients (Claude Desktop, Cursor, Antigravity). Supports local file parsing when `allowed_roots` is configured or unrestricted locally.
 - **Hosted `sse` / `streamable-http`** (`create_mcp_server(host="0.0.0.0", ...)`): Automatically enables `read_only=True` for non-loopback hosts, blocking all local filesystem access including indirect `_resolve_document()` calls and `rtfs://` resources.

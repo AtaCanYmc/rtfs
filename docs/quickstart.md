@@ -1,5 +1,7 @@
 # RTFS Quick Start — Turn Screenplays into Structured, Queryable Data
 
+[![Install RTFS and choose direct Python access or the MCP integration.](diagrams/getting-started.svg)](diagrams/getting-started.html)
+
 ## Installation
 
 ```bash

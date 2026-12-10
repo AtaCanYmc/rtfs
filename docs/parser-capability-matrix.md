@@ -1,5 +1,7 @@
 # RTFS Parser & Exporter Capability Matrix
 
+[![The result identifies native parsing and diagnostics, then a target exporter reports semantic losses or rejects them in strict mode.](diagrams/v2-capabilities.svg)](diagrams/v2-capabilities.html)
+
 ## Native AST v2 Input Parsers
 
 All five supported input formats now emit `ScriptDocumentV2` directly (`native_v2=True`, no `v1_to_v2()` adapter):

@@ -4,6 +4,8 @@
 
 `rtfs` detects image-only / scanned PDFs automatically and supports both a plug-and-play local Tesseract adapter (`pyrtfs[ocr]`) and custom `ocr_hook` callables.
 
+[![Extractable PDF text goes directly to parsing, while a scanned PDF needs an OCR hook or returns a scanned-PDF error.](../diagrams/ocr-path.svg)](../diagrams/ocr-path.html)
+
 ## Installation
 
 ```bash

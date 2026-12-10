@@ -4,6 +4,8 @@
 
 This guide covers `rtfs.parsers.base`, `rtfs.parsers.pdf_screenplay`, `rtfs.parsers.html_screenplay`, `rtfs.parsers.transcript`, and `rtfs.parsers.fdx`.
 
+[![A source format selects its parser, which produces the AST and the diagnostics supported by that contract.](../diagrams/parser-dispatch.svg)](../diagrams/parser-dispatch.html)
+
 ## Table of Contents
 
 - [1. PDF Screenplay Parser & Dual-Column Dialogue (`rtfs.parsers.pdf_screenplay`)](#1-pdf-screenplay-parser--dual-column-dialogue-rtfsparserspdf_screenplay)
