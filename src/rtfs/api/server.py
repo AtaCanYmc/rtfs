@@ -1,5 +1,4 @@
 import asyncio
-import hashlib
 import hmac
 import os
 import time
@@ -20,12 +19,14 @@ def _parse_api_keys(raw: str | None) -> set[str]:
     return {k.strip() for k in raw.split(",") if k.strip()}
 
 
-def _verify_api_key(provided: str | None, valid_keys: set[str]) -> bool:
-    if not valid_keys:
-        return True
+def _match_api_key(provided: str | None, valid_keys: tuple[bytes, ...]) -> int | None:
     if not provided:
-        return False
-    return any(hmac.compare_digest(provided, k) for k in valid_keys)
+        return None
+    credential = provided.encode("utf-8")
+    for index, key in enumerate(valid_keys):
+        if hmac.compare_digest(credential, key):
+            return index
+    return None
 
 
 class _SlidingWindowLimiter:
@@ -110,11 +111,12 @@ def create_app(
             "FastAPI is required for the HTTP API server. Install with: pip install 'pyrtfs[api]'"
         ) from exc
 
-    valid_keys = (
+    configured_keys = (
         api_keys
         if api_keys is not None
         else _parse_api_keys(os.environ.get("RTFS_API_KEYS") or os.environ.get("API_KEYS"))
     )
+    valid_keys = tuple(key.encode("utf-8") for key in configured_keys)
     rpm = rate_limit if rate_limit is not None else int(os.environ.get("RTFS_RATE_LIMIT", "60"))
     is_metrics_public = (
         metrics_public
@@ -151,16 +153,16 @@ def create_app(
             auth_header = request.headers.get("authorization", "")
             bearer = auth_header[7:].strip() if auth_header.lower().startswith("bearer ") else None
             provided_key = request.headers.get("x-api-key") or bearer
-            if not _verify_api_key(provided_key, valid_keys):
+            key_index = _match_api_key(provided_key, valid_keys)
+            if valid_keys and key_index is None:
                 req_counts[(request.method, metric_path, 401)] += 1
                 return JSONResponse(
                     status_code=401,
                     content={"detail": "Invalid or missing API key"},
                 )
 
-            if valid_keys and provided_key:
-                key_digest = hashlib.sha256(provided_key.encode("utf-8")).hexdigest()[:16]
-                client_id = f"key:{key_digest}"
+            if key_index is not None:
+                client_id = f"key:{key_index}"
             else:
                 client_id = f"ip:{request.client.host if request.client else 'unknown'}"
             if not limiter.allow(client_id):

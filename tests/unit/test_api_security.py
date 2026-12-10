@@ -1,21 +1,34 @@
 from __future__ import annotations
 
+import pytest
+
 from rtfs.api.server import (
+    _match_api_key,
     _parse_api_keys,
     _render_prometheus_metrics,
     _SlidingWindowLimiter,
-    _verify_api_key,
+    create_app,
 )
 
 
 def test_parse_and_verify_api_keys() -> None:
     keys = _parse_api_keys("key-1, key-2 , ")
     assert keys == {"key-1", "key-2"}
-    assert _verify_api_key("key-1", keys) is True
-    assert _verify_api_key("wrong", keys) is False
-    assert _verify_api_key(None, keys) is False
-    # Empty key set disables auth
-    assert _verify_api_key(None, set()) is True
+    assert _match_api_key("key-1", (b"key-1", b"key-2")) == 0
+    assert _match_api_key("wrong", (b"key-1",)) is None
+    assert _match_api_key(None, (b"key-1",)) is None
+
+
+def test_authenticated_rate_limit_is_per_key_across_header_types() -> None:
+    pytest.importorskip("fastapi")
+    from fastapi.testclient import TestClient
+
+    app = create_app(cache_url="none://", api_keys={"key-1", "key-2"}, rate_limit=1)
+    with TestClient(app) as client:
+        assert client.get("/docs", headers={"X-API-Key": "invalid"}).status_code == 401
+        assert client.get("/docs", headers={"X-API-Key": "key-1"}).status_code == 200
+        assert client.get("/docs", headers={"Authorization": "Bearer key-1"}).status_code == 429
+        assert client.get("/docs", headers={"Authorization": "Bearer key-2"}).status_code == 200
 
 
 def test_sliding_window_limiter_enforces_quota() -> None:
