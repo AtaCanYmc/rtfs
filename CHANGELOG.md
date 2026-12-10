@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.1.14](https://github.com/AtaCanYmc/rtfs/compare/v0.1.13...v0.1.14) (2026-12-10)
+
+
+### Features
+
+* **correspondence:** add analyze_correspondence and match_elements functions for element matching ([430353c](https://github.com/AtaCanYmc/rtfs/commit/430353ccdd5ae2d93adf4c23b679216ceea3bc76))
+* **elements:** implement inversion detection for element matching ([430353c](https://github.com/AtaCanYmc/rtfs/commit/430353ccdd5ae2d93adf4c23b679216ceea3bc76))
+* **identity:** add public SDK for semantic identity and CLI integration ([4dff6c1](https://github.com/AtaCanYmc/rtfs/commit/4dff6c1a41490bf0a2fb4d6971b638daebcba9d1))
+* **identity:** add versioned semantic normalization, content fingerprints, and feature extraction for native AST v2 ([ad6b517](https://github.com/AtaCanYmc/rtfs/commit/ad6b5176eaf5db284ddc0b7770894a6fb8328933))
+* **matching:** refactor relative order calculation using inversion detection ([430353c](https://github.com/AtaCanYmc/rtfs/commit/430353ccdd5ae2d93adf4c23b679216ceea3bc76))
+* **roadmap:** update roadmap for milestone 18C and add element correspondence details ([430353c](https://github.com/AtaCanYmc/rtfs/commit/430353ccdd5ae2d93adf4c23b679216ceea3bc76))
+* **roadmap:** update roadmap for milestone 18D and add lineage evaluation details ([1ed4a49](https://github.com/AtaCanYmc/rtfs/commit/1ed4a499aa0c8bd7d3bd73a31e63178f7e982173))
+* **v2:** implement native AST v2 parsing and exporting with enhanced diagnostics and export loss reporting ([21c8731](https://github.com/AtaCanYmc/rtfs/commit/21c8731a08a94a846a23451c61614fe8267de9a2))
+* **v2:** implement runPython function for concurrent execution in Pyodide, enhancing global variable management ([77de6d9](https://github.com/AtaCanYmc/rtfs/commit/77de6d99ef72c5ee4014521c041082dbade445a5))
+* **v2:** implement scene matching functionality with enhanced diagnostics and candidate generation ([c31319b](https://github.com/AtaCanYmc/rtfs/commit/c31319bfcb902fae3dd1943e34539d8b3043973e))
+
+
+### Documentation
+
+* **AGENTS:** update documentation for v2 parsing and export functionality, clarify AST v2 models and compatibility ([7c4f7b7](https://github.com/AtaCanYmc/rtfs/commit/7c4f7b7145803708583ad41e8e6f41f553bb68a4))
+* **roadmap:** record v2.1.0 native AST v2 parsers, exporters, and corpus v4.0.0 ([6162740](https://github.com/AtaCanYmc/rtfs/commit/616274008ee81ef9f741e850d29766f488c63946))
+* **ROADMAP:** update roadmap with enhanced details on distribution sync, integration tests, and pre-launch checklist ([b532622](https://github.com/AtaCanYmc/rtfs/commit/b532622d34de2365a3ccbae52b7c17670cb47f80))
+
 ## [0.1.13](https://github.com/AtaCanYmc/rtfs/compare/v0.1.12...v0.1.13) (2026-12-09)
 
 
