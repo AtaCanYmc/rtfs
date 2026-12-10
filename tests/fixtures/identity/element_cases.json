@@ -1,0 +1,370 @@
+[
+  {
+    "name": "identical",
+    "mode": "elements",
+    "base": ["Copper gears clatter against the casing.", {"type": "dialogue", "character": "ALICE", "segments": [{"kind": "line", "text": "The silver curtains draw slowly."}]}, "Amber lamps flicker above the rafters."],
+    "target": ["Copper gears clatter against the casing.", {"type": "dialogue", "character": "ALICE", "segments": [{"kind": "line", "text": "The silver curtains draw slowly."}]}, "Amber lamps flicker above the rafters."],
+    "pairs": [[0, 0], [1, 1], [2, 2]],
+    "nested": [[[1, 0], [1, 0]]]
+  },
+  {
+    "name": "edited_action",
+    "mode": "elements",
+    "base": ["Copper gears clatter against the casing."],
+    "target": ["Copper gears clatter inside the casing."],
+    "pairs": [[0, 0]],
+    "changed": [0]
+  },
+  {
+    "name": "beginning_action_insertion",
+    "mode": "elements",
+    "base": ["Copper gears clatter against the casing.", "Amber lamps flicker above the rafters."],
+    "target": ["A black sedan crosses the intersection.", "Copper gears clatter against the casing.", "Amber lamps flicker above the rafters."],
+    "pairs": [[0, 1], [1, 2]],
+    "added": [0]
+  },
+  {
+    "name": "action_deletion",
+    "mode": "elements",
+    "base": ["Copper gears clatter against the casing.", "A black sedan crosses the intersection.", "Amber lamps flicker above the rafters."],
+    "target": ["Copper gears clatter against the casing.", "Amber lamps flicker above the rafters."],
+    "pairs": [[0, 0], [2, 1]],
+    "removed": [1]
+  },
+  {
+    "name": "required_dialogue_edit_and_insertion",
+    "mode": "elements",
+    "base": ["Copper gears clatter against the casing.", {"type": "dialogue", "character": "ALICE", "segments": [{"kind": "line", "text": "The silver curtains draw slowly."}]}, {"type": "dialogue", "character": "BOB", "segments": [{"kind": "line", "text": "The red lantern stays outside."}]}, "Amber lamps flicker above the rafters."],
+    "target": ["Copper gears clatter against the casing.", {"type": "dialogue", "character": "ALICE", "segments": [{"kind": "line", "text": "The silver curtains draw quietly."}]}, "A black sedan crosses the intersection.", {"type": "dialogue", "character": "BOB", "segments": [{"kind": "line", "text": "The red lantern stays outside."}]}, "Amber lamps flicker above the rafters."],
+    "pairs": [[0, 0], [1, 1], [2, 3], [3, 4]],
+    "changed": [1],
+    "added": [2],
+    "nested": [[[1, 0], [1, 0]], [[2, 0], [3, 0]]],
+    "nested_changed": [[1, 0]]
+  },
+  {
+    "name": "different_speaker",
+    "mode": "elements",
+    "base": [{"type": "dialogue", "character": "ALICE", "segments": [{"kind": "line", "text": "The silver curtains draw slowly."}]}],
+    "target": [{"type": "dialogue", "character": "EVA", "segments": [{"kind": "line", "text": "The silver curtains draw slowly."}]}],
+    "pairs": [],
+    "added": [0],
+    "removed": [0]
+  },
+  {
+    "name": "explicit_alias",
+    "mode": "elements",
+    "base": [{"type": "dialogue", "character": "ALICE", "segments": [{"kind": "line", "text": "The silver curtains draw slowly."}]}],
+    "target": [{"type": "dialogue", "character": "ALLY", "segments": [{"kind": "line", "text": "The silver curtains draw slowly."}]}],
+    "pairs": [[0, 0]],
+    "changed": [0],
+    "aliases": {"ALICE": "ALLY"},
+    "nested": [[[0, 0], [0, 0]]]
+  },
+  {
+    "name": "interleaved_modified_segments",
+    "mode": "elements",
+    "base": [{"type": "dialogue", "character": "ALICE", "segments": [{"kind": "parenthetical", "text": "quietly"}, {"kind": "line", "text": "Hello."}, {"kind": "parenthetical", "text": "smiling"}, {"kind": "line", "text": "Are you there?"}]}],
+    "target": [{"type": "dialogue", "character": "ALICE", "segments": [{"kind": "parenthetical", "text": "whispering"}, {"kind": "line", "text": "Hello."}, {"kind": "parenthetical", "text": "smiling"}, {"kind": "line", "text": "Can you hear me?"}]}],
+    "pairs": [[0, 0]],
+    "changed": [0],
+    "nested": [[[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 2], [0, 2]], [[0, 3], [0, 3]]],
+    "nested_changed": [[0, 0], [0, 3]]
+  },
+  {
+    "name": "dialogue_segment_insertion",
+    "mode": "elements",
+    "base": [{"type": "dialogue", "character": "ALICE", "segments": [{"kind": "parenthetical", "text": "quietly"}, {"kind": "line", "text": "Hello."}, {"kind": "parenthetical", "text": "smiling"}, {"kind": "line", "text": "Are you there?"}]}],
+    "target": [{"type": "dialogue", "character": "ALICE", "segments": [{"kind": "parenthetical", "text": "quietly"}, {"kind": "line", "text": "Hello."}, {"kind": "parenthetical", "text": "smiling"}, {"kind": "line", "text": "Before we go."}, {"kind": "line", "text": "Are you there?"}]}],
+    "pairs": [[0, 0]],
+    "changed": [0],
+    "nested": [[[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 2], [0, 2]], [[0, 3], [0, 4]]],
+    "nested_added": [[0, 3]]
+  },
+  {
+    "name": "dialogue_segment_removal",
+    "mode": "elements",
+    "base": [{"type": "dialogue", "character": "ALICE", "segments": [{"kind": "parenthetical", "text": "quietly"}, {"kind": "line", "text": "Hello."}, {"kind": "parenthetical", "text": "smiling"}, {"kind": "line", "text": "Are you there?"}]}],
+    "target": [{"type": "dialogue", "character": "ALICE", "segments": [{"kind": "parenthetical", "text": "quietly"}, {"kind": "line", "text": "Hello."}, {"kind": "line", "text": "Are you there?"}]}],
+    "pairs": [[0, 0]],
+    "changed": [0],
+    "nested": [[[0, 0], [0, 0]], [[0, 1], [0, 1]], [[0, 3], [0, 2]]],
+    "nested_removed": [[0, 2]]
+  },
+  {
+    "name": "dialogue_segment_order",
+    "mode": "elements",
+    "base": [{"type": "dialogue", "character": "ALICE", "segments": [{"kind": "parenthetical", "text": "quietly"}, {"kind": "line", "text": "Hello."}, {"kind": "parenthetical", "text": "smiling"}, {"kind": "line", "text": "Are you there?"}]}],
+    "target": [{"type": "dialogue", "character": "ALICE", "segments": [{"kind": "line", "text": "Are you there?"}, {"kind": "parenthetical", "text": "quietly"}, {"kind": "line", "text": "Hello."}, {"kind": "parenthetical", "text": "smiling"}]}],
+    "pairs": [[0, 0]],
+    "changed": [0],
+    "nested": [[[0, 0], [0, 1]], [[0, 1], [0, 2]], [[0, 2], [0, 3]], [[0, 3], [0, 0]]],
+    "nested_reordered": [[0, 0], [0, 1], [0, 2], [0, 3]]
+  },
+  {
+    "name": "duplicate_actions",
+    "mode": "elements",
+    "base": ["Copper gears clatter against the casing.", "Copper gears clatter against the casing."],
+    "target": ["Copper gears clatter against the casing.", "Copper gears clatter against the casing."],
+    "pairs": [],
+    "ambiguous_base": [0, 1],
+    "ambiguous_target": [0, 1]
+  },
+  {
+    "name": "duplicate_dialogue",
+    "mode": "elements",
+    "base": [{"type": "dialogue", "character": "ALICE", "segments": [{"kind": "line", "text": "The silver curtains draw slowly."}]}, {"type": "dialogue", "character": "ALICE", "segments": [{"kind": "line", "text": "The silver curtains draw slowly."}]}],
+    "target": [{"type": "dialogue", "character": "ALICE", "segments": [{"kind": "line", "text": "The silver curtains draw slowly."}]}, {"type": "dialogue", "character": "ALICE", "segments": [{"kind": "line", "text": "The silver curtains draw slowly."}]}],
+    "pairs": [],
+    "ambiguous_base": [0, 1],
+    "ambiguous_target": [0, 1]
+  },
+  {
+    "name": "duplicate_empty_elements",
+    "mode": "elements",
+    "base": ["", ""],
+    "target": ["", ""],
+    "pairs": [],
+    "ambiguous_base": [0, 1],
+    "ambiguous_target": [0, 1]
+  },
+  {
+    "name": "element_order",
+    "mode": "elements",
+    "base": ["Copper gears clatter against the casing.", "Ivory shutters rattle beside the balcony.", "Blue curtains fall across the stage."],
+    "target": ["Ivory shutters rattle beside the balcony.", "Copper gears clatter against the casing.", "Blue curtains fall across the stage."],
+    "pairs": [[0, 1], [1, 0], [2, 2]],
+    "reordered": [0, 1]
+  },
+  {
+    "name": "moved_and_modified",
+    "mode": "elements",
+    "base": ["Copper gears clatter against the casing.", "Ivory shutters rattle beside the balcony.", "Blue curtains fall across the stage."],
+    "target": ["Ivory shutters rattle beside the balcony.", "Blue curtains fall across the stage.", "Copper gears clatter inside the casing."],
+    "pairs": [[0, 2], [1, 0], [2, 1]],
+    "changed": [0],
+    "reordered": [0, 1, 2]
+  },
+  {
+    "name": "one_dual_turn_edited",
+    "mode": "elements",
+    "base": [{"type": "dual_dialogue", "turns": [{"type": "dialogue", "character": "ALICE", "segments": [{"kind": "line", "text": "The silver curtains draw slowly."}]}, {"type": "dialogue", "character": "BOB", "segments": [{"kind": "line", "text": "The red lantern stays outside."}]}]}],
+    "target": [{"type": "dual_dialogue", "turns": [{"type": "dialogue", "character": "ALICE", "segments": [{"kind": "line", "text": "The silver curtains draw slowly."}]}, {"type": "dialogue", "character": "BOB", "segments": [{"kind": "line", "text": "The red lantern stays inside."}]}]}],
+    "pairs": [[0, 0]],
+    "changed": [0],
+    "nested": [[[0, 0], [0, 0]], [[0, 0, 0], [0, 0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]],
+    "nested_changed": [[0, 1], [0, 1, 0]]
+  },
+  {
+    "name": "both_dual_turns_edited",
+    "mode": "elements",
+    "base": [{"type": "dual_dialogue", "turns": [{"type": "dialogue", "character": "ALICE", "segments": [{"kind": "line", "text": "The silver curtains draw slowly."}]}, {"type": "dialogue", "character": "BOB", "segments": [{"kind": "line", "text": "The red lantern stays outside."}]}]}],
+    "target": [{"type": "dual_dialogue", "turns": [{"type": "dialogue", "character": "ALICE", "segments": [{"kind": "line", "text": "The silver curtains draw quietly."}]}, {"type": "dialogue", "character": "BOB", "segments": [{"kind": "line", "text": "The red lantern stays inside."}]}]}],
+    "pairs": [[0, 0]],
+    "changed": [0],
+    "nested": [[[0, 0], [0, 0]], [[0, 0, 0], [0, 0, 0]], [[0, 1], [0, 1]], [[0, 1, 0], [0, 1, 0]]],
+    "nested_changed": [[0, 0], [0, 0, 0], [0, 1], [0, 1, 0]]
+  },
+  {
+    "name": "dual_turn_order",
+    "mode": "elements",
+    "base": [{"type": "dual_dialogue", "turns": [{"type": "dialogue", "character": "ALICE", "segments": [{"kind": "line", "text": "The silver curtains draw slowly."}]}, {"type": "dialogue", "character": "BOB", "segments": [{"kind": "line", "text": "The red lantern stays outside."}]}]}],
+    "target": [{"type": "dual_dialogue", "turns": [{"type": "dialogue", "character": "BOB", "segments": [{"kind": "line", "text": "The red lantern stays outside."}]}, {"type": "dialogue", "character": "ALICE", "segments": [{"kind": "line", "text": "The silver curtains draw slowly."}]}]}],
+    "pairs": [[0, 0]],
+    "changed": [0],
+    "nested": [[[0, 0], [0, 1]], [[0, 0, 0], [0, 1, 0]], [[0, 1], [0, 0]], [[0, 1, 0], [0, 0, 0]]],
+    "nested_reordered": [[0, 0], [0, 1]]
+  },
+  {
+    "name": "dual_missing_turn",
+    "mode": "elements",
+    "base": [{"type": "dual_dialogue", "turns": [{"type": "dialogue", "character": "ALICE", "segments": [{"kind": "line", "text": "The silver curtains draw slowly."}]}, {"type": "dialogue", "character": "BOB", "segments": [{"kind": "line", "text": "The red lantern stays outside."}]}]}],
+    "target": [{"type": "dual_dialogue", "turns": [{"type": "dialogue", "character": "ALICE", "segments": [{"kind": "line", "text": "The silver curtains draw slowly."}]}]}],
+    "pairs": [[0, 0]],
+    "changed": [0],
+    "nested": [[[0, 0], [0, 0]], [[0, 0, 0], [0, 0, 0]]],
+    "nested_removed": [[0, 1]]
+  },
+  {
+    "name": "dual_vs_ordinary",
+    "mode": "elements",
+    "base": [{"type": "dual_dialogue", "turns": [{"type": "dialogue", "character": "ALICE", "segments": [{"kind": "line", "text": "The silver curtains draw slowly."}]}, {"type": "dialogue", "character": "BOB", "segments": [{"kind": "line", "text": "The red lantern stays outside."}]}]}],
+    "target": [{"type": "dialogue", "character": "ALICE", "segments": [{"kind": "line", "text": "The silver curtains draw slowly."}]}, {"type": "dialogue", "character": "BOB", "segments": [{"kind": "line", "text": "The red lantern stays outside."}]}],
+    "pairs": [],
+    "removed": [0],
+    "added": [0, 1]
+  },
+  {
+    "name": "cue_modifier",
+    "mode": "elements",
+    "base": [{"type": "dialogue", "character": "ALICE (V.O.)", "segments": [{"kind": "line", "text": "The silver curtains draw slowly."}]}],
+    "target": [{"type": "dialogue", "character": "ALICE (O.S.)", "segments": [{"kind": "line", "text": "The silver curtains draw slowly."}]}],
+    "pairs": [[0, 0]],
+    "changed": [0],
+    "nested": [[[0, 0], [0, 0]]]
+  },
+  {
+    "name": "format_only",
+    "mode": "elements",
+    "base": ["Copper gears clatter against the casing."],
+    "target": [{"type": "action", "text": "Copper gears clatter against the casing.", "bold": true}],
+    "pairs": [[0, 0]],
+    "formatted": [0]
+  },
+  {
+    "name": "segment_format_only",
+    "mode": "elements",
+    "base": [{"type": "dialogue", "character": "ALICE", "segments": [{"kind": "line", "text": "The silver curtains draw slowly."}]}],
+    "target": [{"type": "dialogue", "character": "ALICE", "segments": [{"kind": "line", "text": "The silver curtains draw slowly.", "bold": true}]}],
+    "pairs": [[0, 0]],
+    "formatted": [0],
+    "nested": [[[0, 0], [0, 0]]],
+    "nested_formatted": [[0, 0]]
+  },
+  {
+    "name": "structural",
+    "mode": "elements",
+    "base": [{"type": "note", "text": "Raise the copper curtain."}, {"type": "synopsis", "text": "Raise the copper curtain."}, {"type": "shot", "text": "Raise the copper curtain."}, {"type": "lyric", "text": "Raise the copper curtain."}, {"type": "transition", "text": "Raise the copper curtain."}, {"type": "section", "text": "Scenic rehearsal", "level": 1}, {"type": "page_break", "page_number": 2}],
+    "target": [{"type": "note", "text": "Raise the copper curtain."}, {"type": "synopsis", "text": "Raise the copper curtain."}, {"type": "shot", "text": "Raise the copper curtain."}, {"type": "lyric", "text": "Raise the copper curtain."}, {"type": "transition", "text": "Raise the copper curtain."}, {"type": "section", "text": "Scenic rehearsal", "level": 2}, {"type": "page_break", "page_number": 2}],
+    "pairs": [[0, 0], [1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [6, 6]],
+    "changed": [5]
+  },
+  {
+    "name": "preamble",
+    "mode": "preamble",
+    "base": [{"type": "section", "text": "Scenic rehearsal", "level": 1}, {"type": "note", "text": "Check the back curtain."}, {"type": "page_break", "page_number": 3}],
+    "target": [{"type": "note", "text": "Check the back curtain."}, {"type": "section", "text": "Scenic rehearsal", "level": 2}, {"type": "synopsis", "text": "The curtain closes at midnight."}],
+    "pairs": [[0, 1], [1, 0]],
+    "changed": [0],
+    "removed": [2],
+    "added": [2],
+    "reordered": [0, 1]
+  },
+  {
+    "name": "candidate_budget",
+    "mode": "elements",
+    "base": ["Copper gears clatter against the casing.", "Ivory shutters rattle beside the balcony."],
+    "target": ["Copper gears clatter against the casing.", "Ivory shutters rattle beside the balcony."],
+    "pairs": [],
+    "unresolved_base": [0, 1],
+    "unresolved_target": [0, 1],
+    "limits": {"max_pair_evaluations": 1}
+  },
+  {
+    "name": "alignment_budget",
+    "mode": "elements",
+    "base": ["Copper gears clatter against the casing.", "Ivory shutters rattle beside the balcony."],
+    "target": ["Copper gears clatter against the casing.", "Ivory shutters rattle beside the balcony.", "Blue curtains fall across the stage."],
+    "pairs": [],
+    "unresolved_base": [0, 1],
+    "unresolved_target": [0, 1, 2],
+    "limits": {"max_alignment_cells": 1}
+  },
+  {
+    "name": "turkish_unicode",
+    "mode": "elements",
+    "base": ["İpek çiçekleri İstanbul'dan getirdi."],
+    "target": ["İpek çiçekleri İstanbul'dan getirdi."],
+    "pairs": [[0, 0]]
+  },
+  {
+    "name": "clean_split",
+    "mode": "document",
+    "base": [{"heading": "INT. THEATER - NIGHT", "elements": ["Copper gears clatter against the casing.", "Ivory shutters rattle beside the balcony.", "Blue curtains fall across the stage.", "Amber lamps flicker above the rafters.", "Marble tiles crack beneath the piano.", "Paper cranes drift through the skylight."]}],
+    "target": [{"heading": "EXT. COURTYARD - LATE", "elements": ["Copper gears clatter against the casing.", "Ivory shutters rattle beside the balcony.", "Blue curtains fall across the stage."]}, {"heading": "EXT. RIVER - DAWN", "elements": ["Amber lamps flicker above the rafters.", "Marble tiles crack beneath the piano.", "Paper cranes drift through the skylight."]}],
+    "transformations": [["split", [0], [0, 1]]]
+  },
+  {
+    "name": "clean_merge",
+    "mode": "document",
+    "base": [{"heading": "EXT. COURTYARD - LATE", "elements": ["Copper gears clatter against the casing.", "Ivory shutters rattle beside the balcony.", "Blue curtains fall across the stage."]}, {"heading": "EXT. RIVER - DAWN", "elements": ["Amber lamps flicker above the rafters.", "Marble tiles crack beneath the piano.", "Paper cranes drift through the skylight."]}],
+    "target": [{"heading": "INT. THEATER - NIGHT", "elements": ["Copper gears clatter against the casing.", "Ivory shutters rattle beside the balcony.", "Blue curtains fall across the stage.", "Amber lamps flicker above the rafters.", "Marble tiles crack beneath the piano.", "Paper cranes drift through the skylight."]}],
+    "transformations": [["merge", [0, 1], [0]]]
+  },
+  {
+    "name": "split_edited_content",
+    "mode": "document",
+    "base": [{"heading": "INT. THEATER - NIGHT", "elements": ["Copper gears clatter against the casing.", "Ivory shutters rattle beside the balcony.", "Blue curtains fall across the stage.", "Amber lamps flicker above the rafters.", "Marble tiles crack beneath the piano.", "Paper cranes drift through the skylight."]}],
+    "target": [{"heading": "EXT. COURTYARD - LATE", "elements": ["Copper gears clatter against the casing.", "Ivory shutters rattle beside the balcony.", "Blue curtains fall across the stage."]}, {"heading": "EXT. RIVER - DAWN", "elements": ["Amber lamps blink above the rafters.", "Marble tiles crack beneath the piano.", "Paper cranes drift through the skylight."]}],
+    "transformations": [["split", [0], [0, 1]]]
+  },
+  {
+    "name": "merge_new_content",
+    "mode": "document",
+    "base": [{"heading": "EXT. COURTYARD - LATE", "elements": ["Copper gears clatter against the casing.", "Ivory shutters rattle beside the balcony.", "Blue curtains fall across the stage."]}, {"heading": "EXT. RIVER - DAWN", "elements": ["Amber lamps flicker above the rafters.", "Marble tiles crack beneath the piano.", "Paper cranes drift through the skylight."]}],
+    "target": [{"heading": "INT. THEATER - NIGHT", "elements": ["Copper gears clatter against the casing.", "Ivory shutters rattle beside the balcony.", "Blue curtains fall across the stage.", "A black sedan crosses the intersection.", "Amber lamps flicker above the rafters.", "Marble tiles crack beneath the piano.", "Paper cranes drift through the skylight."]}],
+    "transformations": [["merge", [0, 1], [0]]]
+  },
+  {
+    "name": "anchored_split",
+    "mode": "document",
+    "base": [{"heading": "INT. THEATER - NIGHT", "elements": ["Copper gears clatter against the casing.", "Ivory shutters rattle beside the balcony.", "Blue curtains fall across the stage.", "Amber lamps flicker above the rafters.", "Marble tiles crack beneath the piano.", "Paper cranes drift through the skylight."]}],
+    "target": [{"heading": "INT. THEATER - NIGHT", "elements": ["Copper gears clatter against the casing.", "Ivory shutters rattle beside the balcony.", "Blue curtains fall across the stage.", "Amber lamps flicker above the rafters."]}, {"heading": "EXT. RIVER - DAWN", "elements": ["Marble tiles crack beneath the piano.", "Paper cranes drift through the skylight."]}],
+    "transformations": [["split", [0], [0, 1]]],
+    "anchor": true
+  },
+  {
+    "name": "anchored_merge",
+    "mode": "document",
+    "base": [{"heading": "INT. THEATER - NIGHT", "elements": ["Copper gears clatter against the casing.", "Ivory shutters rattle beside the balcony.", "Blue curtains fall across the stage.", "Amber lamps flicker above the rafters."]}, {"heading": "EXT. RIVER - DAWN", "elements": ["Marble tiles crack beneath the piano.", "Paper cranes drift through the skylight."]}],
+    "target": [{"heading": "INT. THEATER - NIGHT", "elements": ["Copper gears clatter against the casing.", "Ivory shutters rattle beside the balcony.", "Blue curtains fall across the stage.", "Amber lamps flicker above the rafters.", "Marble tiles crack beneath the piano.", "Paper cranes drift through the skylight."]}],
+    "transformations": [["merge", [0, 1], [0]]],
+    "anchor": true
+  },
+  {
+    "name": "false_split_repeated_dialogue",
+    "mode": "document",
+    "base": [{"heading": "INT. THEATER - NIGHT", "elements": [{"type": "dialogue", "character": "ALICE", "segments": [{"kind": "line", "text": "The silver curtains draw slowly."}]}, {"type": "dialogue", "character": "ALICE", "segments": [{"kind": "line", "text": "The silver curtains draw slowly."}]}, {"type": "dialogue", "character": "ALICE", "segments": [{"kind": "line", "text": "The silver curtains draw slowly."}]}, {"type": "dialogue", "character": "ALICE", "segments": [{"kind": "line", "text": "The silver curtains draw slowly."}]}]}],
+    "target": [{"heading": "EXT. COURTYARD - LATE", "elements": [{"type": "dialogue", "character": "ALICE", "segments": [{"kind": "line", "text": "The silver curtains draw slowly."}]}, {"type": "dialogue", "character": "ALICE", "segments": [{"kind": "line", "text": "The silver curtains draw slowly."}]}]}, {"heading": "EXT. RIVER - DAWN", "elements": [{"type": "dialogue", "character": "ALICE", "segments": [{"kind": "line", "text": "The silver curtains draw slowly."}]}, {"type": "dialogue", "character": "ALICE", "segments": [{"kind": "line", "text": "The silver curtains draw slowly."}]}]}],
+    "transformations": []
+  },
+  {
+    "name": "false_merge_generic_action",
+    "mode": "document",
+    "base": [{"heading": "EXT. COURTYARD - LATE", "elements": ["He walks.", "She looks."]}, {"heading": "EXT. RIVER - DAWN", "elements": ["They wait.", "She nods."]}],
+    "target": [{"heading": "INT. THEATER - NIGHT", "elements": ["He walks.", "She looks.", "They wait.", "She nods."]}],
+    "transformations": []
+  },
+  {
+    "name": "competing_splits",
+    "mode": "document",
+    "base": [{"heading": "INT. THEATER - NIGHT", "elements": ["Copper gears clatter against the casing.", "Ivory shutters rattle beside the balcony.", "Blue curtains fall across the stage.", "Amber lamps flicker above the rafters.", "Marble tiles crack beneath the piano.", "Paper cranes drift through the skylight."]}],
+    "target": [{"heading": "EXT. COURTYARD - LATE", "elements": ["Copper gears clatter against the casing.", "Ivory shutters rattle beside the balcony.", "Blue curtains fall across the stage."]}, {"heading": "EXT. RIVER - DAWN", "elements": ["Amber lamps flicker above the rafters.", "Marble tiles crack beneath the piano.", "Paper cranes drift through the skylight."]}, {"heading": "EXT. COURTYARD - LATE", "elements": ["Copper gears clatter against the casing.", "Ivory shutters rattle beside the balcony.", "Blue curtains fall across the stage."]}, {"heading": "EXT. RIVER - DAWN", "elements": ["Amber lamps flicker above the rafters.", "Marble tiles crack beneath the piano.", "Paper cranes drift through the skylight."]}],
+    "transformations": [["split", [0], [0, 1]], ["split", [0], [2, 3]]],
+    "conflicts": [[0, 1]]
+  },
+  {
+    "name": "unrelated_adjacent",
+    "mode": "document",
+    "base": [{"heading": "INT. THEATER - NIGHT", "elements": ["Copper gears clatter against the casing.", "Ivory shutters rattle beside the balcony.", "Blue curtains fall across the stage.", "Amber lamps flicker above the rafters.", "Marble tiles crack beneath the piano.", "Paper cranes drift through the skylight."]}],
+    "target": [{"heading": "EXT. COURTYARD - LATE", "elements": ["Oak leaves cover the roof.", "Rain runs down the gutter."]}, {"heading": "EXT. RIVER - DAWN", "elements": ["A black sedan crosses the intersection.", "Snow buries the blue mailbox."]}],
+    "transformations": []
+  },
+  {
+    "name": "nonadjacent_outside_scope",
+    "mode": "document",
+    "base": [{"heading": "INT. THEATER - NIGHT", "elements": ["Copper gears clatter against the casing.", "Ivory shutters rattle beside the balcony.", "Blue curtains fall across the stage.", "Amber lamps flicker above the rafters.", "Marble tiles crack beneath the piano.", "Paper cranes drift through the skylight."]}],
+    "target": [{"heading": "EXT. COURTYARD - LATE", "elements": ["Copper gears clatter against the casing.", "Ivory shutters rattle beside the balcony.", "Blue curtains fall across the stage."]}, {"heading": "INT. GARAGE - DAWN", "elements": ["A black sedan crosses the intersection."]}, {"heading": "EXT. RIVER - DAWN", "elements": ["Amber lamps flicker above the rafters.", "Marble tiles crack beneath the piano.", "Paper cranes drift through the skylight."]}],
+    "transformations": []
+  },
+  {
+    "name": "cross_format",
+    "mode": "cross_format",
+    "pairs": [[0, 0], [1, 1], [2, 2]],
+    "nested": [[[1, 0], [1, 0]], [[1, 1], [1, 1]]]
+  },
+  {
+    "name": "merge_edited_dialogue",
+    "mode": "document",
+    "base": [{"heading": "EXT. COURTYARD - LATE", "elements": ["Copper gears clatter against the casing.", "Ivory shutters rattle beside the balcony.", {"type": "dialogue", "character": "ALICE", "segments": [{"kind": "line", "text": "The silver curtains draw slowly."}]}]}, {"heading": "EXT. RIVER - DAWN", "elements": ["Amber lamps flicker above the rafters.", "Marble tiles crack beneath the piano.", "Paper cranes drift through the skylight."]}],
+    "target": [{"heading": "INT. THEATER - NIGHT", "elements": ["Copper gears clatter against the casing.", "Ivory shutters rattle beside the balcony.", {"type": "dialogue", "character": "ALICE", "segments": [{"kind": "line", "text": "The silver curtains draw quietly."}]}, "Amber lamps flicker above the rafters.", "Marble tiles crack beneath the piano.", "Paper cranes drift through the skylight."]}],
+    "transformations": [["merge", [0, 1], [0]]]
+  },
+  {
+    "name": "nonadjacent_merge_outside_scope",
+    "mode": "document",
+    "base": [{"heading": "EXT. COURTYARD - LATE", "elements": ["Copper gears clatter against the casing.", "Ivory shutters rattle beside the balcony.", "Blue curtains fall across the stage."]}, {"heading": "EXT. GARAGE - DAWN", "elements": ["A black sedan crosses the intersection."]}, {"heading": "EXT. RIVER - DAWN", "elements": ["Amber lamps flicker above the rafters.", "Marble tiles crack beneath the piano.", "Paper cranes drift through the skylight."]}],
+    "target": [{"heading": "INT. THEATER - NIGHT", "elements": ["Copper gears clatter against the casing.", "Ivory shutters rattle beside the balcony.", "Blue curtains fall across the stage.", "Amber lamps flicker above the rafters.", "Marble tiles crack beneath the piano.", "Paper cranes drift through the skylight."]}],
+    "transformations": []
+  }
+]

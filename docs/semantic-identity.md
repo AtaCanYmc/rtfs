@@ -169,3 +169,108 @@ Ten repeated scenes per side remained ambiguous. At 100 per side the retained de
 Preparation is proportional to AST content and includes tolerant features and strict scene hashing. Let `K` be indexed keys, `P` stored posting memberships, `V` expanded pair visits, `E` scored candidates, and `C` the maximum token cardinality of one scene. Discovery uses `O(P + K log K + V)` work after feature extraction. Scoring costs `O(E × C)` in the worst case and edge retention costs `O(E log E)`. For an assignment component with smaller side `L` and larger side `R`, one rectangular solve costs `O(L² × (R + L))` work and `O(R + L)` auxiliary space beyond retained edges. Up to `L` exclusion solves increase worst-case component work to `O(L³ × (R + L))`, subject to the configured budget. Relative-order analysis scans accepted pairs after sorting by base index.
 
 Matching may miss scenes whose distinctive evidence has been heavily rewritten, short scenes with only a heading, or competitors that share no admitted retrieval key. It does not recover an edit history, resolve element correspondence, or assign revision-stable identities.
+
+## Element correspondence in Milestone 18C
+
+`analyze_correspondence()` combines native AST v2 scene matching, top-level elements within confirmed scene pairs, nested dialogue, preamble, and adjacent transformation candidates. `match_elements()` also works on a caller-supplied scene pair. A result can be converted with `dataclasses.asdict()` for JSON serialization. The optional `scene_evidence` from a previous analysis carries the original 18B result. Reuse checks both ordered scene payload digests and the effective 18B configuration, then validates occurrence coverage and parser IDs. The digests include scene and element identifiers and provenance. Preamble and document-level metadata are outside this binding because 18B matches scene occurrences.
+
+```python
+from dataclasses import asdict
+import json
+
+from rtfs import parse_file_v2
+from rtfs.core.identity import analyze_correspondence
+
+base = parse_file_v2("tests/fixtures/identity/kettle.fountain").document
+target = parse_file_v2("tests/fixtures/identity/kettle.fdx").document
+result = analyze_correspondence(base, target)
+scene = result.scene_elements[0]
+for match in scene.elements.matches:
+    print(match.base.path, match.target.path, match.similarity.method)
+payload = json.dumps(asdict(result), ensure_ascii=False, allow_nan=False)
+assert result == analyze_correspondence(base, target, scene_evidence=result.scene_evidence)
+```
+
+An occurrence carries document side, scene occurrence, parser-local ID where available, type, and a zero-based path. A preamble reference has `scene=None`. For example, `(3, 1, 0)` can identify the first segment of the second turn in the fourth scene element. Segments have structural paths and no fabricated IDs. A legacy dialogue without segments exposes the 18A virtual sequence with parentheticals first, followed by spoken lines. Ordered segments take precedence when present.
+
+### Similarity, alignment, and order
+
+18C derives strict and tolerant features from the 18A canonical objects. The element policy keeps AST variants separate, including line versus parenthetical, action versus shot, and ordinary versus dual dialogue.
+
+| Family | Evidence |
+| --- | --- |
+| Action, transition, note, section, synopsis, shot, lyric | Normalized token multiset Dice. Level changes stay visible in strict section content. |
+| Page break | An exact numbered break is informative. A changed number can match in an otherwise unique anchored slot. |
+| Dialogue turn | Alias-resolved speaker equality is required. Score combines a 0.36 speaker term, 0.49 token Dice, 0.08 cue agreement, and 0.07 equal-position segment agreement. |
+| Dual group | Speaker-frequency Dice at 0.55 and token Dice at 0.45. A retained exact turn can support correspondence when it accounts for at least half of the larger group. |
+| Dialogue line or parenthetical | Token Dice within a confirmed turn. A single same-kind edit in a slot bounded on at least one side by an exact anchor can score 0.78. Spoken lines require token overlap in the slot. |
+
+Informative exact content scores 1. Two tokenless equal elements create ambiguity evidence. A shared exact-anchor gap can add a small context contribution to a positive nonexact score. The default confirmation threshold is 0.70. Scores express heuristic evidence.
+
+When the tolerant sequences are identical and all elements are uniquely fingerprinted and informative, the matcher pairs the equal positions directly. Otherwise a bounded longest common subsequence identifies a maximum set of ordered, unique exact anchors. The anchors supply context to the residual scorer. Type-compatible eligible edges compete in the existing global assignment solver with unmatched choices. Edge exclusion detects alternate assignments within 0.04 of the optimum by default. Indistinguishable duplicates remain ambiguous unless an anchor isolates a unique slot and the assignment is stable. Nested matching opens only after the parent is confirmed.
+
+Content changes compare strict canonical fields without inline runs. Formatting changes compare retained style flags, their positions, and lengths independently. Missing parser formatting remains unavailable. Content, formatting, index shifts and relative-order inversions are separate flags. Inversions use accepted pairs only. Insertions and deletions that preserve relative order produce index shifts without inversion flags.
+
+### Split and merge candidates
+
+A split compares one base scene with two adjacent target scenes in document order. A merge reverses the roles. Search first considers a confirmed 18B match with one adjacent available fragment, then unanchored adjacent groups from unmatched or ambiguous scenes. Scene-budget-unresolved occurrences stay outside the search. The original 18B result is included in full, including its ambiguous and unresolved states.
+
+The same element matcher aligns the singleton and concatenated fragment elements. Each matched occurrence contributes once. Base and target coverage divide the number of accepted element pairs by the number of original top-level elements on that side. Both must reach 0.65 by default. The longest increasing subsequence of target positions, divided by confirmed pairs, must reach 0.85. Each fragment needs two informative paired elements by default, including one exact fingerprint unique on both sides of that candidate. Informative elements for this test need at least four tokens and three distinct tokens. The reported score gives 0.40 to each side's coverage, 0.15 to ordered fraction, and 0.025 each to heading and character agreement. Unavailable character evidence contributes zero. The candidate retains its anchor, accepted pairs, unmatched content, and ambiguous occurrences from its element alignment.
+
+Candidate conflict groups list result indices that share scene occurrences, including transitive conflicts. All transformations remain candidate evidence. Historical lineage and inheritance belong to 18D.
+
+### Work limits and complexity
+
+| Default limit | Scope |
+| --- | --- |
+| 256 top-level elements, turns, or segments | Per alignment scope. Transformation alignment may concatenate two admitted fragments. |
+| 80,000 source nodes and inline runs, 8 million text characters | Shared preflight admission across both documents and all scopes. Prepared scene elements are cached. |
+| 300,000 candidate pair evaluations | Shared across top-level, nested, preamble, and transformation matching. |
+| 1 million alignment cells | Shared. The matrix is admitted before allocation. |
+| 5 million assignment work units | Shared, including alternative checks through the 18B solver. |
+| 50,000 nested scopes | Shared across parent matches. |
+| 5,000 transformation probes, 150,000 transformation alignment cells, 64 output candidates | Shared across split and merge analysis. |
+
+Incomplete scopes report unresolved occurrences. Oversized scopes return a capped prefix of unresolved references and the count of the remaining suffix. Diagnostics are deduplicated reason codes. Transformation completeness is reported separately from scene and element outcomes. Reuse validation hashes the scene input in a linear pass independently of alignment budgets.
+
+Feature extraction is linear in retained payload size at fixed nesting depth, apart from normalization and serialization costs inherited from 18A. For scope sizes `n` and `m`, LCS over the exact-anchor subsequences uses at most `O(nm)` time and space. Residual scoring performs at most `nm` pair evaluations. Each cost depends on the compared token and segment feature sizes. Assignment uses the 18B sparse lookup and component bounds. The equal-sequence path skips LCS and assignment. Transformation enumeration walks scoped adjacent pairs lazily up to the probe cap, and coverage verification uses `O(k log k)` for the ordered fraction over `k` accepted element pairs. No all-document element Cartesian product is materialized.
+
+Conservative thresholds can miss short fragments, rewritten speakers, nonadjacent fragments and transformations spanning more than two scenes. Source information the parsers discard cannot be recovered by correspondence.
+
+### Development evaluation
+
+Run `.venv/bin/python scripts/evaluate_element_correspondence.py` from the repository root. Each element or segment unit is a pair of occurrence paths. Each transformation unit is a complete relationship between ordered scene occurrences. Partial group overlap receives no credit. The report includes precision, recall and F1 with explicit predicted and expected counts. Ambiguous and budget-unresolved occurrences are reported separately. The corpus is synthetic and estimates behavior on these fixtures.
+
+All 43 scenarios passed. Element precision, recall, and F1 were 1.00 on 43 labeled pairs. Segment precision, recall, and F1 were 1.00 on 30 labeled pairs, with zero attribution and type errors. Base-side match coverage was 43/57. All six expected additions and four expected removals were recovered with zero extras. All 12 ambiguous element occurrences stayed open. Nine more occurrences were unresolved in budget fixtures. Abstention was 21/117 across both sides. There were zero false order flags across 36 labeled non-inversion pairs. All five split and four merge relationships were found with zero extras. The competing-split scenario retained both candidates in one conflict group.
+
+### Element matching performance
+
+Run `.venv/bin/python scripts/evaluate_element_correspondence.py --performance --repeats 20`. These local measurements used macOS arm64 and Python 3.14.10, one warmup and 20 measured calls per workload. Input construction was outside the timed interval. Nested and transformation intervals include their internal stages, so phase times can overlap. Peak traced Python allocation was sampled separately and excludes prebuilt inputs.
+
+| Workload | Scenes × elements | Features ms | LCS ms | Assign ms | Nested ms | Transform ms | Total median / p95 ms | Peak MiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Unchanged | 10 × 10 | 1.73 | 0.00 | 0.00 | 0.00 | 0.00 | 4.46 / 4.67 | 0.34 |
+| Unchanged | 100 × 20 | 35.91 | 0.00 | 0.00 | 0.00 | 0.00 | 78.93 / 108.28 | 6.49 |
+| Unchanged | 500 × 20 | 197.02 | 0.00 | 0.00 | 0.00 | 0.00 | 541.54 / 610.94 | 33.12 |
+| Long scene | 1 × 240 | 4.02 | 0.00 | 0.00 | 0.00 | 0.00 | 8.21 / 8.40 | 0.79 |
+| Repeated dialogue | 1 × 48 | 1.78 | 0.00 | 0.16 | 0.00 | 0.00 | 8.25 / 8.44 | 1.17 |
+| Reordered | 10 × 20 | 3.44 | 0.31 | 0.70 | 0.00 | 0.00 | 12.72 / 13.04 | 0.65 |
+| Nested dual dialogue | 10 × 10 | 14.83 | 0.00 | 0.00 | 2.30 | 0.00 | 25.12 / 26.07 | 2.52 |
+| Splits and merges | 12 × 12 | 2.59 | 0.05 | 0.18 | 0.00 | 2.30 | 8.40 / 8.76 | 0.49 |
+| Generic repeated content | 12 × 16 | 3.23 | 0.00 | 41.63 | 0.00 | 1.92 | 52.32 / 53.07 | 1.11 |
+| Forced pair budget | 25 × 20 | 8.79 | 0.00 | 0.00 | 0.00 | 0.00 | 18.17 / 19.27 | 1.45 |
+
+| Workload | Pair evaluations | Alignment cells | Assignment work units |
+| --- | ---: | ---: | ---: |
+| Unchanged 10 × 10 | 100 | 0 | 0 |
+| Unchanged 100 × 20 | 2,000 | 0 | 0 |
+| Unchanged 500 × 20 | 10,000 | 0 | 0 |
+| Long scene 1 × 240 | 240 | 0 | 0 |
+| Repeated dialogue 1 × 48 | 2,304 | 1 | 0 |
+| Reordered 10 × 20 | 4,000 | 4,410 | 800 |
+| Nested dual dialogue 10 × 10 | 700 | 0 | 0 |
+| Splits and merges 12 × 12 | 1,296 | 676 | 192 |
+| Generic repeated content 12 × 16 | 2,048 | 4 | 835,584 |
+| Forced pair budget 25 × 20 | 0 | 0 | 0 |
+
+The transformation workload returned eight candidates and the generic control returned zero. The 48-element duplicate group exceeded the assignment budget and reported 96 unresolved occurrences. The forced pair budget left 1,000 unresolved occurrences across confirmed scenes before pair scoring. These are structural budget outcomes rather than timing thresholds.

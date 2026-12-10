@@ -6,7 +6,7 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, replace
 from typing import Literal
 
-from rtfs.core.identity.assignment import Pair, _components, _maximum_weight_assignment
+from rtfs.core.identity.assignment import Pair, _components, _inversions, _maximum_weight_assignment
 from rtfs.core.identity.canonical import FINGERPRINT_VERSION, fingerprint_scene_v2
 from rtfs.core.identity.features import DocumentFeatures, SceneFeatures, extract_document_features
 from rtfs.core.identity.normalization import NORMALIZATION_VERSION, normalize_text
@@ -369,19 +369,7 @@ def _solve(weights: Mapping[Pair, float], config: SceneMatchingConfig) -> _Assig
 
 
 def _relative_order(matches: list[SceneMatch]) -> tuple[SceneMatch, ...]:
-    highest = -1
-    inversion: set[int] = set()
-    for match in matches:
-        index = match.target.index
-        if index < highest:
-            inversion.add(index)
-        highest = max(highest, index)
-    lowest = highest + 1
-    for match in reversed(matches):
-        index = match.target.index
-        if index > lowest:
-            inversion.add(index)
-        lowest = min(lowest, index)
+    inversion = _inversions([match.target.index for match in matches])
     return tuple(
         replace(match, relative_order_changed=match.target.index in inversion) for match in matches
     )

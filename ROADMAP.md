@@ -183,7 +183,9 @@
   [Versioned semantic normalization, content fingerprints, and feature extraction](docs/semantic-identity.md).
 - [x] **18B:**
   [Scene similarity, bounded candidate generation, and duplicate-aware correspondence](docs/semantic-identity.md#scene-matching-in-milestone-18b).
-- [ ] **18C:** Element correspondence and conservative split/merge evidence.
+- [x] **18C:**
+  [Element correspondence and conservative split/merge evidence](docs/semantic-identity.md#element-correspondence-in-milestone-18c).
+- [ ] **18D:** Persistent identity and revision lineage.
 
 ## v2.1.0: Production & Ecosystem Automation
 

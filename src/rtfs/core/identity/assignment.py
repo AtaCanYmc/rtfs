@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 
 Pair = tuple[int, int]
 
@@ -96,3 +96,18 @@ def _maximum_weight_assignment(
             column = predecessor
 
     return tuple(sorted(pair(owner[j], j) for j in range(1, real_columns + 1) if owner[j]))
+
+
+def _inversions(target_indices: Sequence[int]) -> set[int]:
+    result: set[int] = set()
+    upper = -1
+    for index in target_indices:
+        if index < upper:
+            result.add(index)
+        upper = max(upper, index)
+    lower = upper + 1
+    for index in reversed(target_indices):
+        if index > lower:
+            result.add(index)
+        lower = min(lower, index)
+    return result
