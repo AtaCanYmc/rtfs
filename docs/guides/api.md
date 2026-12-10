@@ -50,6 +50,14 @@ app = create_app(cache_url="memory://")
 | `GET` | `/search` | `q`, `source=all`, `allow_transcript=false` | Searches configured providers and returns ranked `SearchResult` objects. |
 | `POST` | `/parse` | `{"query_or_url": "...", "source": "all", "allow_transcript": false}` | Fetches and parses a script into a `ScriptDocument` JSON payload. |
 | `GET` | `/stats` | `query_or_url`, `source=all` | Computes scene, dialogue/action, and normalized character statistics. |
+| `POST` | `/v2/parse` | `content`, `content_type`, optional `title` | Parses inline content into an AST v2 document and returns parser diagnostics. |
+| `POST` | `/v2/convert` | Same fields as `/v2/parse`, plus `target_format` and optional `strict` | Returns the converted script and any export losses. |
+
+### Parse and convert inline scripts
+
+Both endpoints take a JSON body with `content` and a `content_type` of `fountain`, `fdx`, `html`, or `text`. The optional `title` defaults to `Untitled`. The server parses the supplied text directly without contacting screenplay providers. Both routes follow the API's configured authentication and rate limit.
+
+`/v2/parse` returns `document`, `diagnostics`, and parser metadata, including `native_v2`. `/v2/convert` accepts `target_format` values `json`, `fountain`, `fdx`, and `txt`. It returns `content`, `format`, `media_type`, `schema_version`, and `losses`. Set `strict: true` to reject unsupported semantic data when exporting Fountain, FDX, or plain text. A strict export rejection returns HTTP `422` with `detail.error` and `detail.losses`.
 
 ## Docker & GHCR Deployment
 
@@ -82,12 +90,21 @@ Clients can send `X-API-Key` or `Authorization: Bearer <key>`. Both headers shar
 
 ## Bruno API Collection
 
-The [Bruno collection](../../bruno/bruno.json) checks health, public metrics, search, parse, and stats. Search, parse, and stats require access to the configured providers or a populated cache.
+The [Bruno collection](../../bruno/bruno.json) checks health, public metrics, search, parse, stats, and both inline v2 endpoints. The provider-backed `/search`, `/parse`, and `/stats` checks require access to the configured providers or a populated cache.
 
 1. Start the server with `rtfs serve --host 127.0.0.1 --port 8000`.
 2. Open the `bruno/` folder and select the `local` environment.
 3. For a server with API keys enabled, set `apiKey` in your local Bruno environment or pass it with the CLI's `--env-var` option. Keep real credentials out of committed files.
 4. From the repository root, run `make bruno-test` for the default local server.
+
+### Run the v2 requests locally
+
+The v2 requests include a Fountain scene in the request body. They check the native parse result and a strict Fountain export with no reported losses. With the local server running, execute just these two requests.
+
+```bash
+cd bruno
+npx @usebruno/cli run v2-parse.bru v2-convert.bru --env local
+```
 
 ### Authentication and rate limit checks
 

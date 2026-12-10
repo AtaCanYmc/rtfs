@@ -1,0 +1,34 @@
+meta {
+  name: Convert Inline Script (AST v2)
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/v2/convert
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  X-API-Key: {{apiKey}}
+}
+
+body:json {
+  {
+    "content": "INT. KITCHEN - DAY\n\nSteam rises.",
+    "content_type": "fountain",
+    "title": "Kettle",
+    "target_format": "fountain",
+    "strict": true
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.format: eq fountain
+  res.body.content: contains Steam rises.
+  res.body.losses: isArray
+  res.body.losses.length: eq 0
+}

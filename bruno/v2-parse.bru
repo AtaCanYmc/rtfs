@@ -1,0 +1,31 @@
+meta {
+  name: Parse Inline Script (AST v2)
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/v2/parse
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  X-API-Key: {{apiKey}}
+}
+
+body:json {
+  {
+    "content": "INT. KITCHEN - DAY\n\nSteam rises.",
+    "content_type": "fountain",
+    "title": "Kettle"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.native_v2: eq true
+  res.body.document.scenes[0].heading: eq INT. KITCHEN - DAY
+  res.body.diagnostics: isArray
+}
