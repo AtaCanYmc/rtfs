@@ -124,6 +124,13 @@
 
 ---
 
+## Milestone 18: Native AST v2 Semantic Identity
+
+- [x] **18A:** [Versioned semantic normalization, content fingerprints, and feature extraction](docs/semantic-identity.md).
+- [ ] **18B:** Scene similarity, bounded candidate generation, and duplicate-aware correspondence.
+
+---
+
 ## v2.1.0: Production & Ecosystem Automation
 
 - [ ] **MCP**: Streaming scene-level resource subscriptions (`notifications/resources/updated`) and multi-tenant OAuth 2.1 / bearer-token middleware for `streamable-http`.
