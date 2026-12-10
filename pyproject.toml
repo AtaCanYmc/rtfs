@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "pyrtfs"
 version = "0.1.14"
-description = "Multi-Source Movie & TV Script CLI + Python SDK"
+description = "Parse, convert, and compare screenplays with a typed AST, Python SDK, CLI, and MCP server"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "AGPL-3.0-or-later"
@@ -80,7 +80,9 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/AtaCanYmc/rtfs"
+Homepage = "https://atacanymc.github.io/rtfs/"
+Documentation = "https://github.com/AtaCanYmc/rtfs/tree/main/docs"
+Playground = "https://atacanymc.github.io/rtfs/playground.html"
 Repository = "https://github.com/AtaCanYmc/rtfs"
 Issues = "https://github.com/AtaCanYmc/rtfs/issues"
 Changelog = "https://github.com/AtaCanYmc/rtfs/blob/main/CHANGELOG.md"

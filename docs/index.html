@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>rtfs: Read The F***ing Script | Screenplay CLI, SDK &amp; MCP Server</title>
-  <meta name="description" content="Open-source multi-source movie &amp; TV screenplay fetcher, PyMuPDF x0-coordinate AST parser, Final Draft (.fdx) / Fountain exporter, and token-efficient FastMCP server." />
+  <title>rtfs | Screenplay Parsing &amp; Revision Analysis</title>
+  <meta name="description" content="Parse screenplays into typed scene and dialogue data, convert formats, and compare revisions. Try rtfs in your browser or use the CLI and Python SDK." />
   <link rel="canonical" href="https://atacanymc.github.io/rtfs/" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="manifest" href="site.webmanifest" />
@@ -13,16 +13,16 @@
   <!-- Open Graph & Twitter Card -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="rtfs" />
-  <meta property="og:title" content="rtfs: Read The F***ing Script | Screenplay CLI, SDK &amp; MCP Server" />
-  <meta property="og:description" content="Open-source multi-source movie &amp; TV screenplay fetcher, PyMuPDF x0-coordinate AST parser, Final Draft (.fdx) / Fountain exporter, and token-efficient FastMCP server." />
+  <meta property="og:title" content="rtfs | Screenplay Parsing &amp; Revision Analysis" />
+  <meta property="og:description" content="Parse screenplays into typed scene and dialogue data, convert formats, and compare revisions. Try rtfs in your browser or use the CLI and Python SDK." />
   <meta property="og:url" content="https://atacanymc.github.io/rtfs/" />
   <meta property="og:image" content="https://atacanymc.github.io/rtfs/social-preview.png" />
   <meta property="og:image:width" content="1280" />
   <meta property="og:image:height" content="640" />
-  <meta property="og:image:alt" content="rtfs — Multi-Source Screenplay CLI, Python SDK &amp; FastMCP Server" />
+  <meta property="og:image:alt" content="rtfs screenplay engine showing a Fountain dialogue edit and its revision report" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="rtfs: Read The F***ing Script | Screenplay CLI, SDK &amp; MCP Server" />
-  <meta name="twitter:description" content="Open-source multi-source movie &amp; TV screenplay fetcher, PyMuPDF x0-coordinate AST parser, Final Draft (.fdx) / Fountain exporter, and token-efficient FastMCP server." />
+  <meta name="twitter:title" content="rtfs | Screenplay Parsing &amp; Revision Analysis" />
+  <meta name="twitter:description" content="Parse screenplays into typed scene and dialogue data, convert formats, and compare revisions. Try rtfs in your browser or use the CLI and Python SDK." />
   <meta name="twitter:image" content="https://atacanymc.github.io/rtfs/social-preview.png" />
 
   <!-- Structured Data (JSON-LD) -->
@@ -32,7 +32,7 @@
       "@type": "SoftwareApplication",
       "name": "rtfs",
       "alternateName": "pyrtfs",
-      "description": "Multi-source movie and TV screenplay CLI, Python SDK, and FastMCP server with PyMuPDF x0-coordinate AST parsing and Final Draft (.fdx) / Fountain export.",
+      "description": "Open-source engine for parsing, converting, and comparing screenplays through the CLI, Python SDK, FastMCP, and HTTP.",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "macOS, Linux, Windows",
       "programmingLanguage": "Python",
@@ -426,13 +426,15 @@
 
           <!-- Monumental Editorial Headline (Roman per Hallmark Gate 38a) -->
           <h1 class="font-serif text-[3.4rem] sm:text-[5.25rem] lg:text-[6.5rem] leading-[0.98] tracking-[-0.02em] text-ivory mb-7">
-            Read the script.<br />
-            <span class="text-amberCinema">Parse the craft.</span>
+            Turn screenplays into<br class="hidden sm:block" />
+            <span class="text-amberCinema">structured data.</span>
           </h1>
 
           <!-- Concise Technical Subtitle -->
           <p class="text-base sm:text-lg text-slateMuted max-w-2xl leading-relaxed mb-10 font-light">
-            <span class="font-mono text-ivory text-sm">rtfs</span> searches, fetches, caches, and parses movie &amp; TV screenplays across IMSDb, Script Slug, TV Writing, and transcripts, transforming PDFs via <span class="text-ivory/90">PyMuPDF x0-clustering</span> (including dual-column dialogue), HTML, and Final Draft <span class="font-mono text-xs text-amberCinema">.fdx</span> into a single canonical AST for terminals, Python SDKs, and AI agents via FastMCP.
+            Parse Fountain, Final Draft, and PDF into scenes, action, and dialogue.
+            Convert formats, export a corpus, or inspect what changed between drafts.
+            Use rtfs in your browser, from the command line, or in Python.
           </p>
 
           <!-- Interactive Quick-Install Bar -->
@@ -464,19 +466,17 @@
             </div>
           </div>
 
-          <!-- Primary & Secondary CTAs -->
           <div class="flex flex-wrap items-center gap-3.5">
-            <a href="#downloads" class="inline-flex items-center gap-2.5 px-5 py-3 rounded-md bg-ivory text-obsidian hover:bg-white font-medium text-sm transition-colors whitespace-nowrap">
-              <span>Download &amp; Configure</span>
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16"/>
-              </svg>
+            <a href="playground.html" class="inline-flex items-center gap-2.5 px-5 py-3 rounded-md bg-ivory text-obsidian font-medium text-sm transition-colors hover:opacity-85 focus-visible:outline focus-visible:outline-2">
+              Try the browser playground
             </a>
-            <a href="#playground" class="inline-flex items-center gap-2.5 px-5 py-3 rounded-md border border-hairline-strong bg-charcoal/70 hover:bg-elevated text-ivory font-medium text-sm transition-colors whitespace-nowrap">
-              <span>Explore Live AST</span>
-              <span class="font-mono text-xs text-slateMuted" aria-hidden="true">-&gt;</span>
+            <a href="#semantic-revision" class="inline-flex items-center gap-2.5 px-5 py-3 rounded-md border border-hairline-strong bg-charcoal/70 hover:bg-elevated text-ivory font-medium text-sm transition-colors focus-visible:outline focus-visible:outline-2">
+              See a draft comparison
             </a>
           </div>
+          <p class="mt-4 text-sm text-slateMuted">
+            Text formats are parsed on your device. PDF parsing uses a configured backend.
+          </p>
         </div>
 
         <!-- Bottom Hero Telemetry Strip -->
@@ -487,7 +487,7 @@
           </div>
           <div>
             <div class="text-slateMuted text-[10px] uppercase tracking-widest mb-1">Parsers</div>
-            <div class="text-ivory">PyMuPDF x0 + Dual-Column · HTML · Final Draft .fdx</div>
+            <div class="text-ivory">PDF · Fountain · Final Draft · HTML · transcripts</div>
           </div>
           <div>
             <div class="text-slateMuted text-[10px] uppercase tracking-widest mb-1">Cache Protocol</div>
@@ -495,7 +495,7 @@
           </div>
           <div>
             <div class="text-slateMuted text-[10px] uppercase tracking-widest mb-1">AI Integration</div>
-            <div class="text-ivory">FastMCP <span class="text-amberCinema">5 Token-Efficient Tools</span></div>
+            <div class="text-ivory">FastMCP tools, resources, and prompts</div>
           </div>
         </div>
       </div>
@@ -678,7 +678,7 @@
         <div class="mb-12 reveal">
           <div class="font-mono text-[11px] uppercase tracking-[0.16em] text-vermilion mb-2.5">SCENE 04 // ARCHITECTURE</div>
           <h2 class="font-serif text-4xl sm:text-5xl text-ivory tracking-tight max-w-2xl">
-            Decoupled by design. <span class="text-amberCinema">Zero lock-in.</span>
+            How rtfs <span class="text-amberCinema">handles a script</span>
           </h2>
         </div>
 
@@ -782,11 +782,16 @@
               <p class="text-sm text-slateMuted leading-relaxed">
                 Compare native AST v2 drafts to see changes to scenes, dialogue, formatting, and order.
                 Supply validated identity snapshots to trace retained identities and confirmed scene splits
-                or merges. Ambiguous matches remain explicit in the report.
+                or merges. Ambiguous matches remain explicit in the report. The Python compiler can
+                turn a validated revision pair into a typed patch with dependencies and preconditions.
               </p>
               <a href="https://github.com/AtaCanYmc/rtfs/blob/main/docs/semantic-revision.md"
                  class="inline-flex mt-4 text-sm font-medium text-amberCinema underline underline-offset-4 hover:text-ivory focus-visible:outline focus-visible:outline-2">
-                Semantic diff guide and Fountain example
+                Revision guide and Fountain example
+              </a>
+              <a href="https://github.com/AtaCanYmc/rtfs/blob/main/benchmarks/patch/example-patch.json"
+                 class="block mt-2 text-sm font-medium text-slateMuted underline underline-offset-4 hover:text-ivory focus-visible:outline focus-visible:outline-2">
+                Inspect the generated patch JSON
               </a>
             </div>
             <pre class="min-w-0 overflow-x-auto p-4 rounded border border-hairline bg-obsidian text-xs leading-relaxed text-ivory"><code>from rtfs import parse_file_v2
@@ -830,7 +835,7 @@ print(report.model_dump_json(indent=2))</code></pre>
           <div>
             <div class="font-mono text-[11px] uppercase tracking-[0.16em] text-vermilion mb-2.5">SCENE 05 // RELEASE &amp; DOWNLOAD HUB</div>
             <h2 class="font-serif text-4xl sm:text-5xl text-ivory tracking-tight">
-              Configure your stack. <span class="text-amberCinema">Ship immediately.</span>
+              Install <span class="text-amberCinema">rtfs</span>
             </h2>
           </div>
           <div id="gh-sync-status" class="inline-flex items-center gap-2 px-3 py-1.5 rounded border border-hairline bg-charcoal font-mono text-[11px] text-slateMuted">
@@ -888,7 +893,7 @@ print(report.model_dump_json(indent=2))</code></pre>
                         <span class="text-sm font-medium text-ivory">MCP Server <code class="font-mono text-xs text-vermilion ml-1">pyrtfs[mcp]</code></span>
                         <span class="font-mono text-[10px] text-slateMuted">FastMCP</span>
                       </div>
-                      <p class="text-xs text-slateMuted mt-0.5">Exposes 5 token-efficient screenplay tools for Claude Desktop, Cursor &amp; Claude Code.</p>
+                      <p class="text-xs text-slateMuted mt-0.5">Connects screenplay tools and resources to MCP clients such as Claude Desktop and Cursor.</p>
                     </div>
                   </label>
 

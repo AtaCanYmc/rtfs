@@ -1,7 +1,7 @@
 <div align="center">
   <img src="assets/logo.svg" alt="rtfs logo" width="140" height="140" />
   <h1>rtfs</h1>
-  <p><strong>Read The F***ing Script: Multi-Source Screenplay CLI, Python SDK &amp; FastMCP Server</strong></p>
+  <p><strong>An open-source engine for screenplay parsing, export, and revision analysis</strong></p>
 
 [![CI](https://github.com/AtaCanYmc/rtfs/actions/workflows/ci.yml/badge.svg)](https://github.com/AtaCanYmc/rtfs/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/AtaCanYmc/rtfs/graph/badge.svg)](https://codecov.io/gh/AtaCanYmc/rtfs)
@@ -15,9 +15,17 @@
 [![rtfs - Parse movie & TV screenplays into a typed AST + MCP server | Product Hunt](https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1346351&theme=light&t=1796580156445)](https://www.producthunt.com/products/rtfs?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-rtfs)
 </div>
 
-`rtfs` is an asynchronous Python 3.11+ CLI, SDK, FastMCP server, and optional HTTP API that queries multiple screenplay archives, parses PDF, FDX, Fountain, and HTML layouts into a typed Pydantic v2 Abstract Syntax Tree, and exports to JSON, streaming JSONL, Fountain, Final Draft (`.fdx`), or character-normalized dialogue analytics.
+`rtfs` turns PDF, Final Draft, Fountain, HTML, and text transcripts into typed scene, action, and dialogue data. Use it to build a screenplay corpus, convert a script, or inspect changes between drafts. The engine is available through a CLI, Python SDK, FastMCP server, and optional HTTP API.
 
-Interactive Showcase & Release Hub: [https://atacanymc.github.io/rtfs/](https://atacanymc.github.io/rtfs/) | Live WASM Playground: [https://atacanymc.github.io/rtfs/playground.html](https://atacanymc.github.io/rtfs/playground.html)
+[Try the browser playground](https://atacanymc.github.io/rtfs/playground.html) · [Install locally](#quick-start) · [Read the revision guide](docs/semantic-revision.md)
+
+| Workflow | Start here |
+| :--- | :--- |
+| Parse or convert a local script | Inspect the AST in the [browser playground](https://atacanymc.github.io/rtfs/playground.html), then use the [CLI](docs/guides/cli-and-mcp.md) for local files and batches. |
+| Review a rewrite | Run the [Fountain revision example](docs/semantic-revision.md#fountain-example) to see scene reordering, dialogue edits, and unresolved split evidence. |
+| Build an agent or data pipeline | Start with [FastMCP tools and resources](docs/guides/cli-and-mcp.md) or [stream scene records as JSONL](docs/guides/recipes.md#1-stream-jsonl-corpora-for-ml--nlp-pipelines). |
+
+The browser playground parses supported text formats on your device. PDF parsing in the playground uses a separately configured `rtfs serve` backend.
 
 ## Launch Video
 

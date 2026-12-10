@@ -1,6 +1,6 @@
 # rtfs (pyrtfs)
 
-> Multi-source movie and TV screenplay CLI, Python SDK, and FastMCP server with PyMuPDF x0-coordinate AST parsing and Final Draft (.fdx) / Fountain export.
+> Open-source screenplay parsing, format conversion, and revision analysis through a CLI, Python SDK, FastMCP server, and optional HTTP API.
 
 ## Core Capabilities
 - **Search & Fetch**: Parallel search across IMSDb, ScriptSlug, TVWriting, and SubsLikeScript with RapidFuzz ranking.
@@ -9,6 +9,8 @@
 - **MCP Server**: Progressive-disclosure FastMCP server (`rtfs mcp`) with 16 tools (including `compare_filmography`, `find_recurring_motifs`, `sample_coverage`), 6 resources, 5 Jinja2 prompts, `allowed_roots` sandboxing, `--read-only` hosted-demo mode, OpenTelemetry spans, and `stdio`/`sse`/`streamable-http` transports.
 - **HTTP API**: Optional FastAPI service (`rtfs serve`) with API-key auth, rate limiting, and Prometheus metrics.
 - **Security**: SSRF protection, host allowlists, DNS resolution pinning, and XXE-hardened XML parsing.
+
+- **Revision analysis**: Compare native AST v2 drafts with `rtfs.core.revision.semantic_diff`. Validated identity snapshots add persistent identity and lineage evidence. Compile typed patch intentions with `compile_semantic_patch`. Transactional patch application is planned for Milestone 19C.
 
 ## Installation & Optional Extras
 - `pip install pyrtfs` (or `pip install "pyrtfs[all]"`)
@@ -28,6 +30,7 @@
 
 ## Documentation
 - [Documentation Hub](https://github.com/AtaCanYmc/rtfs/blob/main/docs/README.md)
+- [Semantic Revision Guide](https://github.com/AtaCanYmc/rtfs/blob/main/docs/semantic-revision.md)
 - [Core Architecture](https://github.com/AtaCanYmc/rtfs/blob/main/docs/guides/core.md)
 - [Parsers](https://github.com/AtaCanYmc/rtfs/blob/main/docs/guides/parsers.md)
 - [OCR & Scanned PDFs](https://github.com/AtaCanYmc/rtfs/blob/main/docs/guides/ocr.md)
