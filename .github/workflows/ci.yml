@@ -102,7 +102,7 @@ jobs:
           uv run --no-sync rtfs benchmark compare benchmarks/baselines/corpus-v4/ast-v2-native-only.json bench-v2-native.json --max-drop 0.02
 
       - name: Upload benchmark artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: benchmark-reports
@@ -131,7 +131,7 @@ jobs:
 
       - name: Upload identity quality reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: identity-benchmark-reports
           path: build/identity/
