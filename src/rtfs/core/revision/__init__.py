@@ -22,11 +22,15 @@ from .models import (
     Unchanged,
 )
 from .patch import (
+    PatchApplyError,
+    PatchApplyResult,
     PatchCompilationError,
+    PatchConflict,
     PatchLimits,
     PatchOperation,
     PatchValidationError,
     SemanticPatch,
+    apply_semantic_patch,
     compile_semantic_patch,
     dump_semantic_patch,
     load_semantic_patch,
@@ -34,11 +38,15 @@ from .patch import (
 )
 
 __all__ = [
+    "PatchApplyError",
+    "PatchApplyResult",
     "PatchCompilationError",
+    "PatchConflict",
     "PatchLimits",
     "PatchOperation",
     "PatchValidationError",
     "SemanticPatch",
+    "apply_semantic_patch",
     "compile_semantic_patch",
     "dump_semantic_patch",
     "load_semantic_patch",

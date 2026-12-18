@@ -194,7 +194,7 @@ The forced candidate budget left 200 unresolved occurrences and emitted no chang
 
 ## Semantic patch compilation (Milestone 19B)
 
-`rtfs.core.revision.compile_semantic_patch()` turns an exact pair of native AST v2 drafts and finalized identity snapshots into typed change intentions. The [patch schema](schema.semantic-patch.v1.json) covers the version-1 wire structure. Static validation proves the representation, operation graph, and optionally the supplied endpoint bindings. It does not prove successful application. Milestone 19C will enforce runtime preconditions in a transaction.
+`rtfs.core.revision.compile_semantic_patch()` turns an exact pair of native AST v2 drafts and finalized identity snapshots into typed change intentions. The [patch schema](schema.semantic-patch.v1.json) covers the version-1 wire structure. Static validation proves the representation, operation graph, and optionally the supplied endpoint bindings. It does not prove successful application. [Milestone 19C](#semantic-patch-application-milestone-19c) enforces runtime preconditions in a transaction.
 
 ### Reproduction contract
 
@@ -309,3 +309,57 @@ For the 500-scene workload, median and p95 phase times were measured separately.
 | Strict JSON decoding | 117.82 | 119.51 |
 
 The benchmark JSON includes phase results for every workload. CI uses no machine-specific latency threshold.
+
+## Semantic patch application (Milestone 19C)
+
+`rtfs.core.revision.apply_semantic_patch(patch, document, snapshot=...)` applies a patch to its source revision. It returns a `PatchApplyResult` or raises an error; it never returns a partial result and never mutates the patch, document or snapshot.
+
+```python
+from rtfs.core.revision import PatchApplyError, apply_semantic_patch
+
+try:
+    result = apply_semantic_patch(patch, a, snapshot=source)
+except PatchApplyError as error:
+    for conflict in error.conflicts:
+        print(conflict.code, conflict.logical_id, conflict.message)
+else:
+    assert result.status == "applied"
+    revised = result.document  # ScriptDocumentV2 equivalent to `b`
+```
+
+### Steps
+
+1. **Static validation.** The patch must pass `validate_semantic_patch` under the supplied `PatchLimits`. The snapshot must validate against the document. Failures raise `PatchValidationError`.
+2. **Source binding.** The snapshot's lineage and the document's projected endpoint are compared with the patch header. An exact match with the target endpoint returns status `already_applied` and the input document unchanged, so re-applying a patch is idempotent. Anything other than an exact match with the source endpoint raises `PatchApplyError` with code `source_mismatch`.
+3. **Ordered execution.** Operations run in their dependency order against a private intermediate state. Each operation checks its `source-and-ordered-intermediate` preconditions before it writes: live node kind, subtype, parent and value digest, insertion parents, live sibling anchors, absent inserted identities, and the exact membership of removed, transformed and reordered collections. A failed check raises code `conflict` with the operation ID.
+4. **Postcondition.** The intermediate logical identity tree, metadata digest and patch semantic digest must equal the target endpoint. Otherwise the error code is `postcondition_failed`.
+5. **Materialization.** The state is rebuilt as a `ScriptDocumentV2`. The result must pass `validate_ast_v2`, and every node and the metadata must project back to the target digests. Otherwise the error code is `unrepresentable`.
+
+### Conflicts
+
+`PatchApplyError.conflicts` is a tuple of `PatchConflict` records with a `code`, a `message`, and, where known, the `operation_id` and `logical_id`. A `source_mismatch` compares the supplied revision with the patch source node by node:
+
+| Code | Meaning |
+| --- | --- |
+| `lineage_mismatch` | The snapshot belongs to another lineage. |
+| `metadata_mismatch` | Document metadata differs. |
+| `missing_node` | A source identity is absent. |
+| `unexpected_node` | The revision has an identity the source does not. |
+| `type_mismatch` | Node kind or subtype differs. |
+| `moved_node` | Node parent or sibling position differs. |
+| `value_mismatch` | Node value differs. |
+| `revision_mismatch` | The revision is semantically equal to the source but is not the exact bound revision. |
+
+Operation conflicts reuse these codes, plus `anchor_missing` and `membership_mismatch`. Policy 1 requires the exact source, so operation conflicts indicate a patch whose operations disagree with its own endpoints. They are a defense in depth rather than a merge mechanism. Applying a patch to a drifted revision is refused instead of rebased.
+
+### Result document
+
+The result reproduces the target's strict semantic projection and logical identity tree. It does not reproduce parser provenance:
+
+- Retained nodes keep their AST `id`. Inserted nodes receive deterministic IDs of the form `rtfs-<logical identity digest prefix>`, extended on collision.
+- Source spans, PDF coordinates and other positional provenance are dropped, because they describe the source text, not the revised document.
+- Scene numbers are renumbered by position. Metadata `source`, `format` and `url` are copied from the input document.
+- Ordered dialogue also fills the legacy `parentheticals` and `lines` summaries. Dual-dialogue turns are marked `dual`.
+- Legacy dialogue cannot place a parenthetical after a line or hold styled segments; such a target raises `unrepresentable`.
+
+`PatchApplyResult.nodes` is the target logical identity tree, and `element_ids` maps each logical identity to the AST `id` it received. The result does not include an identity snapshot. To continue the lineage, advance the identity engine from the source snapshot to the result document.

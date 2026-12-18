@@ -1,5 +1,6 @@
-"""Typed semantic patch contract and compiler for native AST v2."""
+"""Typed semantic patch contract, compiler and transactional apply for native AST v2."""
 
+from .apply import PatchApplyError, PatchApplyResult, PatchConflict, apply_semantic_patch
 from .compiler import compile_semantic_patch
 from .models import (
     Anchor,
@@ -30,7 +31,10 @@ __all__ = [
     "NodePayload",
     "NodeState",
     "Order",
+    "PatchApplyError",
+    "PatchApplyResult",
     "PatchCompilationError",
+    "PatchConflict",
     "PatchLimits",
     "PatchOperation",
     "PatchValidationError",
@@ -38,6 +42,7 @@ __all__ = [
     "Replace",
     "SemanticPatch",
     "Transform",
+    "apply_semantic_patch",
     "compile_semantic_patch",
     "dump_semantic_patch",
     "load_semantic_patch",
