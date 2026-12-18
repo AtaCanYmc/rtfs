@@ -54,12 +54,25 @@ app = create_app(cache_url="memory://")
 | `GET` | `/stats` | `query_or_url`, `source=all` | Computes scene, dialogue/action, and normalized character statistics. |
 | `POST` | `/v2/parse` | `content`, `content_type`, optional `title` | Parses inline content into an AST v2 document and returns parser diagnostics. |
 | `POST` | `/v2/convert` | Same fields as `/v2/parse`, plus `target_format` and optional `strict` | Returns the converted script and any export losses. |
+| `POST` | `/v2/diff` | `before`, `after`, optional `before_snapshot` and `after_snapshot` | Semantic diff report. Identity mode when both snapshots are supplied. |
+| `POST` | `/v2/identity/init` | `document`, `lineage_id`, `revision_id` | Starts a lineage and returns its identity `snapshot`. |
+| `POST` | `/v2/identity/advance` | `snapshot`, `before`, `after`, `revision_id`, optional `decisions` | Advances the lineage, or returns status `pending` with the decisions it needs. |
+| `POST` | `/v2/patch` | `before`, `after`, `before_snapshot`, `after_snapshot` | Compiles a semantic `patch`. |
+| `POST` | `/v2/patch/apply` | `patch`, `document`, `snapshot`, optional `target_format` and `strict` | Applies the patch to its exact source revision and returns the revised document. |
 
 ### Parse and convert inline scripts
 
 Both endpoints take a JSON body with `content` and a `content_type` of `fountain`, `fdx`, `html`, or `text`. The optional `title` defaults to `Untitled`. The server parses the supplied text directly without contacting screenplay providers. Both routes follow the API's configured authentication and rate limit.
 
 `/v2/parse` returns `document`, `diagnostics`, and parser metadata, including `native_v2`. `/v2/convert` accepts `target_format` values `json`, `fountain`, `fdx`, and `txt`. It returns `content`, `format`, `media_type`, `schema_version`, and `losses`. Set `strict: true` to reject unsupported semantic data when exporting Fountain, FDX, or plain text. A strict export rejection returns HTTP `422` with `detail.error` and `detail.losses`.
+
+### Semantic revision
+
+The revision endpoints share the [semantic revision pipeline](../semantic-revision.md#revision-surfaces-milestone-19d) with the CLI and MCP server. Documents are AST v2 JSON objects, such as the `document` field of a `/v2/parse` response. Snapshots and patches are the JSON objects these endpoints return; send them back unchanged. A snapshot binds the exact document it was created for, so keep each document as returned and do not re-parse it.
+
+A typical flow parses two drafts, calls `/v2/identity/init` on the first, `/v2/identity/advance` to the second, then `/v2/patch`. `/v2/patch/apply` returns `status` (`applied` or `already_applied`), `patch_id`, the revision IDs, `format`, `content`, `losses`, and `element_ids`.
+
+Failures return a structured `detail` with `status`, `code`, and `error`. A revision that is not the patch's exact source returns HTTP `409` with `detail.status` `conflict` and a `detail.conflicts` list. Invalid documents, snapshots, patches, and strict export losses return HTTP `422`.
 
 ## Docker & GHCR Deployment
 
@@ -86,13 +99,15 @@ docker run -d -p 8000:8000 -e RTFS_CACHE_URL=memory:// ghcr.io/atacanymc/rtfs:la
 | `200 OK` | JSON payload (`list[SearchResult]`, `ScriptDocument`, or `ScriptStats`). |
 | `401 Unauthorized` | Missing or invalid API key when `RTFS_API_KEYS` is configured. |
 | `404 Not Found` | Returned by `/parse` and `/stats` when no matching script is found (`LookupError`). |
+| `409 Conflict` | Returned by `/v2/patch/apply` when the document is not the patch's source revision. |
+| `422 Unprocessable Entity` | Invalid v2 input, snapshot or patch, or a strict export loss. |
 | `429 Too Many Requests` | Client exceeded `RTFS_RATE_LIMIT` requests per minute. |
 
 Clients can send `X-API-Key` or `Authorization: Bearer <key>`. Both headers share the same quota for a given key. Each configured key has its own quota. With authentication disabled, the quota is per client IP. Quotas are tracked in memory by each server process.
 
 ## Bruno API Collection
 
-The [Bruno collection](../../bruno/bruno.json) checks health, public metrics, search, parse, stats, and both inline v2 endpoints. The provider-backed `/search`, `/parse`, and `/stats` checks require access to the configured providers or a populated cache.
+The [Bruno collection](../../bruno/bruno.json) checks health, public metrics, search, parse, stats, both inline v2 endpoints, and the revision flow. The provider-backed `/search`, `/parse`, and `/stats` checks require access to the configured providers or a populated cache.
 
 1. Start the server with `rtfs serve --host 127.0.0.1 --port 8000`.
 2. Open the `bruno/` folder and select the `local` environment.
@@ -106,6 +121,15 @@ The v2 requests include a Fountain scene in the request body. They check the nat
 ```bash
 cd bruno
 npx @usebruno/cli run v2-parse.bru v2-convert.bru --env local
+```
+
+### Run the revision flow
+
+The [revision folder](../../bruno/revision) runs seven chained requests on the Gallery example: parse both drafts, start and advance the identity lineage, diff, compile the patch, and apply it as strict Fountain. Each request stores its result in a runtime variable for the next one. It needs no providers.
+
+```bash
+cd bruno
+npx @usebruno/cli run revision --env local
 ```
 
 ### Authentication and rate limit checks

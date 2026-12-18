@@ -1,0 +1,33 @@
+meta {
+  name: Revision 1: Parse Before Draft
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/v2/parse
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  X-API-Key: {{apiKey}}
+}
+
+body:json {
+  {
+    "content": "INT. HALL - DAY\n\nThe freight elevator groans behind painted doors.\nA leather trunk waits beneath a brass lamp.\nThe hall clock ticks against the oak panelling.\n\nINT. KITCHEN - DAY\n\nThe silver kettle rolls slowly across the stove.\nThe china cabinet rattles beside the copper sink.\n\nALICE\nCarry the silver lantern quietly upstairs.\n",
+    "content_type": "fountain",
+    "title": "Gallery"
+  }
+}
+
+script:post-response {
+  bru.setVar("revBefore", JSON.stringify(res.body.document));
+}
+
+assert {
+  res.status: eq 200
+  res.body.native_v2: eq true
+}

@@ -418,4 +418,33 @@ Machine results go to stdout as JSON and diagnostics go to stderr. With `--repor
 | 4 | Invalid snapshot or incompatible document, revision, lineage or matching policy. |
 | 5 | Identity benchmark regression or hard-integrity failure. |
 
+## Semantic revision CLI
+
+The revise group diffs revisions, compiles semantic patches and applies them. Inputs are the same files as the identity group, and snapshots come from `rtfs identity init` and `advance`. See the [semantic revision guide](../semantic-revision.md#revision-surfaces-milestone-19d).
+
+| Command | Arguments |
+| --- | --- |
+| `rtfs revise diff` | `BASE TARGET [--before-snapshot FILE --after-snapshot FILE]` |
+| `rtfs revise compile` | `BASE TARGET --before-snapshot FILE --after-snapshot FILE -o PATCH [--force]` |
+| `rtfs revise apply` | `PATCH DOCUMENT --snapshot FILE -o OUTPUT [-f json\|fountain\|fdx\|txt] [--strict] [--force]` |
+
+```bash
+rtfs identity init draft-a.fountain --lineage pilot --revision a -o a.json
+rtfs identity advance a.json draft-a.fountain draft-b.fountain --revision b -o b.json
+rtfs revise compile draft-a.fountain draft-b.fountain --before-snapshot a.json --after-snapshot b.json -o a-to-b.patch.json
+rtfs revise apply a-to-b.patch.json draft-a.fountain --snapshot a.json -o draft-b.rebuilt.fountain -f fountain
+```
+
+Results go to stdout as JSON. `compile` and `apply` publish their output atomically and protect existing files and inputs unless `--force` is supplied. Applying to a document that is already the patch target succeeds with status `already_applied`.
+
+| Exit code | Meaning |
+| ---: | --- |
+| 0 | Operation completed. |
+| 2 | Invalid arguments, document, patch, format or output path. |
+| 4 | Invalid snapshot, or a snapshot that does not bind the supplied document. |
+| 6 | The document is not the patch's exact source revision. The JSON lists `conflicts`. |
+| 7 | `--strict` rejected a lossy Fountain, FDX or TXT rendering. The JSON lists `losses`. |
+
+The MCP server exposes the same pipeline as `diff_v2`, `identity_init_v2`, `identity_advance_v2`, `compile_patch_v2` and `apply_patch_v2`. They take AST v2 JSON documents, snapshots and patches as JSON strings or objects. They never touch the filesystem, so `--read-only` keeps them. Failures are returned as `{"status", "code", "error"}` objects, with `conflicts` for a mismatched revision, instead of raising.
+
 [Python SDK](identity-sdk.md) · [Identity benchmarks](../identity-benchmark.md)

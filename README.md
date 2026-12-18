@@ -372,6 +372,7 @@ rtfs/
 | `rtfs benchmark run` | `--ast-version 1\|2` | `1` | Run offline benchmark corpus (`--require-native`, `--output`, `--markdown`). |
 | `rtfs benchmark compare` | `<base> <curr> --max-drop` | `0.02` | Compare benchmark reports with strict corpus/AST/fixture compatibility checks. |
 | `rtfs identity` | `fingerprint\|match\|init\|advance\|validate\|benchmark` | JSON | Compare native AST v2 content and persist revision identities. See the [identity CLI reference](docs/guides/cli-and-mcp.md#semantic-identity-cli). |
+| `rtfs revise` | `diff\|compile\|apply` | JSON | Diff revisions, compile semantic patches, and apply them to their exact source. See the [revision CLI reference](docs/guides/cli-and-mcp.md#semantic-revision-cli). |
 | `rtfs patch` | `<a_path> <b_path> --color` | `Blue` | Generate a Final Draft revision-color (`Blue\|Pink\|Yellow\|Green`) `ScreenplayPatch` JSON. |
 | `rtfs get` | `<query_or_url>` | Required | Title query string or direct script URL. |
 | `rtfs get` | `--format`, `-f` | `fountain` | Output format: `json`, `jsonl`, `fountain`, `txt`, `fdx`. |
@@ -458,6 +459,17 @@ rtfs identity validate b.json draft-b.fdx --revision b
 ```
 
 Ambiguous or budget-unresolved revisions return pending decisions without publishing a snapshot. See the [public SDK](docs/guides/identity-sdk.md), [CLI reference](docs/guides/cli-and-mcp.md#semantic-identity-cli), and [independent identity benchmark](docs/identity-benchmark.md).
+
+### Semantic revision
+
+Compile the change between two identified revisions into a semantic patch, then apply it to its exact source revision, all or nothing. A drifted revision is refused with a list of conflicts.
+
+```bash
+rtfs revise compile draft-a.fountain draft-b.fdx --before-snapshot a.json --after-snapshot b.json -o a-to-b.patch.json
+rtfs revise apply a-to-b.patch.json draft-a.fountain --snapshot a.json -o draft-b.json
+```
+
+The same pipeline is available from Python (`rtfs.core.revision`), the MCP tools `diff_v2`, `compile_patch_v2` and `apply_patch_v2`, and the `/v2/diff`, `/v2/identity/*` and `/v2/patch` HTTP endpoints. See the [semantic revision guide](docs/semantic-revision.md).
 
 ### AST v1 Async SDK (Frozen Backward-Compatible API)
 

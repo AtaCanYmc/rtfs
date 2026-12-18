@@ -1,0 +1,35 @@
+meta {
+  name: Revision 6: Compile Semantic Patch
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/v2/patch
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  X-API-Key: {{apiKey}}
+}
+
+body:json {
+  {
+    "before": {{revBefore}},
+    "after": {{revAfter}},
+    "before_snapshot": {{revSnapshotA}},
+    "after_snapshot": {{revSnapshotB}}
+  }
+}
+
+script:post-response {
+  bru.setVar("revPatch", JSON.stringify(res.body.patch));
+}
+
+assert {
+  res.status: eq 200
+  res.body.status: eq compiled
+  res.body.target_revision_id: eq B
+}

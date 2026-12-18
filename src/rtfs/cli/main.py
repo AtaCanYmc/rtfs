@@ -15,6 +15,7 @@ from rtfs.cli.formatting import (
     build_stats_tables,
 )
 from rtfs.cli.identity import identity_app
+from rtfs.cli.revise import revise_app
 from rtfs.core.client import VALID_EXPORT_FORMATS, RTFSClient, render_document
 
 app = typer.Typer(
@@ -29,6 +30,7 @@ cache_app = typer.Typer(
 )
 app.add_typer(cache_app, name="cache")
 app.add_typer(identity_app, name="identity")
+app.add_typer(revise_app, name="revise")
 
 console = Console()
 err_console = Console(stderr=True)

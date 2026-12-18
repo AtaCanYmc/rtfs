@@ -1,0 +1,31 @@
+meta {
+  name: Revision 5: Semantic Diff
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/v2/diff
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  X-API-Key: {{apiKey}}
+}
+
+body:json {
+  {
+    "before": {{revBefore}},
+    "after": {{revAfter}},
+    "before_snapshot": {{revSnapshotA}},
+    "after_snapshot": {{revSnapshotB}}
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.mode: eq identity
+  res.body.status: eq complete
+}

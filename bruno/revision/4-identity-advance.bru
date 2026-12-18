@@ -1,0 +1,35 @@
+meta {
+  name: Revision 4: Advance Identity Lineage
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/v2/identity/advance
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  X-API-Key: {{apiKey}}
+}
+
+body:json {
+  {
+    "snapshot": {{revSnapshotA}},
+    "before": {{revBefore}},
+    "after": {{revAfter}},
+    "revision_id": "B"
+  }
+}
+
+script:post-response {
+  bru.setVar("revSnapshotB", JSON.stringify(res.body.snapshot));
+}
+
+assert {
+  res.status: eq 200
+  res.body.status: eq finalized
+  res.body.pending.length: eq 0
+}

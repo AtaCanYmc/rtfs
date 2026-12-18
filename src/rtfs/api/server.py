@@ -86,7 +86,22 @@ def _render_prometheus_metrics(
     return "\n".join(lines) + "\n"
 
 
-_KNOWN_METRIC_PATHS = frozenset({"/health", "/metrics", "/search", "/parse", "/stats"})
+_KNOWN_METRIC_PATHS = frozenset(
+    {
+        "/health",
+        "/metrics",
+        "/search",
+        "/parse",
+        "/stats",
+        "/v2/parse",
+        "/v2/convert",
+        "/v2/diff",
+        "/v2/identity/init",
+        "/v2/identity/advance",
+        "/v2/patch",
+        "/v2/patch/apply",
+    }
+)
 
 
 def _normalize_metric_path(path: str) -> str:
@@ -342,5 +357,113 @@ def create_app(
                 raise HTTPException(status_code=422, detail=str(exc)) from exc
             finally:
                 await agg.close()
+
+    # Semantic revision (Milestone 19D). Documents are AST v2 JSON objects (for example the
+    # "document" field of /v2/parse); snapshots and patches are the JSON these endpoints return.
+    JsonObject = dict[str, Any]
+
+    class DiffV2Request(BaseModel):
+        before: JsonObject
+        after: JsonObject
+        before_snapshot: JsonObject | None = None
+        after_snapshot: JsonObject | None = None
+
+    class IdentityInitRequest(BaseModel):
+        document: JsonObject
+        lineage_id: str = Field(..., min_length=1, max_length=128)
+        revision_id: str = Field(..., min_length=1, max_length=128)
+
+    class IdentityAdvanceRequest(BaseModel):
+        snapshot: JsonObject
+        before: JsonObject
+        after: JsonObject
+        revision_id: str = Field(..., min_length=1, max_length=128)
+        decisions: list[JsonObject] | None = None
+
+    class PatchCompileRequest(BaseModel):
+        before: JsonObject
+        after: JsonObject
+        before_snapshot: JsonObject
+        after_snapshot: JsonObject
+
+    class PatchApplyRequest(BaseModel):
+        patch: JsonObject
+        document: JsonObject
+        snapshot: JsonObject
+        target_format: str = Field(default="json", pattern="^(json|fountain|fdx|txt)$")
+        strict: bool = False
+
+    async def _revision(call: Any, *args: Any, **kwargs: Any) -> dict[str, Any]:
+        from rtfs.core.revision.pipeline import error_payload
+
+        async with concurrency_sem:
+            try:
+                result: dict[str, Any] = await asyncio.to_thread(call, *args, **kwargs)
+                return result
+            except ValueError as exc:
+                detail = error_payload(exc)
+                status = 409 if detail["status"] == "conflict" else 422
+                raise HTTPException(status_code=status, detail=detail) from exc
+
+    @app.post("/v2/diff")
+    async def diff_v2(req: DiffV2Request) -> dict[str, Any]:
+        from rtfs.core.revision import pipeline
+
+        return await _revision(
+            pipeline.diff,
+            req.before,
+            req.after,
+            before_snapshot=req.before_snapshot,
+            after_snapshot=req.after_snapshot,
+        )
+
+    @app.post("/v2/identity/init")
+    async def identity_init_v2(req: IdentityInitRequest) -> dict[str, Any]:
+        from rtfs.core.revision import pipeline
+
+        return await _revision(
+            pipeline.init_identity,
+            req.document,
+            lineage_id=req.lineage_id,
+            revision_id=req.revision_id,
+        )
+
+    @app.post("/v2/identity/advance")
+    async def identity_advance_v2(req: IdentityAdvanceRequest) -> dict[str, Any]:
+        from rtfs.core.revision import pipeline
+
+        return await _revision(
+            pipeline.advance_identity,
+            req.snapshot,
+            req.before,
+            req.after,
+            revision_id=req.revision_id,
+            decisions=req.decisions,
+        )
+
+    @app.post("/v2/patch")
+    async def compile_patch_v2(req: PatchCompileRequest) -> dict[str, Any]:
+        from rtfs.core.revision import pipeline
+
+        return await _revision(
+            pipeline.compile_patch,
+            req.before,
+            req.after,
+            before_snapshot=req.before_snapshot,
+            after_snapshot=req.after_snapshot,
+        )
+
+    @app.post("/v2/patch/apply")
+    async def apply_patch_v2(req: PatchApplyRequest) -> dict[str, Any]:
+        from rtfs.core.revision import pipeline
+
+        return await _revision(
+            pipeline.apply_patch,
+            req.patch,
+            req.document,
+            snapshot=req.snapshot,
+            target_format=req.target_format,
+            strict=req.strict,
+        )
 
     return app

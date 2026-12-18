@@ -576,6 +576,112 @@ def create_mcp_server(
         finally:
             await agg.close()
 
+    # Semantic revision tools (Milestone 19D). They take AST v2 JSON documents, identity
+    # snapshots and patches as JSON strings or objects, so none of them touch the filesystem.
+    async def _revision(call: Any, *args: Any, **kwargs: Any) -> dict[str, Any]:
+        import asyncio
+
+        from rtfs.core.revision.pipeline import error_payload
+
+        try:
+            result: dict[str, Any] = await asyncio.to_thread(call, *args, **kwargs)
+            return result
+        except ValueError as exc:
+            return error_payload(exc)
+
+    @mcp.tool()
+    async def diff_v2(
+        before: str | dict[str, Any],
+        after: str | dict[str, Any],
+        before_snapshot: str | dict[str, Any] | None = None,
+        after_snapshot: str | dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Semantic diff of two AST v2 JSON documents; pass both snapshots for identity mode.
+
+        Failures return {"status": ..., "code": ..., "error": ...} instead of raising.
+        """
+        from rtfs.core.revision import pipeline
+
+        return await _revision(
+            pipeline.diff,
+            before,
+            after,
+            before_snapshot=before_snapshot,
+            after_snapshot=after_snapshot,
+        )
+
+    @mcp.tool()
+    async def identity_init_v2(
+        document: str | dict[str, Any], lineage_id: str, revision_id: str
+    ) -> dict[str, Any]:
+        """Start an identity lineage for an AST v2 JSON document and return its snapshot."""
+        from rtfs.core.revision import pipeline
+
+        return await _revision(
+            pipeline.init_identity, document, lineage_id=lineage_id, revision_id=revision_id
+        )
+
+    @mcp.tool()
+    async def identity_advance_v2(
+        snapshot: str | dict[str, Any],
+        before: str | dict[str, Any],
+        after: str | dict[str, Any],
+        revision_id: str,
+        decisions: list[dict[str, Any]] | None = None,
+    ) -> dict[str, Any]:
+        """Advance a lineage from BEFORE to AFTER; status "pending" lists required decisions."""
+        from rtfs.core.revision import pipeline
+
+        return await _revision(
+            pipeline.advance_identity,
+            snapshot,
+            before,
+            after,
+            revision_id=revision_id,
+            decisions=decisions,
+        )
+
+    @mcp.tool()
+    async def compile_patch_v2(
+        before: str | dict[str, Any],
+        after: str | dict[str, Any],
+        before_snapshot: str | dict[str, Any],
+        after_snapshot: str | dict[str, Any],
+    ) -> dict[str, Any]:
+        """Compile a semantic patch between two documents with finalized identity snapshots."""
+        from rtfs.core.revision import pipeline
+
+        return await _revision(
+            pipeline.compile_patch,
+            before,
+            after,
+            before_snapshot=before_snapshot,
+            after_snapshot=after_snapshot,
+        )
+
+    @mcp.tool()
+    async def apply_patch_v2(
+        patch: str | dict[str, Any],
+        document: str | dict[str, Any],
+        snapshot: str | dict[str, Any],
+        target_format: Literal["json", "fountain", "fdx", "txt"] = "json",
+        strict: bool = False,
+    ) -> dict[str, Any]:
+        """Apply a semantic patch to its exact source revision, all or nothing.
+
+        Returns the revised document in target_format, or status "conflict" with conflicts.
+        """
+        from rtfs.core.revision import pipeline
+
+        return await _revision(
+            pipeline.apply_patch,
+            patch,
+            document,
+            snapshot=snapshot,
+            target_format=target_format,
+            strict=strict,
+        )
+
     @mcp.resource("rtfs://script/{source}/{slug}/fountain")
     async def script_fountain_resource(source: str, slug: str) -> str:
         """Full Fountain screenplay text resource for a given provider source and slug."""
