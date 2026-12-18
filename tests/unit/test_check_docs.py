@@ -19,7 +19,7 @@ def test_checker_reports_missing_files_and_anchors(tmp_path: Path) -> None:
     page.write_text(
         "# Title `code`\n\n"
         "[a](#title-code) [b](other.md#other-page) [c](other.md#same-1) [d](https://x.invalid)\n"
-        "[bad anchor](#nope) [bad file](missing.md) [bad remote](other.md#gone)\n"
+        "[bad anchor](#nope) [bad file](missing.md) [bad remote](other.md#gone) [case](OTHER.md)\n"
         "`[inline](ignored.md)`\n\n```\n[fenced](ignored.md)\n```\n\n"
         "[ref]: other.md#same\n",
         encoding="utf-8",
@@ -29,6 +29,7 @@ def test_checker_reports_missing_files_and_anchors(tmp_path: Path) -> None:
         "missing anchor #nope in '#nope'",
         "missing link target 'missing.md'",
         "missing anchor #gone in 'other.md#gone'",
+        "missing link target 'OTHER.md'",
     ]
 
 

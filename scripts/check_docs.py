@@ -87,6 +87,18 @@ def links(path: Path) -> list[tuple[int, str]]:
     return found
 
 
+def _exists_exactly(path: Path) -> bool:
+    """Exists with exactly this letter case, so macOS and Windows agree with Linux CI."""
+    if not path.exists():
+        return False
+    for part in (path, *path.parents):
+        if part.parent == part:
+            break
+        if part.name not in {entry.name for entry in part.parent.iterdir()}:
+            return False
+    return True
+
+
 def check(path: Path, root: Path = ROOT) -> list[str]:
     problems = []
     for number, target in links(path):
@@ -96,7 +108,9 @@ def check(path: Path, root: Path = ROOT) -> list[str]:
         location = unquote(location.split("?", 1)[0])
         resolved = (path.parent / location).resolve() if location else path
         where = f"{path.relative_to(root)}:{number}"
-        if location and (not resolved.exists() or root not in (resolved, *resolved.parents)):
+        if location and (
+            not _exists_exactly(resolved) or root not in (resolved, *resolved.parents)
+        ):
             problems.append(f"{where}: missing link target {target!r}")
             continue
         if fragment and resolved.suffix.lower() == ".md" and resolved.is_file():
