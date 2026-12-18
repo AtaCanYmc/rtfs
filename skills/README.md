@@ -28,4 +28,4 @@ Or see [Skills Guide](../docs/guides/skills.md) for manual symlink and MCP setup
 
 ## Verification & Parity
 
-Skill frontmatter, CLI command coverage, MCP Jinja2 prompt parity, and multilingual (`INT.`/`EXT.` and Turkish `İÇ.`/`DIŞ.`) screenplay parsing are verified in CI via [`tests/test_skills_parity.py`](../tests/test_skills_parity.py) and [`tests/fixtures/skills_eval.json`](../tests/fixtures/skills_eval.json).
+Skill frontmatter, CLI command coverage, MCP Jinja2 prompt parity, and multilingual (`INT.`/`EXT.` and Turkish `İÇ.`/`DIŞ.`) screenplay parsing are verified in CI via [`tests/unit/test_skills_parity.py`](../tests/unit/test_skills_parity.py) and [`tests/fixtures/skills_eval.json`](../tests/fixtures/skills_eval.json).

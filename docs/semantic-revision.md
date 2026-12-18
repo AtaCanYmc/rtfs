@@ -379,4 +379,3 @@ The result reproduces the target's strict semantic projection and logical identi
 The pipeline's identity engine uses the same tolerant matching configuration as the CLI without `--aliases`, so snapshots move between surfaces. A snapshot still binds one exact document. Pass the AST v2 JSON it was created for rather than re-parsing the source text.
 
 `error_payload` maps every failure to a `status`: `invalid_input`, `invalid_snapshot`, `invalid_patch`, `conflict` (with `conflicts`) or `export_loss` (with `losses`), plus the underlying `code` and message. The CLI turns statuses into exit codes 2, 4, 2, 6 and 7. MCP returns the payload as the tool result. HTTP returns it as `detail` with status `409` for conflicts and `422` otherwise.
-

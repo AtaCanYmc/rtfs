@@ -206,7 +206,7 @@ Deadpan, specific, slightly cinematic. The product is a parser; the copy never p
 | :--- | :--- |
 | "The screenplay never leaves the tab." | "Revolutionary AI-powered screenplay magic." |
 | "SCENE 03 // CLI WORKBENCH" | "Features" |
-| "15 commands. Uniform `--json`." | "A rich, powerful command suite." |
+| "20 commands. Uniform `--json`." | "A rich, powerful command suite." |
 | "FADE OUT." / "The End." | "Thanks for visiting!" |
 
 Numbers are written as numerals. Commands are shown as commands. Claims are tied to something the repo actually does.

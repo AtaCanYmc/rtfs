@@ -3,9 +3,11 @@
 [![One input can use the stable v1 parse contract or the native v2 parse contract.](diagrams/ast-contracts.svg)](diagrams/ast-contracts.html)
 
 ## Status
+
 Accepted
 
 ## Context
+
 `ScriptDocument` (v1, frozen in `docs/schema.v1.json`) models screenplays as a flat list of `Scene` objects containing `Action | Dialogue | Transition`. It lacks stable element IDs, external scene numbers (`12A`, `12B`), source spans (page, line, offset, bbox), structured dialogue blocks with multiple parentheticals, explicit dual-dialogue groups, non-dialogue structural elements (notes, sections, synopses, shots, lyrics, page breaks), inline formatting, rich title-page/revision metadata, and parser diagnostics.
 
 ## Decisions & Tradeoffs

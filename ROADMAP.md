@@ -22,7 +22,7 @@ screenplay toolkit. It is the plan, not a promise: items move between horizons a
 | **HTTP API** | `/search`, `/parse`, `/stats`, `/v2/parse`, `/v2/convert`, `/v2/diff`, `/v2/identity/*`, `/v2/patch`; API keys, per-key sliding-window rate limit, `/metrics` | OpenAPI-driven client SDKs, request tracing |
 | **Browser / WASM** | `rtfs-parser-wasm` on npm with provenance; live playground on GitHub Pages; real Pyodide CI test | Web Worker API, identity/diff in the browser, editor plug-in examples |
 | **Agent skills** | 9 skills with eval fixtures and MCP-prompt parity checks | Multi-turn agent eval harness, storyboard skill |
-| **Quality** | 619 tests on Linux, macOS, and Windows (Python 3.11–3.13); mypy; corpus v4 benchmark gates; identity evaluation gate | Property and fuzz tests for parsers, docs link check, coverage floor |
+| **Quality** | Test suite on Linux, macOS, and Windows (Python 3.11–3.13); mypy; 85% coverage floor; docs link and Markdown lint checks; corpus v4 benchmark gates; identity evaluation gate | Property and fuzz tests for parsers, external link checks |
 | **Supply chain** | PyPI Trusted Publishing with PEP 740 attestations, npm provenance, Dependabot, signed provider index | CodeQL, OpenSSF Scorecard, SBOM per release |
 
 ## Now (🚧)
@@ -44,9 +44,11 @@ Work that is active or blocks the next release.
 
 ### Repository hygiene
 
-- 🔜 CI docs link checker and Markdown lint (`.markdownlint.json`) on pull requests.
-- 🔜 Publish a coverage floor in CI so coverage cannot silently drop.
-- 🔜 Keep README counts (tools, commands, tests) generated or checked, not hand-maintained.
+- ✅ CI `docs` job: offline relative link and anchor check (`scripts/check_docs.py`) and
+  markdownlint on every pull request. Run both locally with `make docs-check`.
+- ✅ Coverage floor: `fail_under = 85` in `pyproject.toml` fails the CI coverage run below 85%.
+- ✅ Documented counts (MCP tools, resources and prompts, CLI commands, skills) are checked
+  against the code by `tests/unit/test_documented_counts.py`; test counts are never hard-coded.
 
 ## Next (🔜)
 

@@ -1,0 +1,14 @@
+# markdownlint-cli2 file selection; rules live in .markdownlint.json.
+globs:
+  - "**/*.md"
+ignores:
+  - CHANGELOG.md
+  - "**/node_modules/**"
+  - ".venv/**"
+  - "build/**"
+  - "dist/**"
+  - "packages/*/dist/**"
+  - "brag-output*/**"
+  - ".pytest_cache/**"
+  - ".mypy_cache/**"
+  - ".ruff_cache/**"

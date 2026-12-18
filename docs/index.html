@@ -612,7 +612,7 @@
               Built for the <span class="text-amberCinema">command line.</span>
             </h2>
             <p class="text-sm text-slateMuted leading-relaxed mb-7">
-              Run 15 Typer commands across providers or offline local files (<code class="font-mono text-xs text-ivory">.pdf</code>, <code class="font-mono text-xs text-ivory">.fdx</code>, <code class="font-mono text-xs text-ivory">.fountain</code>, <code class="font-mono text-xs text-ivory">.html</code>, <code class="font-mono text-xs text-ivory">.txt</code>), emit uniform <code class="font-mono text-xs text-ivory">--json</code> output, watch live revisions (<code class="font-mono text-xs text-ivory">--watch</code>), render PDFs (<code class="font-mono text-xs text-ivory">export --pdf</code>), or launch a sandboxed FastMCP server.
+              Run 20 Typer commands across providers or offline local files (<code class="font-mono text-xs text-ivory">.pdf</code>, <code class="font-mono text-xs text-ivory">.fdx</code>, <code class="font-mono text-xs text-ivory">.fountain</code>, <code class="font-mono text-xs text-ivory">.html</code>, <code class="font-mono text-xs text-ivory">.txt</code>), emit uniform <code class="font-mono text-xs text-ivory">--json</code> output, watch live revisions (<code class="font-mono text-xs text-ivory">--watch</code>), render PDFs (<code class="font-mono text-xs text-ivory">export --pdf</code>), or launch a sandboxed FastMCP server.
             </p>
 
             <div class="space-y-2" role="group" aria-label="CLI preset commands">
@@ -655,8 +655,8 @@
             </figure>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
               <div class="p-3.5 rounded-md border border-hairline bg-charcoal/40">
-                <div class="font-mono text-[10px] uppercase tracking-wider text-amberCinema mb-1">15 Commands</div>
-                <p class="font-mono text-[11px] text-slateMuted leading-relaxed">search · get · parse · batch · stats · diff · breakdown · export · patch · schema · serve · view · doctor · mcp · cache</p>
+                <div class="font-mono text-[10px] uppercase tracking-wider text-amberCinema mb-1">20 Commands</div>
+                <p class="font-mono text-[11px] text-slateMuted leading-relaxed">search · get · parse · batch · stats · diff · breakdown · export · convert · patch · lint · schema · serve · view · doctor · mcp · cache · identity · revise · benchmark</p>
               </div>
               <div class="p-3.5 rounded-md border border-hairline bg-charcoal/40">
                 <div class="font-mono text-[10px] uppercase tracking-wider text-amberCinema mb-1">Uniform --json</div>
@@ -1623,7 +1623,7 @@ print(report.model_dump_json(indent=2))</code></pre>
         mcp: [
           '$ rtfs mcp --transport stdio',
           '[stderr] FastMCP server "rtfs" initialized (cache=disk://~/.cache/rtfs)',
-          '[stderr] Registered 5 tools: search_scripts, get_script_overview, get_scenes, search_dialogue, get_script_stats',
+          '[stderr] Registered 25 tools: search_scripts, get_script_overview, get_scenes, search_dialogue, get_script_stats, …',
           '',
           '--> {"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_script_overview","arguments":{"query_or_url":"interstellar"}}}',
           '<-- {"jsonrpc":"2.0","id":1,"result":{"total_scenes":148,"top_characters":["COOPER","BRAND","MURPH","TARS"],"tokens":412}}'
