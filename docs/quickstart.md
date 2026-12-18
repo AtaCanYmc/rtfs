@@ -28,12 +28,14 @@ rtfs mcp --read-only
 ```
 
 ## Error Catalog & Troubleshooting
+
 - `ScriptNotFoundError` (`LookupError`): No matching screenplay found.
 - `ProviderError`: All active screenplay providers failed.
 - `UnsupportedFormatError` (`ValueError`): Unsupported file extension or `content_type`.
 - `ScannedPdfError`: Image-only PDF; pass `--ocr` (requires `pyrtfs[ocr]` + `tesseract`).
 
 ## Launch Positioning & Demo Sequence
+
 - **Tagline**: *Turn screenplays into structured, queryable data.*
 - **Demo**:
   1. `rtfs parse script.fountain --format json`

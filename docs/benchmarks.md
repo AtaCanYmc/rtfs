@@ -3,12 +3,14 @@
 [![The offline corpus runs in v1, v2 and native-only modes before results are compared with versioned baselines.](diagrams/parser-quality.svg)](diagrams/parser-quality.html)
 
 ## Corpus Structure (`benchmarks/corpus/`)
+
 - `manifest.json`: Versioned manifest (`corpus_version = "4.0.0"`, 29 synthetic fixtures across Fountain, FDX, PDF, HTML, and Text/Transcript).
 - `fixtures/`: Synthetic, AGPL-3.0-or-later screenplay fixtures with SHA-256 checksums, including distinct PDF outcomes (`en_pdf_blank`, `en_pdf_scanned_image`, `en_pdf_mixed_content`, `en_pdf_encrypted`, `en_malformed_pdf`), structured/malformed HTML, and Unicode/Turkish transcripts.
 - `ground_truth/` & `expected/`: Independently authored `ExpectedDocument` JSON files (including `expected_page` source-mapping ground truth).
 - `benchmarks/baselines/`: Versioned, committed baselines (`corpus-v3/`, `corpus-v4/`). Historical baselines are preserved untouched and never compared across incompatible corpus versions.
 
 ## Metrics & Regression Gates
+
 - **Scene / Character / Element P/R/F1**: Hierarchical scene-scoped matching with multiset precision/recall/F1.
 - **Dialogue Attribution**: Matched on `(normalized_character, normalized_text)`.
 - **Text Preservation & Reading Order**: `difflib.SequenceMatcher` normalized similarity over element streams.

@@ -239,7 +239,7 @@ Feature extraction is linear in retained payload size at fixed nesting depth, ap
 
 Conservative thresholds can miss short fragments, rewritten speakers, nonadjacent fragments and transformations spanning more than two scenes. Source information the parsers discard cannot be recovered by correspondence.
 
-### Development evaluation
+### Element development evaluation
 
 Run `.venv/bin/python scripts/evaluate_element_correspondence.py` from the repository root. Each element or segment unit is a pair of occurrence paths. Each transformation unit is a complete relationship between ordered scene occurrences. Partial group overlap receives no credit. The report includes precision, recall and F1 with explicit predicted and expected counts. Ambiguous and budget-unresolved occurrences are reported separately. The corpus is synthetic and estimates behavior on these fixtures.
 
@@ -379,7 +379,6 @@ The advance column includes correspondence, decisions and materialization. Valid
 | Duplicate-heavy staged update | 25 | 25 | 0 | 12,428 | 0.67 |
 
 The six-branch row describes the last sibling's snapshot. The duplicate-heavy row describes the unchanged parent snapshot and the advancement left 48 occurrences pending. The churn fixture retained 132 tombstones after 24 advances, while a ten-advance unchanged history retained the same 110 allocations it started with.
-
 
 ## Public integration in Milestone 18E
 

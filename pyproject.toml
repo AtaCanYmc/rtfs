@@ -110,3 +110,8 @@ python_version = "3.11"
 warn_return_any = true
 warn_unused_configs = true
 ignore_missing_imports = true
+
+[tool.coverage.report]
+# CI floor (main lint-and-test job, dev extras only, which measures about 90%). Raise it as
+# coverage grows; do not lower it to land a change.
+fail_under = 85

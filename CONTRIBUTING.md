@@ -48,6 +48,8 @@ Allowed types: `feat`, `fix`, `refactor`, `test`, `docs`, `ci`, `chore`.
 - [ ] `.venv/bin/ruff check .` exits with code 0.
 - [ ] `.venv/bin/pytest -v` passes all unit tests.
 - [ ] No live network calls occur during unit test execution.
+- [ ] `make docs-check` passes when Markdown changes (link, anchor and markdownlint checks).
+- [ ] Documented tool and command counts are updated (`tests/unit/test_documented_counts.py` enforces them).
 - [ ] Public models in `src/rtfs/core/models.py` retain `ConfigDict(strict=True)`.
 
 ## Extending MCP (`src/rtfs/mcp/`)
