@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.1.16](https://github.com/AtaCanYmc/rtfs/compare/v0.1.15...v0.1.16) (2026-12-18)
+
+
+### Features
+
+* **revision:** expose the revision pipeline on CLI, MCP and HTTP (Milestone 19D) ([#43](https://github.com/AtaCanYmc/rtfs/issues/43)) ([01fd892](https://github.com/AtaCanYmc/rtfs/commit/01fd892022725e6cf97976efbc425f87b64d91b3))
+* **revision:** transactional semantic patch apply (Milestone 19C) ([#42](https://github.com/AtaCanYmc/rtfs/issues/42)) ([a310d22](https://github.com/AtaCanYmc/rtfs/commit/a310d22479d293064f0fd81cc0f3e01237a90bfa))
+
+
+### Documentation
+
+* add CLAUDE.md that imports AGENTS.md ([#39](https://github.com/AtaCanYmc/rtfs/issues/39)) ([c589cc6](https://github.com/AtaCanYmc/rtfs/commit/c589cc6ab341069fa3fcabd1854b1821a3708c00))
+* **roadmap:** restructure into Now/Next/Later with 1.0 GA criteria ([#41](https://github.com/AtaCanYmc/rtfs/issues/41)) ([37a0b28](https://github.com/AtaCanYmc/rtfs/commit/37a0b2808c792053b6779fe4476c44e0035a751c))
+
 ## [0.1.15](https://github.com/AtaCanYmc/rtfs/compare/v0.1.14...v0.1.15) (2026-12-13)
 
 
