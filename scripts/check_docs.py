@@ -9,6 +9,7 @@ Usage: python scripts/check_docs.py [FILE.md ...]
 
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 import sys
@@ -109,7 +110,9 @@ def check(path: Path, root: Path = ROOT) -> list[str]:
         resolved = (path.parent / location).resolve() if location else path
         where = f"{path.relative_to(root)}:{number}"
         if location and (
-            not _exists_exactly(resolved) or root not in (resolved, *resolved.parents)
+            # resolve() adopts the on-disk letter case on Windows, so check the literal path.
+            not _exists_exactly(Path(os.path.abspath(path.parent / location)))
+            or root not in (resolved, *resolved.parents)
         ):
             problems.append(f"{where}: missing link target {target!r}")
             continue
