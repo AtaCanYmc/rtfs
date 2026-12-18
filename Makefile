@@ -94,6 +94,7 @@ identity-quality: ## Run the offline identity evaluation and compare its measure
 
 bruno-test: ## Run Bruno API collection tests against local rtfs serve
 	cd bruno && npx @usebruno/cli run health.bru metrics.bru search.bru parse.bru stats.bru v2-parse.bru v2-convert.bru --env local
+	cd bruno && npx @usebruno/cli run revision --env local
 
 pyodide-test: ## Verify pure-Python Pyodide-safe imports without optional deps
 	$(PYTEST) tests/unit/test_pyodide_safe.py -v

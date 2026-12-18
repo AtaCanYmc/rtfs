@@ -1,0 +1,33 @@
+meta {
+  name: Revision 7: Apply Semantic Patch
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/v2/patch/apply
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  X-API-Key: {{apiKey}}
+}
+
+body:json {
+  {
+    "patch": {{revPatch}},
+    "document": {{revBefore}},
+    "snapshot": {{revSnapshotA}},
+    "target_format": "fountain",
+    "strict": true
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.status: eq applied
+  res.body.content: contains BOB
+  res.body.losses.length: eq 0
+}

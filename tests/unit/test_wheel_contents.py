@@ -40,5 +40,6 @@ def test_wheel_includes_py_typed_and_mcp_templates(tmp_path: Path) -> None:
     assert {"rtfs/identity.py", "rtfs/cli/identity.py", "rtfs/benchmark/identity.py"} <= names
     assert "rtfs/core/revision/__init__.py" in names
     assert "rtfs/core/revision/patch/__init__.py" in names
+    assert {"rtfs/cli/revise.py", "rtfs/core/revision/pipeline.py"} <= names
     for template in EXPECTED_TEMPLATES:
         assert template in names

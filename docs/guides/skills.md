@@ -73,7 +73,7 @@ brew install AtaCanYmc/tap/rtfs
 
 | Extra | Install | Enables |
 | :--- | :--- | :--- |
-| `mcp` | `pip install "pyrtfs[mcp]"` | `rtfs mcp` FastMCP server (`stdio` / `sse` / `streamable-http`; 13 tools, 6 resources, 5 prompts) |
+| `mcp` | `pip install "pyrtfs[mcp]"` | `rtfs mcp` FastMCP server (`stdio` / `sse` / `streamable-http`; 25 tools, 6 resources, 5 prompts) |
 | `redis` | `pip install "pyrtfs[redis]"` | `redis://` and `rediss://` async cache backends |
 | `api` | `pip install "pyrtfs[api]"` | `rtfs serve` FastAPI HTTP server |
 | `ocr` | `pip install "pyrtfs[ocr]"` | `rtfs parse --ocr` local Tesseract OCR |

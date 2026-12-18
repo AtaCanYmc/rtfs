@@ -363,3 +363,20 @@ The result reproduces the target's strict semantic projection and logical identi
 - Legacy dialogue cannot place a parenthetical after a line or hold styled segments; such a target raises `unrepresentable`.
 
 `PatchApplyResult.nodes` is the target logical identity tree, and `element_ids` maps each logical identity to the AST `id` it received. The result does not include an identity snapshot. To continue the lineage, advance the identity engine from the source snapshot to the result document.
+
+## Revision surfaces (Milestone 19D)
+
+`rtfs.core.revision.pipeline` connects diff, identity, compile and apply for serialized artifacts. It accepts AST v2 JSON documents, identity snapshots and semantic patches as strings, bytes or decoded JSON objects, and returns JSON-ready dictionaries. The CLI, MCP server and HTTP API all call it, so they share validation, limits and error reporting. Inputs are capped at 16 MiB each before the existing snapshot and patch limits apply.
+
+| Step | Pipeline | CLI | MCP tool | HTTP |
+| --- | --- | --- | --- | --- |
+| Diff | `diff` | `rtfs revise diff` | `diff_v2` | `POST /v2/diff` |
+| Start lineage | `init_identity` | `rtfs identity init` | `identity_init_v2` | `POST /v2/identity/init` |
+| Advance lineage | `advance_identity` | `rtfs identity advance` | `identity_advance_v2` | `POST /v2/identity/advance` |
+| Compile patch | `compile_patch` | `rtfs revise compile` | `compile_patch_v2` | `POST /v2/patch` |
+| Apply patch | `apply_patch` | `rtfs revise apply` | `apply_patch_v2` | `POST /v2/patch/apply` |
+
+The pipeline's identity engine uses the same tolerant matching configuration as the CLI without `--aliases`, so snapshots move between surfaces. A snapshot still binds one exact document. Pass the AST v2 JSON it was created for rather than re-parsing the source text.
+
+`error_payload` maps every failure to a `status`: `invalid_input`, `invalid_snapshot`, `invalid_patch`, `conflict` (with `conflicts`) or `export_loss` (with `losses`), plus the underlying `code` and message. The CLI turns statuses into exit codes 2, 4, 2, 6 and 7. MCP returns the payload as the tool result. HTTP returns it as `detail` with status `409` for conflicts and `422` otherwise.
+

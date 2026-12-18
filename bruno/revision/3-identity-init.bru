@@ -1,0 +1,34 @@
+meta {
+  name: Revision 3: Start Identity Lineage
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/v2/identity/init
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  X-API-Key: {{apiKey}}
+}
+
+body:json {
+  {
+    "document": {{revBefore}},
+    "lineage_id": "gallery",
+    "revision_id": "A"
+  }
+}
+
+script:post-response {
+  bru.setVar("revSnapshotA", JSON.stringify(res.body.snapshot));
+}
+
+assert {
+  res.status: eq 200
+  res.body.status: eq finalized
+  res.body.revision: eq A
+}

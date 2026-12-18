@@ -16,10 +16,10 @@ screenplay toolkit. It is the plan, not a promise: items move between horizons a
 
 | Surface | Today | Next |
 | :--- | :--- | :--- |
-| **SDK** | Frozen v1 `RTFSClient`; native v2 parsers for Fountain, FDX, PDF, HTML, and transcripts; v2 exporters with typed `ExportLoss`; GraphML and Cytoscape character graphs; SRT alignment; Parquet corpus export | Revision pipeline on every surface (19D); FDX `ScriptNote` round-trip; v2-native `RTFSClient` |
-| **CLI** | 20 commands, including `convert --ast-version 2`, `lint` (`rich`, `json`, `sarif`, `github`), `patch`, `diff --watch`, `export --pdf`, plus `identity`, `benchmark`, and `cache` sub-apps | `rtfs revise` (diff → patch → apply), lint autofix, configurable lint rule files |
-| **MCP** | 20 tools, 6 resources, 5 prompts; `--read-only`, `--allowed-root`, OpenTelemetry spans; listed in the MCP Registry | Resource subscriptions, OAuth 2.1 for `streamable-http`, identity and revision tools |
-| **HTTP API** | `/search`, `/parse`, `/stats`, `/v2/parse`, `/v2/convert`; API keys, per-key sliding-window rate limit, `/metrics` | OpenAPI-driven client SDKs, `/v2/diff` and `/v2/patch` endpoints, request tracing |
+| **SDK** | Frozen v1 `RTFSClient`; native v2 parsers for Fountain, FDX, PDF, HTML, and transcripts; v2 exporters with typed `ExportLoss`; GraphML and Cytoscape character graphs; SRT alignment; Parquet corpus export | FDX `ScriptNote` round-trip; v2-native `RTFSClient` |
+| **CLI** | 20 commands, including `convert --ast-version 2`, `lint` (`rich`, `json`, `sarif`, `github`), `patch`, `diff --watch`, `export --pdf`, plus `identity`, `revise`, `benchmark`, and `cache` sub-apps | Lint autofix, configurable lint rule files |
+| **MCP** | 25 tools, including identity and semantic revision; 6 resources, 5 prompts; `--read-only`, `--allowed-root`, OpenTelemetry spans; listed in the MCP Registry | Resource subscriptions, OAuth 2.1 for `streamable-http`, fingerprint and match tools |
+| **HTTP API** | `/search`, `/parse`, `/stats`, `/v2/parse`, `/v2/convert`, `/v2/diff`, `/v2/identity/*`, `/v2/patch`; API keys, per-key sliding-window rate limit, `/metrics` | OpenAPI-driven client SDKs, request tracing |
 | **Browser / WASM** | `rtfs-parser-wasm` on npm with provenance; live playground on GitHub Pages; real Pyodide CI test | Web Worker API, identity/diff in the browser, editor plug-in examples |
 | **Agent skills** | 9 skills with eval fixtures and MCP-prompt parity checks | Multi-turn agent eval harness, storyboard skill |
 | **Quality** | 619 tests on Linux, macOS, and Windows (Python 3.11–3.13); mypy; corpus v4 benchmark gates; identity evaluation gate | Property and fuzz tests for parsers, docs link check, coverage floor |
@@ -38,8 +38,9 @@ Work that is active or blocks the next release.
 - ✅ **19C:** [Transactional semantic patch apply](docs/semantic-revision.md#semantic-patch-application-milestone-19c)
   (`apply_semantic_patch`): exact source binding, runtime preconditions, a structured conflict
   report, and idempotent re-apply.
-- 🔜 **19D:** Expose the revision pipeline on every surface: `rtfs revise`, MCP `diff_v2` /
-  `apply_patch_v2`, and HTTP `/v2/diff` / `/v2/patch`, with examples in Bruno.
+- ✅ **19D:** [Revision pipeline on every surface](docs/semantic-revision.md#revision-surfaces-milestone-19d):
+  `rtfs revise diff|compile|apply`, five MCP revision tools, the `/v2/diff`, `/v2/identity/*`
+  and `/v2/patch` HTTP endpoints, and a chained Bruno flow.
 
 ### Repository hygiene
 
@@ -64,8 +65,8 @@ Committed direction once "Now" lands. Each item ships with tests, docs, and a ch
 
 - Resource subscriptions (`notifications/resources/updated`) for scene-level resources.
 - OAuth 2.1 / bearer-token middleware for `streamable-http`, reusing the API key model.
-- Identity and revision tools (`fingerprint`, `match`, `diff_v2`) under the existing read-only and
-  allowed-root rules.
+- Identity `fingerprint` and `match` tools, alongside the shipped revision tools, under the
+  existing read-only and allowed-root rules.
 - A deploy guide that extends [`docs/mcp-production.md`](docs/mcp-production.md) with a
   reference container and health checks.
 
@@ -105,7 +106,7 @@ Ideas we believe in but have not scheduled. Feedback and design proposals are we
 
 - [ ] AST v2 and the v2 SDK are declared stable, with a published JSON Schema and compatibility
   policy matching v1's.
-- [ ] Semantic revision (19C and 19D) is shipped on the SDK, CLI, MCP, and HTTP API.
+- [x] Semantic revision (19C and 19D) is shipped on the SDK, CLI, MCP, and HTTP API.
 - [ ] Corpus and identity quality gates have held for two consecutive minor releases with no
   baseline loosening.
 - [ ] CodeQL, Scorecard, SBOM, and parser fuzzing run in CI with no open high-severity findings.
