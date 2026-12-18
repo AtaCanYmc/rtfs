@@ -16,7 +16,7 @@ screenplay toolkit. It is the plan, not a promise: items move between horizons a
 
 | Surface | Today | Next |
 | :--- | :--- | :--- |
-| **SDK** | Frozen v1 `RTFSClient`; native v2 parsers for Fountain, FDX, PDF, HTML, and transcripts; v2 exporters with typed `ExportLoss`; GraphML and Cytoscape character graphs; SRT alignment; Parquet corpus export | Transactional semantic patch apply (19C); FDX `ScriptNote` round-trip; v2-native `RTFSClient` |
+| **SDK** | Frozen v1 `RTFSClient`; native v2 parsers for Fountain, FDX, PDF, HTML, and transcripts; v2 exporters with typed `ExportLoss`; GraphML and Cytoscape character graphs; SRT alignment; Parquet corpus export | Revision pipeline on every surface (19D); FDX `ScriptNote` round-trip; v2-native `RTFSClient` |
 | **CLI** | 20 commands, including `convert --ast-version 2`, `lint` (`rich`, `json`, `sarif`, `github`), `patch`, `diff --watch`, `export --pdf`, plus `identity`, `benchmark`, and `cache` sub-apps | `rtfs revise` (diff → patch → apply), lint autofix, configurable lint rule files |
 | **MCP** | 20 tools, 6 resources, 5 prompts; `--read-only`, `--allowed-root`, OpenTelemetry spans; listed in the MCP Registry | Resource subscriptions, OAuth 2.1 for `streamable-http`, identity and revision tools |
 | **HTTP API** | `/search`, `/parse`, `/stats`, `/v2/parse`, `/v2/convert`; API keys, per-key sliding-window rate limit, `/metrics` | OpenAPI-driven client SDKs, `/v2/diff` and `/v2/patch` endpoints, request tracing |
@@ -35,8 +35,9 @@ Work that is active or blocks the next release.
   validated lineage modes.
 - ✅ **19B:** Versioned [semantic patch contract and compiler](docs/semantic-revision.md#semantic-patch-compilation-milestone-19b)
   (`docs/schema.semantic-patch.v1.json`).
-- 🚧 **19C:** Validate and apply semantic patches transactionally: precondition checks against
-  fingerprints, all-or-nothing apply, a structured conflict report, and idempotent re-apply.
+- ✅ **19C:** [Transactional semantic patch apply](docs/semantic-revision.md#semantic-patch-application-milestone-19c)
+  (`apply_semantic_patch`): exact source binding, runtime preconditions, a structured conflict
+  report, and idempotent re-apply.
 - 🔜 **19D:** Expose the revision pipeline on every surface: `rtfs revise`, MCP `diff_v2` /
   `apply_patch_v2`, and HTTP `/v2/diff` / `/v2/patch`, with examples in Bruno.
 

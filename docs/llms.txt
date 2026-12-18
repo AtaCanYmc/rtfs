@@ -10,7 +10,7 @@
 - **HTTP API**: Optional FastAPI service (`rtfs serve`) with API-key auth, rate limiting, and Prometheus metrics.
 - **Security**: SSRF protection, host allowlists, DNS resolution pinning, and XXE-hardened XML parsing.
 
-- **Revision analysis**: Compare native AST v2 drafts with `rtfs.core.revision.semantic_diff`. Validated identity snapshots add persistent identity and lineage evidence. Compile typed patch intentions with `compile_semantic_patch`. Transactional patch application is planned for Milestone 19C.
+- **Revision analysis**: Compare native AST v2 drafts with `rtfs.core.revision.semantic_diff`. Validated identity snapshots add persistent identity and lineage evidence. Compile typed patch intentions with `compile_semantic_patch`. Apply them to the exact source revision, all or nothing, with `apply_semantic_patch`.
 
 ## Installation & Optional Extras
 - `pip install pyrtfs` (or `pip install "pyrtfs[all]"`)
