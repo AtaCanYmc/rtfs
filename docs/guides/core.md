@@ -152,18 +152,7 @@ asyncio.run(main())
 
 `rtfs.core.cache` defines the async `CacheBackend` protocol (`get`, `set`, `delete`, `clear`, `info`, `close`) operating strictly on `bytes`.
 
-```mermaid
-flowchart TD
-    U["RTFS_CACHE_URL, --cache-url, or default"] --> P{"URI scheme"}
-    P -->|"disk://"| D["DiskCacheBackend<br/>SQLite via asyncio.to_thread"]
-    P -->|"redis:// or rediss://"| R["RedisCacheBackend<br/>async client"]
-    P -->|"memory://"| M["MemoryCacheBackend<br/>in-process dict"]
-    P -->|"none://"| N["NullCacheBackend<br/>no-op"]
-    D --> B["CacheBackend protocol<br/>bytes in, bytes out"]
-    R --> B
-    M --> B
-    N --> B
-```
+![The cache URI scheme selects the disk, Redis, memory or null backend, and all four implement the same bytes protocol.](../diagrams/cache-backends.svg)
 
 ```python
 import asyncio

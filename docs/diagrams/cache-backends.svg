@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="diagram" viewBox="0 0 912 392" role="img" aria-labelledby="cache-backends-title cache-backends-desc">
+<title id="cache-backends-title">Cache backend selection</title>
+<desc id="cache-backends-desc">The URI scheme selects the disk, Redis, memory or null backend. All four implement the same bytes protocol.</desc>
+<style>.diagram {--obsidian:#FAF9F6;--panel:#F4F2ED;--ivory:#18181B;--slate-muted:#52525B;--vermilion:#DC2626;--amber:#B45309}
+@media (prefers-color-scheme: dark) {.diagram {--obsidian:#08080A;--panel:#0B0B0E;--ivory:#F2EFE9;--slate-muted:#8A8A93;--vermilion:#FF3B30;--amber:#E5A93C}}
+.paper {fill:var(--obsidian)}
+.node {fill:var(--panel);stroke:var(--slate-muted);stroke-width:1.2}
+.focus {stroke:var(--vermilion);stroke-width:2}
+.edge {fill:none;stroke:var(--slate-muted);stroke-width:1.5}
+.tip {fill:var(--slate-muted)}
+.heading {fill:var(--ivory);font:32px 'Instrument Serif',Georgia,serif}
+.name {fill:var(--ivory);font:600 15px Inter,system-ui,sans-serif}
+.detail {fill:var(--slate-muted);font:12px Inter,system-ui,sans-serif}
+.route {fill:var(--amber);font:600 11px ui-monospace,monospace;letter-spacing:0.5px}</style>
+<defs><marker id="cache-backends-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="tip" d="M0 0 L8 4 L0 8 Z"/></marker></defs>
+<rect class="paper" width="100%" height="100%"/>
+<text x="32" y="47" class="heading">Cache backend selection</text>
+<path class="edge" d="M212 224 H236 V112 H360" marker-end="url(#cache-backends-arrow)"/>
+<path class="edge" d="M236 188 H360" marker-end="url(#cache-backends-arrow)"/>
+<path class="edge" d="M236 224 V264 H360" marker-end="url(#cache-backends-arrow)"/>
+<path class="edge" d="M236 264 V340 H360" marker-end="url(#cache-backends-arrow)"/>
+<path class="edge" d="M600 112 H636 V224 H668" marker-end="url(#cache-backends-arrow)"/>
+<path class="edge" d="M600 188 H636"/>
+<path class="edge" d="M600 264 H636 V224"/>
+<path class="edge" d="M600 340 H636 V264"/>
+<rect class="node" x="32" y="182" width="180" height="84" rx="6"/>
+<text x="48" y="220" class="name">Cache URI</text>
+<text x="48" y="240" class="detail">RTFS_CACHE_URL or flag</text>
+<text x="248" y="104" class="route">disk://</text>
+<text x="248" y="180" class="route">redis(s)://</text>
+<text x="248" y="256" class="route">memory://</text>
+<text x="248" y="332" class="route">none://</text>
+<rect class="node" x="364" y="82" width="236" height="60" rx="6"/>
+<text x="380" y="108" class="name">DiskCacheBackend</text>
+<text x="380" y="127" class="detail">SQLite via asyncio.to_thread</text>
+<rect class="node" x="364" y="158" width="236" height="60" rx="6"/>
+<text x="380" y="184" class="name">RedisCacheBackend</text>
+<text x="380" y="203" class="detail">Async client</text>
+<rect class="node" x="364" y="234" width="236" height="60" rx="6"/>
+<text x="380" y="260" class="name">MemoryCacheBackend</text>
+<text x="380" y="279" class="detail">In-process dict</text>
+<rect class="node" x="364" y="310" width="236" height="60" rx="6"/>
+<text x="380" y="336" class="name">NullCacheBackend</text>
+<text x="380" y="355" class="detail">No-op</text>
+<rect class="node focus" x="672" y="182" width="208" height="84" rx="6"/>
+<text x="688" y="220" class="name">CacheBackend protocol</text>
+<text x="688" y="240" class="detail">Bytes in, bytes out</text>
+</svg>

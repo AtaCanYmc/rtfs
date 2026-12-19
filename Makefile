@@ -19,7 +19,7 @@ MCP_PORT ?= 8000
         lint format format-check typecheck test test-unit test-e2e test-fast fuzz cov docs-check sbom \
         bench bench-json bench-v1 bench-v2 bench-v2-native bench-quality identity-quality \
         bruno-test pyodide-test skills-test wheel-test wasm-build wasm-smoke wasm-live check \
-        mcp-stdio mcp-sse mcp-http serve docker-up docker-down docs-serve doctor doctor-json cache-clear build clean
+        mcp-stdio mcp-sse mcp-http serve docker-up docker-down docs-build docs-serve doctor doctor-json cache-clear build clean
 
 help: ## Display available Make targets
 	@awk 'BEGIN {FS = ":.*##"; printf "\nUsage:\n  make \033[36m<target>\033[0m\n"} /^##@/ { printf "\n\033[1m%s\033[0m\n", substr($$0, 5) } /^[a-zA-Z0-9_-]+:.*?##/ { printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -145,8 +145,11 @@ docker-up: ## Start rtfs-api + Redis in background via Docker Compose
 docker-down: ## Stop Docker Compose services
 	docker compose down
 
-docs-serve: ## Serve docs/ and Live WASM Playground locally on port 8765
-	$(PYTHON) -m http.server 8765 --directory docs
+docs-build: ## Render the Pages site (landing page, playground, guides) into build/site
+	$(PYTHON) scripts/build_site.py build/site
+
+docs-serve: docs-build ## Build and serve the Pages site locally on port 8765
+	$(PYTHON) -m http.server 8765 --directory build/site
 
 ##@ Utilities
 doctor: ## Check Python, cache config, optional extras, and tesseract binary

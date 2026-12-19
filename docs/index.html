@@ -78,6 +78,7 @@
             slateMuted: 'rgb(var(--rgb-slate-muted) / <alpha-value>)',
             vermilion: 'rgb(var(--rgb-vermilion) / <alpha-value>)',
             amberCinema: 'rgb(var(--rgb-amber) / <alpha-value>)',
+            ok: 'rgb(var(--rgb-ok) / <alpha-value>)',
             hairline: 'var(--color-hairline)',
             hairlineStrong: 'var(--color-hairline-strong)',
           },
@@ -104,6 +105,7 @@
       --rgb-slate-muted: 82 82 91;
       --rgb-vermilion: 220 38 38;
       --rgb-amber: 180 83 9;
+      --rgb-ok: 4 120 87;
       --color-obsidian: #FAF9F6;
       --color-panel: #F4F2ED;
       --color-sheet: #FFFFFF;
@@ -132,6 +134,7 @@
       --rgb-slate-muted: 138 138 147;
       --rgb-vermilion: 255 59 48;
       --rgb-amber: 229 169 60;
+      --rgb-ok: 167 243 208;
       --color-obsidian: #08080A;
       --color-panel: #0B0B0E;
       --color-sheet: #101013;
@@ -157,6 +160,7 @@
 
     h1, h2, h3 {
       overflow-wrap: anywhere;
+      text-wrap: balance;
       min-width: 0;
     }
 
@@ -171,6 +175,8 @@
     a:focus-visible,
     button:focus-visible,
     input:focus-visible,
+    summary:focus-visible,
+    pre:focus-visible,
     [role="tab"]:focus-visible {
       outline: 2px solid var(--color-amber);
       outline-offset: 2px;
@@ -205,11 +211,11 @@
 
     /* Architectural hairline borders */
     .border-hairline {
-      border-color: rgba(255, 255, 255, 0.08);
+      border-color: var(--color-hairline);
     }
 
     .border-hairline-strong {
-      border-color: rgba(255, 255, 255, 0.15);
+      border-color: var(--color-hairline-strong);
     }
 
     /* Editorial reveal animation (opt-in motion) */
@@ -327,11 +333,18 @@
 
     /* Syntax Highlighting Colors */
     .tok-key { color: var(--color-amber); }
-    .tok-str { color: #A7F3D0; }
-    .tok-num { color: #FF7B72; }
-    .tok-tag { color: #FF5F56; }
-    .tok-muted { color: #6E6E78; }
+    .tok-str { color: rgb(var(--rgb-ok)); }
+    .tok-num { color: var(--color-vermilion); }
+    .tok-tag { color: var(--color-vermilion); }
+    .tok-muted { color: var(--color-slate-muted); }
     .tok-bold { color: var(--color-ivory); font-weight: 600; }
+
+    /* Draft comparison */
+    .draft del { color: var(--color-slate-muted); text-decoration-color: var(--color-vermilion); }
+    .draft ins { text-decoration: none; background: rgb(var(--rgb-amber) / 0.2); }
+
+    .scene-anchor { scroll-margin-top: 3.5rem; }
+    summary::-webkit-details-marker { display: none; }
 
     /* Toast notification */
     #toast {
@@ -358,13 +371,13 @@
       <!-- Left: Wordmark + Film Frame + Live Timecode -->
       <div class="flex items-center gap-4">
         <a href="#top" class="group flex items-center gap-2.5">
-          <span class="relative flex items-center justify-center w-6 h-5 border border-white/20 rounded-[3px] bg-charcoal group-hover:border-vermilion/80 transition-colors">
+          <span class="relative flex items-center justify-center w-6 h-5 border border-ivory/20 rounded-[3px] bg-charcoal group-hover:border-vermilion/80 transition-colors">
             <span class="w-1.5 h-1.5 rounded-full bg-vermilion rec-dot"></span>
           </span>
           <span class="font-mono font-semibold text-sm tracking-tight text-ivory">rtfs</span>
         </a>
         <div class="hidden md:flex items-center gap-2.5 pl-4 border-l border-hairline font-mono text-[11px] tracking-wider text-slateMuted">
-          <span id="nav-scene" class="text-ivory/80">SCENE 01 / 05</span>
+          <span id="nav-scene" class="text-ivory/80">SCENE 01 / 07</span>
           <span class="text-ivory/30">//</span>
           <span id="nav-timecode" class="tabular-nums text-amberCinema/90">00:00:00:00</span>
           <span class="text-ivory/35 hidden xl:inline">24FPS</span>
@@ -372,12 +385,13 @@
       </div>
 
       <!-- Center: Editorial Navigation -->
-      <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-7 text-xs font-medium tracking-wide text-slateMuted">
-        <a href="#playground" class="hover:text-ivory transition-colors py-2 whitespace-nowrap">Playground</a>
-        <a href="playground.html" class="hover:text-vermilion transition-colors py-2 whitespace-nowrap">Live WASM</a>
+      <nav aria-label="Primary navigation" class="hidden lg:flex items-center gap-6 text-xs font-medium tracking-wide text-slateMuted">
+        <a href="docs.html" class="hover:text-ivory transition-colors py-2 whitespace-nowrap">Docs</a>
+        <a href="playground.html" class="hover:text-ivory transition-colors py-2 whitespace-nowrap">Playground</a>
         <a href="#terminal" class="hover:text-ivory transition-colors py-2 whitespace-nowrap">CLI</a>
         <a href="#architecture" class="hover:text-ivory transition-colors py-2 whitespace-nowrap">Architecture</a>
-        <a href="#mcp-section" class="hover:text-ivory transition-colors py-2 whitespace-nowrap">MCP</a>
+        <a href="#semantic-revision" class="hover:text-ivory transition-colors py-2 whitespace-nowrap">Revisions</a>
+        <a href="#provenance" class="hover:text-ivory transition-colors py-2 whitespace-nowrap">Provenance</a>
         <a href="#downloads" class="hover:text-ivory transition-colors py-2 whitespace-nowrap">Downloads</a>
       </nav>
 
@@ -403,8 +417,20 @@
             <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
           </svg>
           <span>GitHub</span>
-          <span id="nav-stars" class="pl-1.5 border-l border-white/15 font-mono text-[11px] text-amberCinema tabular-nums">--</span>
+          <span id="nav-stars" class="pl-1.5 border-l border-ivory/15 font-mono text-[11px] text-amberCinema tabular-nums">--</span>
         </a>
+        <details id="mobile-nav" class="lg:hidden">
+          <summary class="inline-flex items-center h-8 px-3 rounded-md border border-hairline bg-charcoal text-xs font-medium text-ivory list-none">Menu</summary>
+          <nav aria-label="Mobile navigation" class="absolute inset-x-0 top-14 px-5 sm:px-8 py-3 bg-obsidian border-b border-hairline-strong">
+            <a href="docs.html" class="block py-3 border-b border-hairline last:border-b-0 text-sm text-ivory">Docs</a>
+            <a href="playground.html" class="block py-3 border-b border-hairline last:border-b-0 text-sm text-ivory">Playground</a>
+            <a href="#terminal" class="block py-3 border-b border-hairline last:border-b-0 text-sm text-ivory">CLI</a>
+            <a href="#architecture" class="block py-3 border-b border-hairline last:border-b-0 text-sm text-ivory">Architecture</a>
+            <a href="#semantic-revision" class="block py-3 border-b border-hairline last:border-b-0 text-sm text-ivory">Revisions</a>
+            <a href="#provenance" class="block py-3 border-b border-hairline last:border-b-0 text-sm text-ivory">Provenance</a>
+            <a href="#downloads" class="block py-3 border-b border-hairline last:border-b-0 text-sm text-ivory">Downloads</a>
+          </nav>
+        </details>
       </div>
     </div>
   </header>
@@ -438,10 +464,10 @@
           </p>
 
           <!-- Interactive Quick-Install Bar -->
-          <div class="max-w-2xl mb-9 rounded-lg border border-hairline-strong bg-charcoal/95 overflow-hidden shadow-2xl shadow-black/60">
+          <div class="max-w-2xl mb-9 rounded-lg border border-hairline-strong bg-charcoal/95 overflow-hidden">
             <div class="flex items-center justify-between px-3 py-2 border-b border-hairline bg-obsidian/60">
               <div class="flex items-center gap-1" role="tablist" aria-label="Package manager">
-                <button type="button" role="tab" aria-selected="true" data-pm="brew" class="pm-tab px-3 py-1.5 rounded text-[11px] font-mono transition-colors bg-white/10 text-ivory">brew</button>
+                <button type="button" role="tab" aria-selected="true" data-pm="brew" class="pm-tab px-3 py-1.5 rounded text-[11px] font-mono transition-colors bg-ivory/10 text-ivory">brew</button>
                 <button type="button" role="tab" aria-selected="false" data-pm="uv" class="pm-tab px-3 py-1.5 rounded text-[11px] font-mono transition-colors text-slateMuted hover:text-ivory">uv</button>
                 <button type="button" role="tab" aria-selected="false" data-pm="pip" class="pm-tab px-3 py-1.5 rounded text-[11px] font-mono transition-colors text-slateMuted hover:text-ivory">pip</button>
                 <button type="button" role="tab" aria-selected="false" data-pm="pipx" class="pm-tab px-3 py-1.5 rounded text-[11px] font-mono transition-colors text-slateMuted hover:text-ivory">pipx</button>
@@ -524,10 +550,10 @@
             <button type="button" role="tab" aria-selected="true" data-script="pulp" class="script-btn px-3 py-2 rounded text-xs font-mono transition-colors bg-ivory text-obsidian font-medium">
               01. Pulp Fiction
             </button>
-            <button type="button" role="tab" aria-selected="false" data-script="interstellar" class="script-btn px-3 py-2 rounded text-xs font-mono transition-colors text-slateMuted hover:text-ivory hover:bg-white/5">
+            <button type="button" role="tab" aria-selected="false" data-script="interstellar" class="script-btn px-3 py-2 rounded text-xs font-mono transition-colors text-slateMuted hover:text-ivory hover:bg-ivory/5">
               02. Interstellar
             </button>
-            <button type="button" role="tab" aria-selected="false" data-script="severance" class="script-btn px-3 py-2 rounded text-xs font-mono transition-colors text-slateMuted hover:text-ivory hover:bg-white/5">
+            <button type="button" role="tab" aria-selected="false" data-script="severance" class="script-btn px-3 py-2 rounded text-xs font-mono transition-colors text-slateMuted hover:text-ivory hover:bg-ivory/5">
               03. Severance
             </button>
           </div>
@@ -535,7 +561,7 @@
           <!-- x0 Overlay Toggle -->
           <label class="inline-flex items-center gap-2.5 cursor-pointer select-none px-3 py-2 rounded border border-hairline bg-obsidian/70 hover:border-hairline-strong transition-colors">
             <input id="x0-toggle" type="checkbox" checked class="sr-only peer" />
-            <span class="relative w-8 h-4 rounded-full bg-white/15 peer-checked:bg-vermilion transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-3 after:h-3 after:rounded-full after:bg-ivory after:transition-transform peer-checked:after:translate-x-4"></span>
+            <span class="relative w-8 h-4 rounded-full bg-ivory/15 peer-checked:bg-vermilion transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-3 after:h-3 after:rounded-full after:bg-ivory after:transition-transform peer-checked:after:translate-x-4"></span>
             <span class="font-mono text-[11px] text-ivory">Show x0 Clusters</span>
           </label>
         </div>
@@ -556,10 +582,10 @@
                 <span class="x0-badge bg-vermilion/20 text-vermilion">x0≈108pt</span>
               </div>
               <div class="x0-guide border-teal-300/40" style="left: 5.5rem;" aria-hidden="true">
-                <span class="x0-badge bg-teal-300/15 text-teal-200">x0≈180pt</span>
+                <span class="x0-badge bg-teal-300/15 text-ok">x0≈180pt</span>
               </div>
               <div class="x0-guide border-slateMuted/45" style="left: 8.5rem;" aria-hidden="true">
-                <span class="x0-badge bg-white/10 text-slateMuted">x0≈223pt</span>
+                <span class="x0-badge bg-ivory/10 text-slateMuted">x0≈223pt</span>
               </div>
               <div class="x0-guide border-amberCinema/50" style="left: 11.2rem;" aria-hidden="true">
                 <span class="x0-badge bg-amberCinema/20 text-amberCinema">x0≈266pt</span>
@@ -583,7 +609,7 @@
           <div class="flex flex-col bg-panel">
             <div class="flex items-center justify-between gap-2 px-3 py-2 border-b border-hairline bg-charcoal/50 overflow-x-auto">
               <div class="flex items-center gap-1" role="tablist" aria-label="Output format">
-                <button type="button" role="tab" aria-selected="true" data-out="json" class="out-tab px-3 py-1.5 rounded text-[11px] font-mono bg-white/10 text-ivory transition-colors">JSON AST</button>
+                <button type="button" role="tab" aria-selected="true" data-out="json" class="out-tab px-3 py-1.5 rounded text-[11px] font-mono bg-ivory/10 text-ivory transition-colors">JSON AST</button>
                 <button type="button" role="tab" aria-selected="false" data-out="fountain" class="out-tab px-3 py-1.5 rounded text-[11px] font-mono text-slateMuted hover:text-ivory transition-colors">.fountain</button>
                 <button type="button" role="tab" aria-selected="false" data-out="fdx" class="out-tab px-3 py-1.5 rounded text-[11px] font-mono text-slateMuted hover:text-ivory transition-colors">.fdx XML</button>
                 <button type="button" role="tab" aria-selected="false" data-out="stats" class="out-tab px-3 py-1.5 rounded text-[11px] font-mono text-slateMuted hover:text-ivory transition-colors">Stats</button>
@@ -646,10 +672,10 @@
 
           <!-- Right Output Panel (No fake OS traffic-light chrome per Hallmark Gate 47 & Antislop R-05) -->
           <div class="lg:col-span-8 reveal">
-            <figure class="rounded-lg border border-hairline-strong bg-panel overflow-hidden shadow-2xl shadow-black/70">
+            <figure class="rounded-lg border border-hairline-strong bg-panel overflow-hidden">
               <figcaption class="flex items-center justify-between px-4 py-2.5 border-b border-hairline bg-charcoal">
                 <span class="font-mono text-[11px] uppercase tracking-wider text-slateMuted">STDOUT // RTFS CLI v0.1.15</span> <!-- x-release-please-version -->
-                <span id="term-status" class="font-mono text-[10px] text-emerald-400">READY</span>
+                <span id="term-status" class="font-mono text-[10px] text-ok">READY</span>
               </figcaption>
               <pre id="term-screen" class="p-5 sm:p-6 font-mono text-[11.5px] sm:text-xs leading-[1.7] min-h-[370px] max-h-[420px] overflow-y-auto text-ivory/90 whitespace-pre"></pre>
             </figure>
@@ -741,7 +767,7 @@
             <div class="space-y-1.5 font-mono text-[11px]">
               <div class="flex items-center justify-between px-3 py-1.5 rounded bg-obsidian/80 border border-hairline">
                 <span class="text-ivory">disk://~/.cache/rtfs</span>
-                <span class="text-emerald-400 text-[10px]">DEFAULT</span>
+                <span class="text-ok text-[10px]">DEFAULT</span>
               </div>
               <div class="flex items-center justify-between px-3 py-1.5 rounded bg-obsidian/80 border border-hairline">
                 <span class="text-ivory">redis://localhost:6379/0</span>
@@ -774,36 +800,6 @@
 
         </div>
 
-        <section id="semantic-revision" aria-labelledby="semantic-revision-title"
-                 class="mt-8 p-7 sm:p-9 rounded-lg border border-hairline bg-charcoal/40 scroll-mt-24">
-          <div class="grid gap-6 lg:grid-cols-2 lg:items-center">
-            <div>
-              <h3 id="semantic-revision-title" class="font-serif text-3xl text-ivory mb-3">Semantic diff for screenplay revisions</h3>
-              <p class="text-sm text-slateMuted leading-relaxed">
-                Compare native AST v2 drafts to see changes to scenes, dialogue, formatting, and order.
-                Supply validated identity snapshots to trace retained identities and confirmed scene splits
-                or merges. Ambiguous matches remain explicit in the report. The Python compiler can
-                turn a validated revision pair into a typed patch with dependencies and preconditions.
-              </p>
-              <a href="https://github.com/AtaCanYmc/rtfs/blob/main/docs/semantic-revision.md"
-                 class="inline-flex mt-4 text-sm font-medium text-amberCinema underline underline-offset-4 hover:text-ivory focus-visible:outline focus-visible:outline-2">
-                Revision guide and Fountain example
-              </a>
-              <a href="https://github.com/AtaCanYmc/rtfs/blob/main/benchmarks/patch/example-patch.json"
-                 class="block mt-2 text-sm font-medium text-slateMuted underline underline-offset-4 hover:text-ivory focus-visible:outline focus-visible:outline-2">
-                Inspect the generated patch JSON
-              </a>
-            </div>
-            <pre class="min-w-0 overflow-x-auto p-4 rounded border border-hairline bg-obsidian text-xs leading-relaxed text-ivory"><code>from rtfs import parse_file_v2
-from rtfs.core.revision import semantic_diff
-
-before = parse_file_v2("draft-a.fountain").document
-after = parse_file_v2("draft-b.fountain").document
-report = semantic_diff(before, after)
-print(report.model_dump_json(indent=2))</code></pre>
-          </div>
-        </section>
-
         <!-- Skills Suite (9 Shipped Agent Skills) -->
         <div id="skills-section" class="mt-8 p-7 sm:p-9 rounded-lg border border-hairline bg-charcoal/40 reveal">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
@@ -828,12 +824,107 @@ print(report.model_dump_json(indent=2))</code></pre>
       </div>
     </section>
 
-    <!-- ==================== 6. RELEASE & DOWNLOAD MANAGER HUB ==================== -->
-    <section id="downloads" data-scene="05" class="py-20 sm:py-28 border-b border-hairline">
+    <!-- ==================== 6. REVISIONS ==================== -->
+    <section id="semantic-revision" data-scene="05" aria-labelledby="semantic-revision-title" class="scene-anchor py-20 sm:py-28 border-b border-hairline">
+      <div class="max-w-[1320px] mx-auto px-5 sm:px-8">
+        <div class="mb-12 max-w-3xl reveal">
+          <div class="font-mono text-[11px] uppercase tracking-[0.16em] text-vermilion mb-2.5">SCENE 05 // REVISIONS</div>
+          <h2 id="semantic-revision-title" class="font-serif text-4xl sm:text-5xl text-ivory tracking-tight mb-5">
+            Compare drafts by scene, <span class="text-amberCinema">not by line</span>
+          </h2>
+          <p class="text-slateMuted leading-relaxed">
+            rtfs matches scenes and speeches across two drafts, then reports what moved, changed, or
+            disappeared. A match it cannot settle stays marked as ambiguous. You can compile the result
+            into a patch that applies only to the exact draft it was made from.
+          </p>
+        </div>
+
+        <div class="grid lg:grid-cols-2 border border-hairline-strong rounded-lg overflow-hidden reveal">
+          <figure class="draft min-w-0 bg-sheet border-b lg:border-b-0 lg:border-r border-hairline">
+            <figcaption class="px-5 py-3 border-b border-hairline font-mono text-[11px] text-slateMuted">draft-a.fountain to draft-b.fountain</figcaption>
+            <div class="px-5 sm:px-8 py-8 font-mono text-[13px] leading-relaxed text-ivory space-y-5">
+              <p>INT. DINER - NIGHT</p>
+              <p>Mara slides the envelope <del>across</del> <ins>under</ins> the table.</p>
+              <p class="pl-10 sm:pl-24"><span class="block pl-8">MARA</span>You never saw <del>this</del> <ins>me</ins>.</p>
+              <p class="pl-10 sm:pl-24"><span class="block pl-8">JONAH</span>Saw what?</p>
+              <p><ins>The envelope is empty.</ins></p>
+            </div>
+          </figure>
+          <figure class="min-w-0 bg-panel">
+            <figcaption class="px-5 py-3 border-b border-hairline font-mono text-[11px] text-slateMuted">One of five change records, shortened</figcaption>
+            <pre tabindex="0" aria-label="Excerpt of the diff report" class="px-5 py-8 overflow-x-auto font-mono text-xs leading-[1.75] text-ivory"><code><span class="text-vermilion">$</span> rtfs revise diff draft-a.fountain draft-b.fountain
+
+{
+  <span class="tok-key">"kind"</span>: <span class="tok-str">"modified"</span>,
+  <span class="tok-key">"entity"</span>: <span class="tok-str">"dialogue_segment"</span>,
+  <span class="tok-key">"score"</span>: <span class="tok-num">0.75</span>,
+  <span class="tok-key">"fields"</span>: [{
+    <span class="tok-key">"field"</span>: <span class="tok-str">"text"</span>,
+    <span class="tok-key">"before"</span>: <span class="tok-str">"You never saw this."</span>,
+    <span class="tok-key">"after"</span>: <span class="tok-str">"You never saw me."</span>
+  }]
+}</code></pre>
+          </figure>
+        </div>
+
+        <p class="mt-8 text-sm text-slateMuted">
+          The same pipeline runs from the CLI, Python, MCP, and HTTP. Read the
+          <a href="semantic-revision.html" class="text-amberCinema underline underline-offset-4 hover:text-ivory">revision guide</a>
+          or <a href="https://github.com/AtaCanYmc/rtfs/blob/main/benchmarks/patch/example-patch.json" class="text-amberCinema underline underline-offset-4 hover:text-ivory">inspect a generated patch</a>.
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== 7. PROVENANCE ==================== -->
+    <section id="provenance" data-scene="06" aria-labelledby="provenance-title" class="scene-anchor py-20 sm:py-28 border-b border-hairline">
+      <div class="max-w-[1320px] mx-auto px-5 sm:px-8">
+        <div class="mb-10 max-w-3xl reveal">
+          <div class="font-mono text-[11px] uppercase tracking-[0.16em] text-vermilion mb-2.5">SCENE 06 // PROVENANCE</div>
+          <h2 id="provenance-title" class="font-serif text-4xl sm:text-5xl text-ivory tracking-tight">
+            Check the build <span class="text-amberCinema">before you run it</span>
+          </h2>
+        </div>
+        <ul class="border-t border-hairline reveal">
+          <li class="grid gap-1 sm:gap-8 sm:grid-cols-[170px_minmax(0,1fr)_minmax(0,320px)] py-6 border-b border-hairline">
+            <h3 class="font-medium text-ivory">Python package</h3>
+            <p class="text-sm text-slateMuted leading-relaxed">Built in CI and published to PyPI with Trusted Publishing. No long-lived token. Each file carries an attestation that names the workflow.</p>
+            <p class="font-mono text-xs leading-relaxed text-slateMuted [overflow-wrap:anywhere]"><a href="https://pypi.org/project/pyrtfs/#files" class="text-amberCinema underline underline-offset-4 hover:text-ivory">pypi.org/project/pyrtfs</a></p>
+          </li>
+          <li class="grid gap-1 sm:gap-8 sm:grid-cols-[170px_minmax(0,1fr)_minmax(0,320px)] py-6 border-b border-hairline">
+            <h3 class="font-medium text-ivory">npm package</h3>
+            <p class="text-sm text-slateMuted leading-relaxed">Published from GitHub Actions with a provenance statement.</p>
+            <p class="font-mono text-xs leading-relaxed text-slateMuted [overflow-wrap:anywhere]"><span class="text-ivory">npm audit signatures</span></p>
+          </li>
+          <li class="grid gap-1 sm:gap-8 sm:grid-cols-[170px_minmax(0,1fr)_minmax(0,320px)] py-6 border-b border-hairline">
+            <h3 class="font-medium text-ivory">Contents</h3>
+            <p class="text-sm text-slateMuted leading-relaxed">Every release after 0.1.15 ships CycloneDX SBOMs for the Python package, the npm package, and the Docker image.</p>
+            <p class="font-mono text-xs leading-relaxed text-slateMuted [overflow-wrap:anywhere]"><a href="https://github.com/AtaCanYmc/rtfs/releases" class="text-amberCinema underline underline-offset-4 hover:text-ivory">releases</a> or <span class="text-ivory">make sbom</span></p>
+          </li>
+          <li class="grid gap-1 sm:gap-8 sm:grid-cols-[170px_minmax(0,1fr)_minmax(0,320px)] py-6 border-b border-hairline">
+            <h3 class="font-medium text-ivory">Build steps</h3>
+            <p class="text-sm text-slateMuted leading-relaxed">Every GitHub Action is pinned to a full commit SHA and starts with a read-only token. A test fails if one is not.</p>
+            <p class="font-mono text-xs leading-relaxed text-slateMuted [overflow-wrap:anywhere]"><a href="https://scorecard.dev/viewer/?uri=github.com/AtaCanYmc/rtfs" class="text-amberCinema underline underline-offset-4 hover:text-ivory">OpenSSF Scorecard</a></p>
+          </li>
+          <li class="grid gap-1 sm:gap-8 sm:grid-cols-[170px_minmax(0,1fr)_minmax(0,320px)] py-6 border-b border-hairline">
+            <h3 class="font-medium text-ivory">Parsers</h3>
+            <p class="text-sm text-slateMuted leading-relaxed">Hypothesis throws malformed scripts at every parser each night. A parser returns a valid document or raises <code class="font-mono text-xs text-ivory">ValueError</code>.</p>
+            <p class="font-mono text-xs leading-relaxed text-slateMuted [overflow-wrap:anywhere]"><a href="https://github.com/AtaCanYmc/rtfs/actions/workflows/fuzz.yml" class="text-amberCinema underline underline-offset-4 hover:text-ivory">fuzz.yml</a></p>
+          </li>
+          <li class="grid gap-1 sm:gap-8 sm:grid-cols-[170px_minmax(0,1fr)_minmax(0,320px)] py-6 border-b border-hairline">
+            <h3 class="font-medium text-ivory">Network</h3>
+            <p class="text-sm text-slateMuted leading-relaxed">Provider requests reject private addresses and pin DNS. XML entities are off. Local parsing never opens a socket.</p>
+            <p class="font-mono text-xs leading-relaxed text-slateMuted [overflow-wrap:anywhere]"><a href="https://github.com/AtaCanYmc/rtfs/blob/main/SECURITY.md" class="text-amberCinema underline underline-offset-4 hover:text-ivory">SECURITY.md</a></p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== 8. RELEASE & DOWNLOAD MANAGER HUB ==================== -->
+    <section id="downloads" data-scene="07" class="py-20 sm:py-28 border-b border-hairline">
       <div class="max-w-[1320px] mx-auto px-5 sm:px-8">
         <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12 reveal">
           <div>
-            <div class="font-mono text-[11px] uppercase tracking-[0.16em] text-vermilion mb-2.5">SCENE 05 // RELEASE &amp; DOWNLOAD HUB</div>
+            <div class="font-mono text-[11px] uppercase tracking-[0.16em] text-vermilion mb-2.5">SCENE 07 // RELEASE &amp; DOWNLOAD HUB</div>
             <h2 class="font-serif text-4xl sm:text-5xl text-ivory tracking-tight">
               Install <span class="text-amberCinema">rtfs</span>
             </h2>
@@ -862,7 +953,7 @@ print(report.model_dump_json(indent=2))</code></pre>
             <div class="px-6 py-4 border-b border-hairline bg-charcoal flex items-center justify-between">
               <span class="font-mono text-xs uppercase tracking-wider text-ivory">Interactive Stack Configurator</span>
               <div class="flex items-center gap-1 bg-obsidian p-0.5 rounded border border-hairline" role="tablist" aria-label="Configurator package manager">
-                <button type="button" role="tab" aria-selected="true" data-cfg-pm="uv" class="cfg-pm-btn px-3 py-1.5 rounded text-[11px] font-mono bg-white/10 text-ivory">uv</button>
+                <button type="button" role="tab" aria-selected="true" data-cfg-pm="uv" class="cfg-pm-btn px-3 py-1.5 rounded text-[11px] font-mono bg-ivory/10 text-ivory">uv</button>
                 <button type="button" role="tab" aria-selected="false" data-cfg-pm="pip" class="cfg-pm-btn px-3 py-1.5 rounded text-[11px] font-mono text-slateMuted hover:text-ivory">pip</button>
                 <button type="button" role="tab" aria-selected="false" data-cfg-pm="brew" class="cfg-pm-btn px-3 py-1.5 rounded text-[11px] font-mono text-slateMuted hover:text-ivory">brew</button>
               </div>
@@ -879,7 +970,7 @@ print(report.model_dump_json(indent=2))</code></pre>
                     <div class="flex-1">
                       <div class="flex items-center justify-between">
                         <span class="text-sm font-medium text-ivory">Core CLI &amp; Python SDK (<code class="font-mono text-xs text-ivory">pyrtfs</code>)</span>
-                        <span class="font-mono text-[10px] text-emerald-400">REQUIRED</span>
+                        <span class="font-mono text-[10px] text-ok">REQUIRED</span>
                       </div>
                       <p class="text-xs text-slateMuted mt-0.5">All 4 providers, PyMuPDF/HTML/FDX parsers, exporters, and SQLite DiskCache.</p>
                     </div>
@@ -993,7 +1084,7 @@ print(report.model_dump_json(indent=2))</code></pre>
                     <span class="font-mono text-[10px] uppercase tracking-widest text-slateMuted">Environment Variable</span>
                     <button type="button" data-copy-target="cfg-env-out" aria-label="Copy environment variable" class="copy-trigger px-2 py-1 font-mono text-[10px] text-amberCinema hover:text-ivory transition-colors">Copy</button>
                   </div>
-                  <div class="p-3 rounded border border-hairline bg-obsidian font-mono text-xs text-emerald-700 dark:text-emerald-300/90 overflow-x-auto">
+                  <div class="p-3 rounded border border-hairline bg-obsidian font-mono text-xs text-ok overflow-x-auto">
                     <code id="cfg-env-out"></code>
                   </div>
                 </div>
@@ -1004,7 +1095,7 @@ print(report.model_dump_json(indent=2))</code></pre>
                     <span class="font-mono text-[10px] uppercase tracking-widest text-slateMuted">claude_desktop_config.json</span>
                     <div class="flex items-center gap-3">
                       <button type="button" data-copy-target="cfg-mcp-json" aria-label="Copy Claude Desktop MCP JSON" class="copy-trigger px-2 py-1 font-mono text-[10px] text-slateMuted hover:text-ivory transition-colors">Copy JSON</button>
-                      <button id="download-mcp-json" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-ivory text-obsidian hover:bg-white font-mono text-[10px] font-semibold transition-colors">
+                      <button id="download-mcp-json" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-ivory text-obsidian hover:opacity-85 font-mono text-[10px] font-semibold transition-colors">
                         <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16"/>
                         </svg>
@@ -1042,7 +1133,7 @@ print(report.model_dump_json(indent=2))</code></pre>
                   <a href="https://github.com/AtaCanYmc/rtfs/archive/refs/heads/main.zip"
                      class="flex items-center justify-between px-3.5 py-2.5 rounded border border-hairline bg-obsidian/80 hover:border-hairline-strong group transition-colors">
                     <div class="flex items-center gap-2.5">
-                      <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-ivory">ZIP</span>
+                      <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-ivory/10 text-ivory">ZIP</span>
                       <span class="font-mono text-xs text-ivory group-hover:text-amberCinema transition-colors">rtfs-main.zip</span>
                     </div>
                     <span class="font-mono text-[11px] text-slateMuted group-hover:text-ivory">Download -&gt;</span>
@@ -1050,7 +1141,7 @@ print(report.model_dump_json(indent=2))</code></pre>
                   <a href="https://github.com/AtaCanYmc/rtfs/archive/refs/heads/main.tar.gz"
                      class="flex items-center justify-between px-3.5 py-2.5 rounded border border-hairline bg-obsidian/80 hover:border-hairline-strong group transition-colors">
                     <div class="flex items-center gap-2.5">
-                      <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-ivory">TAR.GZ</span>
+                      <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-ivory/10 text-ivory">TAR.GZ</span>
                       <span class="font-mono text-xs text-ivory group-hover:text-amberCinema transition-colors">rtfs-main.tar.gz</span>
                     </div>
                     <span class="font-mono text-[11px] text-slateMuted group-hover:text-ivory">Download -&gt;</span>
@@ -1079,7 +1170,7 @@ print(report.model_dump_json(indent=2))</code></pre>
               <div class="flex flex-wrap gap-2 font-mono text-[11px]">
                 <a href="https://github.com/AtaCanYmc/rtfs/releases" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded border border-hairline hover:border-hairline-strong text-slateMuted hover:text-ivory transition-colors">All Releases</a>
                 <a href="https://github.com/AtaCanYmc/rtfs/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded border border-hairline hover:border-hairline-strong text-slateMuted hover:text-ivory transition-colors">Changelog</a>
-                <a href="https://github.com/AtaCanYmc/rtfs/tree/main/docs" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded border border-hairline hover:border-hairline-strong text-slateMuted hover:text-ivory transition-colors">Docs</a>
+                <a href="docs.html" class="px-3 py-1.5 rounded border border-hairline hover:border-hairline-strong text-slateMuted hover:text-ivory transition-colors">Docs</a>
               </div>
             </div>
           </div>
@@ -1090,7 +1181,7 @@ print(report.model_dump_json(indent=2))</code></pre>
 
   </main>
 
-  <!-- ==================== 7. EDITORIAL FOOTER ==================== -->
+  <!-- ==================== 9. EDITORIAL FOOTER ==================== -->
   <footer class="relative z-10 py-16 sm:py-20 bg-obsidian">
     <div class="max-w-[1320px] mx-auto px-5 sm:px-8">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-10 pb-12 border-b border-hairline">
@@ -1102,7 +1193,7 @@ print(report.model_dump_json(indent=2))</code></pre>
         <div class="flex flex-wrap gap-x-7 gap-y-3 font-mono text-xs text-slateMuted">
           <a href="https://github.com/AtaCanYmc/rtfs" target="_blank" rel="noopener noreferrer" class="hover:text-ivory transition-colors whitespace-nowrap">GitHub</a>
           <a href="https://pypi.org/project/pyrtfs/" target="_blank" rel="noopener noreferrer" class="hover:text-ivory transition-colors whitespace-nowrap">PyPI (pyrtfs)</a>
-          <a href="https://github.com/AtaCanYmc/rtfs/tree/main/docs" target="_blank" rel="noopener noreferrer" class="hover:text-ivory transition-colors whitespace-nowrap">Documentation</a>
+          <a href="docs.html" class="hover:text-ivory transition-colors whitespace-nowrap">Documentation</a>
           <a href="https://github.com/AtaCanYmc/rtfs/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" class="hover:text-ivory transition-colors whitespace-nowrap">Changelog</a>
           <a href="https://github.com/AtaCanYmc/rtfs/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer" class="hover:text-ivory transition-colors whitespace-nowrap">Security</a>
           <a href="https://github.com/AtaCanYmc/rtfs/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" class="hover:text-ivory transition-colors whitespace-nowrap">AGPL-3.0 License</a>
@@ -1111,15 +1202,15 @@ print(report.model_dump_json(indent=2))</code></pre>
 
       <div class="pt-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 font-mono text-[11px] text-slateMuted">
         <div>
-          <span class="text-ivory">rtfs</span>: Read The F***ing Script. Crafted by <a href="https://github.com/AtaCanYmc" target="_blank" rel="noopener noreferrer" class="text-ivory hover:text-amberCinema transition-colors underline decoration-white/20 underline-offset-4">Ata Can Yaymacı</a>.
+          <span class="text-ivory">rtfs</span>: Read The F***ing Script. Crafted by <a href="https://github.com/AtaCanYmc" target="_blank" rel="noopener noreferrer" class="text-ivory hover:text-amberCinema transition-colors underline decoration-ivory/20 underline-offset-4">Ata Can Yaymacı</a>.
         </div>
-        <div class="text-ivory/50">ZERO-BUILD GITHUB PAGES HUB // 24FPS</div>
+        <div class="text-ivory/50">24FPS</div>
       </div>
     </div>
   </footer>
 
   <!-- Subtle Toast Feedback -->
-  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-md border border-hairline-strong bg-charcoal text-xs font-mono text-ivory shadow-2xl flex items-center gap-2">
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-md border border-hairline-strong bg-charcoal text-xs font-mono text-ivory flex items-center gap-2">
     <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
     <span id="toast-msg">Copied to clipboard</span>
   </div>
@@ -1239,9 +1330,20 @@ print(report.model_dump_json(indent=2))</code></pre>
           }
         }
         if (sceneEl) {
-          sceneEl.textContent = `SCENE ${activeScene} / 05`;
+          sceneEl.textContent = `SCENE ${activeScene} / ${pad(sections.length)}`;
         }
       }
+
+      const mobileNav = document.getElementById('mobile-nav');
+      mobileNav.addEventListener('click', (event) => {
+        if (event.target.closest('a')) mobileNav.open = false;
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && mobileNav.open) {
+          mobileNav.open = false;
+          mobileNav.querySelector('summary').focus();
+        }
+      });
 
       window.addEventListener('scroll', () => {
         if (!scrollTicking) {
@@ -1284,7 +1386,7 @@ print(report.model_dump_json(indent=2))</code></pre>
           const pm = btn.getAttribute('data-pm');
           heroCmdEl.textContent = heroCommands[pm];
         },
-        ['bg-white/10', 'text-ivory'],
+        ['bg-ivory/10', 'text-ivory'],
         ['text-slateMuted']
       );
 
@@ -1561,7 +1663,7 @@ print(report.model_dump_json(indent=2))</code></pre>
           currentOutputTab = btn.getAttribute('data-out');
           renderOutputPane();
         },
-        ['bg-white/10', 'text-ivory'],
+        ['bg-ivory/10', 'text-ivory'],
         ['text-slateMuted']
       );
 
@@ -1660,7 +1762,7 @@ print(report.model_dump_json(indent=2))</code></pre>
         if (reducedMotion) {
           termScreen.textContent = lines.join('\n');
           termStatus.textContent = 'EXIT 0';
-          termStatus.className = 'font-mono text-[10px] text-emerald-400';
+          termStatus.className = 'font-mono text-[10px] text-ok';
           return;
         }
 
@@ -1671,7 +1773,7 @@ print(report.model_dump_json(indent=2))</code></pre>
             if (idx === lines.length - 1) {
               termScreen.innerHTML += '\n\n<span class="text-vermilion">$</span> <span class="term-cursor">█</span>';
               termStatus.textContent = 'EXIT 0';
-              termStatus.className = 'font-mono text-[10px] text-emerald-400';
+              termStatus.className = 'font-mono text-[10px] text-ok';
             }
           }, idx * 75);
           termTimers.push(t);
@@ -1734,7 +1836,7 @@ print(report.model_dump_json(indent=2))</code></pre>
           cfgPm = btn.getAttribute('data-cfg-pm');
           updateConfigurator();
         },
-        ['bg-white/10', 'text-ivory'],
+        ['bg-ivory/10', 'text-ivory'],
         ['text-slateMuted']
       );
 
@@ -1830,7 +1932,7 @@ print(report.model_dump_json(indent=2))</code></pre>
                 a.className = 'flex items-center justify-between px-3.5 py-2.5 rounded border border-hairline bg-obsidian/80 hover:border-hairline-strong group transition-colors';
                 a.innerHTML = `
                   <div class="flex items-center gap-2.5 min-w-0">
-                    <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-ivory shrink-0">${badge}</span>
+                    <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-ivory/10 text-ivory shrink-0">${badge}</span>
                     <span class="font-mono text-xs text-ivory group-hover:text-amberCinema transition-colors truncate">${escapeHtml(name)}</span>
                   </div>
                   <span class="font-mono text-[11px] text-slateMuted group-hover:text-ivory shrink-0 ml-2">${meta}</span>

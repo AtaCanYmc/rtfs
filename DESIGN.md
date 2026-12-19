@@ -10,9 +10,10 @@ This file documents the visual language used by the marketing site and playgroun
 | :--- | :--- | :--- |
 | Landing page | `docs/index.html` | Canonical tokens, components, motion, voice. |
 | Playground | `docs/playground.html` | Same tokens; denser, tool-like application. |
+| Documentation | `docs/assets/docs.css`, `docs/assets/docs.js`, `scripts/build_site.py` | Same tokens; long-form reading, no Tailwind. |
 | Logo | `assets/logo.svg` | Wordmark and favicon geometry. |
 
-Tokens live twice on purpose: as CSS variables in `:root` / `:root.dark`, and in the Tailwind CDN config that maps `obsidian`, `ivory`, `vermilion`, etc. onto those variables. Change both. Never hard-code a hex value in markup when a token exists.
+Tokens live twice on purpose: as CSS variables in `:root` / `:root.dark`, and in the Tailwind CDN config that maps `obsidian`, `ivory`, `vermilion`, etc. onto those variables. Documentation pages repeat them in `docs/assets/docs.css`. Change every copy. Never hard-code a hex value in markup when a token exists.
 
 ## Principles
 
@@ -38,6 +39,7 @@ Dark is the reference theme. Light is a full inversion with warmer paper, not a 
 | `slateMuted` | `#8A8A93` | Secondary text, metadata, disabled. |
 | `vermilion` | `#FF3B30` | Primary action, alerts, scene markers, selection. |
 | `amberCinema` | `#E5A93C` | Focus ring, character cues, links in dark. |
+| `ok` | `#A7F3D0` | Strings in code, success status. |
 | `hairline` | `rgba(255,255,255,.08)` | Default 1px rule. |
 | `hairlineStrong` | `rgba(255,255,255,.16)` | Hover and emphasis rule. |
 
@@ -54,6 +56,7 @@ Dark is the reference theme. Light is a full inversion with warmer paper, not a 
 | `slateMuted` | `#52525B` | |
 | `vermilion` | `#DC2626` | Darkened for text contrast on paper. |
 | `amberCinema` | `#B45309` | Darkened for the same reason. |
+| `ok` | `#047857` | Strings in code, success status. |
 | `hairline` | `rgba(0,0,0,.08)` | |
 | `hairlineStrong` | `rgba(0,0,0,.16)` | |
 

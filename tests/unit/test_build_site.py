@@ -1,0 +1,89 @@
+from __future__ import annotations
+
+import json
+import re
+import sys
+from html import unescape
+from pathlib import Path
+from urllib.parse import unquote
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import build_site  # noqa: E402
+
+LINK = re.compile(r'\s(?:href|src)="([^"]*)"')
+ELEMENT_ID = re.compile(r'\sid="([^"]+)"')
+
+
+@pytest.fixture(scope="module")
+def site(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    out = tmp_path_factory.mktemp("site")
+    build_site.build(out)
+    return out
+
+
+def test_internal_links_and_anchors_resolve(site: Path) -> None:
+    pages = {
+        path.resolve(): path.read_text(encoding="utf-8")
+        for path in site.rglob("*.html")
+        if path.parent.name != "diagrams"
+    }
+    ids = {path: set(ELEMENT_ID.findall(text)) for path, text in pages.items()}
+    problems = []
+    for path, text in pages.items():
+        markup = re.sub(r"(<script\b[^>]*>).*?</script>", r"\1", text, flags=re.DOTALL)
+        for raw in LINK.findall(markup):
+            link = unescape(raw)
+            if re.match(r"[a-z]+:", link) or link == "/rtfs/":
+                continue
+            target, _, fragment = link.partition("#")
+            resolved = (path.parent / unquote(target)).resolve() if target else path
+            if not resolved.exists():
+                problems.append(f"{path.name}: missing {link}")
+            elif fragment and resolved in ids and unquote(fragment) not in ids[resolved]:
+                problems.append(f"{path.name}: no anchor {link}")
+    assert not problems, "\n".join(problems)
+
+
+def test_every_page_is_complete(site: Path) -> None:
+    for source, _, _ in build_site.PAGES:
+        text = (site / build_site.output_path(source)).read_text(encoding="utf-8")
+        assert text.count("<h1") == 1, source
+        assert 'aria-current="page"' in text, source
+        assert re.search(r'<meta name="description" content="[^"]{30,}"', text), source
+        assert "Back to docs index" not in text and "Back to Documentation Index" not in text
+
+
+def test_search_index_and_sitemap_cover_every_page(site: Path) -> None:
+    index = json.loads((site / "search-index.json").read_text(encoding="utf-8"))
+    indexed = {entry["u"].partition("#")[0] for entry in index}
+    sitemap = (site / "sitemap.xml").read_text(encoding="utf-8")
+    for source, _, _ in build_site.PAGES:
+        url = build_site.output_path(source)
+        assert url in indexed
+        assert f"<loc>{build_site.SITE_URL}{url}</loc>" in sitemap
+
+
+def test_diagrams_have_one_variant_per_theme(site: Path) -> None:
+    light = (site / "diagrams/cache-backends.light.svg").read_text(encoding="utf-8")
+    dark = (site / "diagrams/cache-backends.dark.svg").read_text(encoding="utf-8")
+    assert "prefers-color-scheme" not in light + dark
+    assert "#08080A" in dark and "#08080A" not in light
+
+
+def test_links_outside_docs_point_to_github() -> None:
+    resolve = build_site.resolve_link
+    assert resolve("guides/api.md", "../README.md#x") == "../docs.html#x"
+    assert resolve("guides/api.md", "core.md") == "core.html"
+    assert resolve("README.md", "../README.md") == f"{build_site.REPO_URL}/blob/main/README.md"
+    assert resolve("README.md", "../skills") == f"{build_site.REPO_URL}/tree/main/skills"
+
+
+def test_build_refuses_a_foreign_directory(tmp_path: Path) -> None:
+    (tmp_path / "keep.txt").write_text("mine", encoding="utf-8")
+    with pytest.raises(SystemExit, match="not created by this script"):
+        build_site.build(tmp_path)
+    assert [path.name for path in tmp_path.iterdir()] == ["keep.txt"]

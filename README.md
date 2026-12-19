@@ -18,7 +18,7 @@
 
 `rtfs` turns PDF, Final Draft, Fountain, HTML, and text transcripts into typed scene, action, and dialogue data. Use it to build a screenplay corpus, convert a script, or inspect changes between drafts. The engine is available through a CLI, Python SDK, FastMCP server, and optional HTTP API.
 
-[Try the browser playground](https://atacanymc.github.io/rtfs/playground.html) · [Install locally](#quick-start) · [Read the revision guide](docs/semantic-revision.md)
+[Read the docs](https://atacanymc.github.io/rtfs/docs.html) · [Try the browser playground](https://atacanymc.github.io/rtfs/playground.html) · [Install locally](#quick-start) · [Read the revision guide](docs/semantic-revision.md)
 
 | Workflow | Start here |
 | :--- | :--- |
