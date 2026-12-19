@@ -23,7 +23,7 @@ screenplay toolkit. It is the plan, not a promise: items move between horizons a
 | **Browser / WASM** | `rtfs-parser-wasm` on npm with provenance; live playground on GitHub Pages; real Pyodide CI test | Web Worker API, identity/diff in the browser, editor plug-in examples |
 | **Agent skills** | 9 skills with eval fixtures and MCP-prompt parity checks | Multi-turn agent eval harness, storyboard skill |
 | **Quality** | Test suite on Linux, macOS, and Windows (Python 3.11–3.13); mypy; 85% coverage floor; docs link and Markdown lint checks; corpus v4 benchmark gates; identity evaluation gate | Property and fuzz tests for parsers, external link checks |
-| **Supply chain** | PyPI Trusted Publishing with PEP 740 attestations, npm provenance, Dependabot, signed provider index | CodeQL, OpenSSF Scorecard, SBOM per release |
+| **Supply chain** | PyPI Trusted Publishing with PEP 740 attestations, npm provenance, Dependabot, signed provider index, CodeQL, OpenSSF Scorecard, SHA-pinned actions | SBOM per release, signed Docker images |
 
 ## Now (🚧)
 
@@ -56,8 +56,10 @@ Committed direction once "Now" lands. Each item ships with tests, docs, and a ch
 
 ### Trust and supply chain
 
-- CodeQL analysis for Python and TypeScript on pull requests and on a weekly schedule.
-- OpenSSF Scorecard workflow and badge; pin all workflow actions by SHA.
+- ✅ CodeQL analysis for Python, TypeScript, and workflow files on pull requests and weekly, through
+  GitHub's default setup (repository settings, so there is no workflow file).
+- ✅ OpenSSF Scorecard workflow and badge. Every workflow action is pinned by commit SHA and every
+  workflow token is read-only by default, enforced by `tests/unit/test_workflow_security.py`.
 - CycloneDX SBOM attached to every GitHub release for the wheel, sdist, npm tarball, and Docker
   image.
 - Signed, attested Docker images (`docker.yml`) with a documented verification command.
