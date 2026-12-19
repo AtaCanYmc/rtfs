@@ -30,6 +30,16 @@ GitHub releases after `0.1.15` include CycloneDX JSON files that list the depend
 | `rtfs-parser-wasm-<version>.cdx.json` | The npm package, which has no runtime npm dependencies |
 | `rtfs-docker-linux-amd64-<version>.cdx.json` | The `linux/amd64` Docker image, including system packages |
 
+## Verifying Docker Images
+
+Images built after `0.1.15` are signed in GitHub Actions with a keyless Sigstore attestation that records the source commit and workflow. Verify one with the GitHub CLI before you run it:
+
+```bash
+gh attestation verify oci://ghcr.io/atacanymc/rtfs:latest --repo AtaCanYmc/rtfs --signer-workflow AtaCanYmc/rtfs/.github/workflows/docker.yml
+```
+
+The command fails if the image was not built by this repository's `docker.yml` workflow. For deployments, pin the digest it prints instead of a tag.
+
 ## Response Timeline
 
 - **Acknowledgment**: Within 48 hours of submission.
