@@ -8,7 +8,6 @@
 *.html text eol=lf
 *.pdf binary
 
-.github export-ignore
 .gitignore export-ignore
 .gitattributes export-ignore
 .editorconfig export-ignore
@@ -16,4 +15,3 @@
 .release-please-manifest.json export-ignore
 release-please-config.json export-ignore
 Makefile export-ignore
-tests export-ignore

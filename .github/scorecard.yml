@@ -1,0 +1,17 @@
+annotations:
+  - checks:
+      - branch-protection
+    reasons:
+      - reason: not-applicable # Solo-maintainer repository cannot enforce non-bypassable 2-reviewer approvals without blocking merges.
+  - checks:
+      - code-review
+    reasons:
+      - reason: not-applicable # Solo-maintainer repository; GitHub forbids self-approvals and Scorecard ignores bot reviews.
+  - checks:
+      - maintained
+    reasons:
+      - reason: not-applicable # Repository is less than 90 days old; Scorecard awards 0 until 90 days have elapsed.
+  - checks:
+      - cii-best-practices
+    reasons:
+      - reason: not-applicable # OpenSSF Best Practices badge requires manual external registration on bestpractices.dev.
