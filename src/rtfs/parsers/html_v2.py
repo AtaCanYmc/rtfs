@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import html
 import re
+from bisect import bisect_right
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
@@ -68,6 +69,9 @@ _NOISE_TOKEN_RE = re.compile(
 _HIDDEN_STYLE_RE = re.compile(r"(?:display\s*:\s*none|visibility\s*:\s*hidden)", re.IGNORECASE)
 _SCENE_NUM_RE = re.compile(r"^\s*(\d+[A-Z]?)\s+(.+?)(?:\s+\1)?\s*$")
 _TAG_STRIP_RE = re.compile(r"<[^>]+>")
+_COMMENT_RE = re.compile(r"<!--.*?(?:--!?>|$)", re.DOTALL)
+_TAG_RE = re.compile(r"</?[a-zA-Z][^<>]*>")
+_PRE_BREAK_RE = re.compile(r"<br\s*/?>|\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]", re.IGNORECASE)
 _BOLD_LINE_RE = re.compile(
     r"^(\s*)<(?:b|strong)(?:\s[^>]*)?>(.*?)</(?:b|strong)>(.*)$", re.IGNORECASE
 )
@@ -87,12 +91,8 @@ _CLASS_ROLE_MAP: dict[str, str] = {
 
 
 def _line_starts(text: str) -> list[int]:
-    starts = [0]
-    idx = 0
-    for ln in text.splitlines(keepends=True):
-        idx += len(ln)
-        starts.append(idx)
-    return starts
+    # HTMLParser.getpos() counts only "\n" as a line break; str.splitlines() counts more.
+    return [0, *(m.end() for m in re.finditer("\n", text))]
 
 
 def _pos_to_offset(line_starts: list[int], line: int, col: int, total_len: int) -> int:
@@ -162,7 +162,7 @@ class _ScreenplayHTMLCollector(HTMLParser):
         self.author_text: str | None = None
         self.diagnostics: list[ParseDiagnostic] = []
 
-        self.pre_blocks: list[tuple[str, int, int]] = []  # (raw_inner, start_offset, start_line)
+        self.pre_blocks: list[tuple[int, int]] = []  # (start_offset, end_offset) of raw inner HTML
         self.blocks: list[_HtmlBlock] = []
         self.has_structured_classes = False
         self.is_full_script_transcript = False
@@ -174,8 +174,6 @@ class _ScreenplayHTMLCollector(HTMLParser):
 
         self._in_pre = False
         self._pre_start_offset = 0
-        self._pre_start_line = 1
-        self._pre_buf: list[str] = []
 
         self._dual_depth = 0
         self._style_stack: list[str] = []
@@ -291,8 +289,6 @@ class _ScreenplayHTMLCollector(HTMLParser):
             return
 
         if self._in_pre:
-            attr_str = "".join(f' {k}="{v}"' if v is not None else f" {k}" for k, v in attrs_list)
-            self._pre_buf.append(f"<{tag}{attr_str}>")
             return
 
         if self._skip_depth > 0:
@@ -320,8 +316,6 @@ class _ScreenplayHTMLCollector(HTMLParser):
             self._pre_start_offset = _pos_to_offset(
                 self._line_starts, line, col, self._total_len
             ) + len(start_tag_text)
-            self._pre_start_line = line
-            self._pre_buf = []
             return
 
         if tag == "br":
@@ -356,12 +350,8 @@ class _ScreenplayHTMLCollector(HTMLParser):
         if self._in_pre:
             if tag == "pre":
                 self._in_pre = False
-                self.pre_blocks.append(
-                    ("".join(self._pre_buf), self._pre_start_offset, self._pre_start_line)
-                )
-                self._pre_buf = []
-            else:
-                self._pre_buf.append(f"</{tag}>")
+                end = _pos_to_offset(self._line_starts, *self.getpos(), self._total_len)
+                self.pre_blocks.append((self._pre_start_offset, end))
             return
 
         if self._skip_depth > 0:
@@ -390,7 +380,6 @@ class _ScreenplayHTMLCollector(HTMLParser):
             self._title_buf.append(data)
             return
         if self._in_pre:
-            self._pre_buf.append(data)
             return
         if self._skip_depth > 0:
             return
@@ -416,31 +405,18 @@ class _ScreenplayHTMLCollector(HTMLParser):
         )
 
     def handle_entityref(self, name: str) -> None:
-        raw_ent = f"&{name};"
-        decoded = html.unescape(raw_ent)
-        if self._in_pre:
-            self._pre_buf.append(raw_ent)
-        else:
-            self.handle_data(decoded)
+        self.handle_data(html.unescape(f"&{name};"))
 
     def handle_charref(self, name: str) -> None:
-        raw_ent = f"&#{name};"
-        decoded = html.unescape(raw_ent)
-        if self._in_pre:
-            self._pre_buf.append(raw_ent)
-        else:
-            self.handle_data(decoded)
+        self.handle_data(html.unescape(f"&#{name};"))
 
     def handle_comment(self, data: str) -> None:
         # Comments are ignored for screenplay content
         return
 
     def finalize(self) -> None:
-        if self._in_pre and self._pre_buf:
-            self.pre_blocks.append(
-                ("".join(self._pre_buf), self._pre_start_offset, self._pre_start_line)
-            )
-            self._pre_buf = []
+        if self._in_pre:
+            self.pre_blocks.append((self._pre_start_offset, self._total_len))
             self._in_pre = False
         self._flush_block()
 
@@ -463,22 +439,36 @@ def _make_span(
     )
 
 
+def _split_pre_lines(raw_html: str, start: int, end: int) -> list[tuple[str, int]]:
+    """Split raw `<pre>` HTML at newlines and `<br>` into (line, offset in raw_html).
+
+    Comments and tags that span lines are first flattened to one line of the same length, so
+    offsets stay exact and the per-line tag stripping still removes them.
+    """
+    content = _COMMENT_RE.sub(lambda m: f"<{'!' * (len(m[0]) - 2)}>", raw_html[start:end])
+    content = _TAG_RE.sub(lambda m: re.sub(r"[\r\n]", " ", m[0]), content)
+    lines: list[tuple[str, int]] = []
+    pos = 0
+    for brk in _PRE_BREAK_RE.finditer(content):
+        lines.append((content[pos : brk.start()], start + pos))
+        pos = brk.end()
+    lines.append((content[pos:], start + pos))
+    return lines
+
+
 def _parse_pre_block_v2(
-    pre_inner: str,
-    start_offset: int,
-    start_line: int,
+    raw_html: str,
+    start: int,
+    end: int,
+    line_starts: list[int],
 ) -> list[SceneV2]:
     """Parse a `<pre>` screenplay block directly into AST v2 scenes with original SourceSpans."""
-    content = re.sub(r"<br\s*/?>", "\n", pre_inner, flags=re.IGNORECASE)
-    raw_lines = content.splitlines(keepends=True)
 
     # (indent, is_bold, clean_text, line_no, char_start, char_end)
     parsed_rows: list[tuple[int, bool, str, int, int, int]] = []
-    rel_offset = 0
-    for idx, raw_ln in enumerate(raw_lines):
-        line_no = start_line + idx
-        line_no_eol = raw_ln.rstrip("\r\n")
-        expanded = line_no_eol.expandtabs(4)
+    for raw_ln, c_start in _split_pre_lines(raw_html, start, end):
+        line_no = bisect_right(line_starts, c_start)
+        expanded = raw_ln.expandtabs(4)
         bold_match = _BOLD_LINE_RE.match(expanded)
         is_bold = False
         if bold_match:
@@ -493,9 +483,7 @@ def _parse_pre_block_v2(
             leading = len(plain) - len(stripped)
             clean_text = stripped.strip()
 
-        c_start = start_offset + rel_offset
-        c_end = c_start + len(line_no_eol)
-        rel_offset += len(raw_ln)
+        c_end = c_start + len(raw_ln)
 
         if not clean_text or is_noise_line(clean_text):
             continue
@@ -799,10 +787,8 @@ class HtmlScreenplayParserV2:
             scenes = cleaned_scenes
         elif collector.pre_blocks and not collector.has_structured_classes:
             # Prefer the largest <pre> block (matches IMSDb / preformatted HTML screenplays)
-            pre_inner, pre_offset, pre_line = max(
-                collector.pre_blocks, key=lambda item: len(item[0])
-            )
-            scenes = _parse_pre_block_v2(pre_inner, pre_offset, pre_line)
+            pre_start, pre_end = max(collector.pre_blocks, key=lambda item: item[1] - item[0])
+            scenes = _parse_pre_block_v2(raw_html, pre_start, pre_end, _line_starts(raw_html))
         else:
             # Structured CSS-class screenplay HTML or unstructured <p>/<div> HTML
             tagged: list[tuple[str, str, SourceSpan | None]] = []

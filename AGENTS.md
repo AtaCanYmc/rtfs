@@ -40,6 +40,7 @@ make check                 # lint -> format-check -> typecheck -> test (exact or
 
 - Single test: `.venv/bin/pytest tests/unit/test_fountain.py -k dual`. Single file `.venv/bin/pytest tests/unit/test_fountain.py -v`. Stop on first failure `make test-fast` (`pytest -x -q`). Coverage `make cov`.
 - Tests are split: `tests/unit/` (fast, offline) and `tests/e2e/` (`make test-unit` / `make test-e2e`). Shared CLI/e2e fixtures live only in `tests/e2e/conftest.py`.
+- `tests/fuzz/` fuzzes every parser (v1 and v2) and the exporters with Hypothesis. `pytest` runs a short repeatable profile; `make fuzz` and the nightly `.github/workflows/fuzz.yml` run the deep random one (`HYPOTHESIS_PROFILE=nightly`). Contract: a parser returns a valid document or raises `ValueError` (`ParseError`, `ScannedPdfError`), never a pydantic `ValidationError`. Add a minimal case for each bug found to `tests/unit/test_fuzz_regressions.py`.
 - Format: `make format` = `ruff check --fix .` + `ruff format .`. `make format-check` is part of `make check` and CI.
 - `make pyodide-test` (`tests/unit/test_pyodide_safe.py`): spawns a subprocess that blocks optional + core-heavy imports and asserts pure-Python parsers/exporters still import & run.
 - `tests/unit/test_documented_counts.py` derives MCP tool, resource and prompt counts, top-level CLI entries (commands plus command groups) and skill counts from the code, and fails on any mismatching number in tracked `.md`, `.txt` or `.html` docs. Update those docs when adding a tool or command. Never write a test count in docs.
