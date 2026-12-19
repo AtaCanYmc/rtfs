@@ -5,6 +5,7 @@
 
 [![CI](https://github.com/AtaCanYmc/rtfs/actions/workflows/ci.yml/badge.svg)](https://github.com/AtaCanYmc/rtfs/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/AtaCanYmc/rtfs/graph/badge.svg)](https://codecov.io/gh/AtaCanYmc/rtfs)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/AtaCanYmc/rtfs/badge)](https://scorecard.dev/viewer/?uri=github.com/AtaCanYmc/rtfs)
 [![Pages](https://github.com/AtaCanYmc/rtfs/actions/workflows/pages.yml/badge.svg)](https://atacanymc.github.io/rtfs/)
 [![PyPI](https://img.shields.io/pypi/v/pyrtfs.svg)](https://pypi.org/project/pyrtfs/)
 [![npm](https://img.shields.io/npm/v/rtfs-parser-wasm?label=npm%20wasm)](https://www.npmjs.com/package/rtfs-parser-wasm)
