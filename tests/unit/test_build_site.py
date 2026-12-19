@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import re
 import sys
-from html import unescape
+from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -14,8 +14,23 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import build_site  # noqa: E402
 
-LINK = re.compile(r'\s(?:href|src)="([^"]*)"')
-ELEMENT_ID = re.compile(r'\sid="([^"]+)"')
+
+class _Markup(HTMLParser):
+    """Collect link targets and element ids; script bodies are not parsed as markup."""
+
+    def __init__(self, text: str) -> None:
+        super().__init__()
+        self.links: list[str] = []
+        self.ids: set[str] = set()
+        self.feed(text)
+        self.close()
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        for name, value in attrs:
+            if name in ("href", "src"):
+                self.links.append(value or "")
+            elif name == "id" and value:
+                self.ids.add(value)
 
 
 @pytest.fixture(scope="module")
@@ -27,23 +42,21 @@ def site(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 def test_internal_links_and_anchors_resolve(site: Path) -> None:
     pages = {
-        path.resolve(): path.read_text(encoding="utf-8")
+        path.resolve(): _Markup(path.read_text(encoding="utf-8"))
         for path in site.rglob("*.html")
         if path.parent.name != "diagrams"
     }
-    ids = {path: set(ELEMENT_ID.findall(text)) for path, text in pages.items()}
     problems = []
-    for path, text in pages.items():
-        markup = re.sub(r"(<script\b[^>]*>).*?</script>", r"\1", text, flags=re.DOTALL)
-        for raw in LINK.findall(markup):
-            link = unescape(raw)
+    assert sum(len(page.links) for page in pages.values()) > 500
+    for path, page in pages.items():
+        for link in page.links:
             if re.match(r"[a-z]+:", link) or link == "/rtfs/":
                 continue
             target, _, fragment = link.partition("#")
             resolved = (path.parent / unquote(target)).resolve() if target else path
             if not resolved.exists():
                 problems.append(f"{path.name}: missing {link}")
-            elif fragment and resolved in ids and unquote(fragment) not in ids[resolved]:
+            elif fragment and resolved in pages and unquote(fragment) not in pages[resolved].ids:
                 problems.append(f"{path.name}: no anchor {link}")
     assert not problems, "\n".join(problems)
 
