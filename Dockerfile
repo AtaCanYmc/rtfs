@@ -1,4 +1,4 @@
-FROM python:3.15-slim
+FROM python:3.15-slim@sha256:614f36057c9e5cc2d5e0f537d9e6986170e27bc010d05aefe969ab3e11da9f5f
 
 WORKDIR /app
 
@@ -10,10 +10,15 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends tesseract-ocr \
     && rm -rf /var/lib/apt/lists/*
 
+# Every dependency, the build backend included, is locked with hashes: `make docker-lock`.
+COPY requirements-docker.txt ./
+RUN pip install --no-cache-dir --require-hashes -r requirements-docker.txt
+
 COPY pyproject.toml README.md ./
 COPY src ./src
-
-RUN pip install --no-cache-dir ".[api,mcp,redis,ocr]"
+RUN pip wheel --no-cache-dir --no-deps --no-build-isolation -w /tmp/dist . \
+    && pip install --no-cache-dir --no-deps /tmp/dist/*.whl \
+    && rm -r /tmp/dist
 
 EXPOSE 8000
 
