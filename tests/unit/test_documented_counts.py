@@ -57,6 +57,7 @@ def _mcp_counts(monkeypatch: pytest.MonkeyPatch) -> dict[str, int]:
         module.__path__ = []  # type: ignore[attr-defined]
         monkeypatch.setitem(sys.modules, name, module)
     sys.modules["mcp.server.fastmcp"].FastMCP = FakeFastMCP  # type: ignore[attr-defined]
+    sys.modules["mcp.server.fastmcp"].Context = object  # type: ignore[attr-defined]
     from rtfs.mcp.server import create_mcp_server
 
     create_mcp_server(cache="memory://")  # full surface, not --read-only

@@ -184,6 +184,7 @@ def _fake_fastmcp(monkeypatch: pytest.MonkeyPatch) -> None:
     server.__path__ = []  # type: ignore[attr-defined]
     fastmcp = types.ModuleType("mcp.server.fastmcp")
     fastmcp.FastMCP = FakeFastMCP  # type: ignore[attr-defined]
+    fastmcp.Context = object  # type: ignore[attr-defined]
     monkeypatch.setitem(sys.modules, "mcp", package)
     monkeypatch.setitem(sys.modules, "mcp.server", server)
     monkeypatch.setitem(sys.modules, "mcp.server.fastmcp", fastmcp)

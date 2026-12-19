@@ -362,7 +362,7 @@ rtfs doctor
 
 ## MCP Registry (`server.json`)
 
-The repository includes [`server.json`](../../server.json) (`io.github.atacanymc/rtfs`) for one-click discovery in the official MCP Registry, Smithery, and Glama (`uvx pyrtfs mcp`).
+The repository includes [`server.json`](../../server.json) (`io.github.atacanymc/rtfs`) for one-click discovery in the official MCP Registry, Smithery, and Glama (`uvx --python 3.12 --with "pyrtfs[mcp]" pyrtfs mcp`).
 
 ## Semantic identity CLI
 

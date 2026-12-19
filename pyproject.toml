@@ -42,7 +42,7 @@ redis = [
     "redis>=8.2.0",
 ]
 mcp = [
-    "mcp>=1.2.0,<2",
+    "mcp>=1.21.1,<2",
     "jinja2>=3.1.0",
 ]
 api = [
@@ -61,7 +61,7 @@ tui = [
 ]
 all = [
     "redis>=8.2.0",
-    "mcp>=1.2.0,<2",
+    "mcp>=1.21.1,<2",
     "jinja2>=3.1.0",
     "fastapi>=0.166.0",
     "uvicorn>=0.32.0",
@@ -92,6 +92,9 @@ Changelog = "https://github.com/AtaCanYmc/rtfs/blob/main/CHANGELOG.md"
 
 [project.scripts]
 rtfs = "rtfs.cli.main:app"
+# MCP clients build `uvx <runtimeArguments> pyrtfs==<version> mcp` from server.json, and uvx runs the
+# executable named after the package.
+pyrtfs = "rtfs.cli.main:app"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/rtfs"]

@@ -200,7 +200,7 @@ Built-in Jinja2 prompts (`script_coverage`, `table_read`, `shot_list`, `draft_co
 rtfs mcp --transport streamable-http --read-only --host 0.0.0.0 --port 8001
 ```
 
-`docker compose --profile mcp up -d` runs the same service from `docker-compose.yml`. Add `--read-only` there before exposing port `8001` publicly. The `mcp` extra is pinned to `mcp>=1.2.0,<2`; MCP 2.x renamed `mcp.server.fastmcp` to `mcp.server.mcpserver` and is not supported yet.
+`docker compose --profile mcp up -d` runs the same service from `docker-compose.yml`. Add `--read-only` there before exposing port `8001` publicly. The `mcp` extra is pinned to `mcp>=1.21.1,<2`; MCP 2.x renamed `mcp.server.fastmcp` to `mcp.server.mcpserver` and is not supported yet.
 
 ### Client Configuration (`claude_desktop_config.json` / Cursor)
 

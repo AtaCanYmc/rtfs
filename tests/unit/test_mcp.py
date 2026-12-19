@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import sys
 import types
 from pathlib import Path
@@ -161,6 +162,7 @@ async def test_mcp_read_only_omits_filesystem_tools(monkeypatch: pytest.MonkeyPa
     server_module.__path__ = []  # type: ignore[attr-defined]
     fastmcp_module = types.ModuleType("mcp.server.fastmcp")
     fastmcp_module.FastMCP = FakeFastMCP  # type: ignore[attr-defined]
+    fastmcp_module.Context = object  # type: ignore[attr-defined]
     monkeypatch.setitem(sys.modules, "mcp", package)
     monkeypatch.setitem(sys.modules, "mcp.server", server_module)
     monkeypatch.setitem(sys.modules, "mcp.server.fastmcp", fastmcp_module)
@@ -178,6 +180,46 @@ async def test_mcp_read_only_omits_filesystem_tools(monkeypatch: pytest.MonkeyPa
     assert not (set(read_only.tools) & filesystem_tools)
     assert "search_scripts" in read_only.tools
     assert len(read_only.tools) == len(full.tools) - len(filesystem_tools)
+
+
+async def test_mcp_context_is_injected_and_not_in_tool_schemas(tmp_path: Path) -> None:
+    pytest.importorskip("mcp.server.fastmcp")
+    from mcp.shared.memory import create_connected_server_and_client_session as connect
+    from mcp.types import CreateMessageResult, TextContent
+
+    script = tmp_path / "scene.fountain"
+    script.write_text("INT. ROOM - DAY\n\nALICE\nHello.\n", encoding="utf-8")
+    service, _ = _build_test_service()
+    server = create_mcp_server(service=service)
+    progress: list[tuple[float, float | None, str | None]] = []
+
+    async def on_progress(value: float, total: float | None, message: str | None) -> None:
+        progress.append((value, total, message))
+
+    async def sample(_context, params) -> CreateMessageResult:
+        assert params.maxTokens == 50
+        return CreateMessageResult(
+            role="assistant", content=TextContent(type="text", text="Recommend."), model="fake"
+        )
+
+    async with connect(server._mcp_server) as client:
+        for tool in (await client.list_tools()).tools:
+            assert "ctx" not in tool.inputSchema["properties"], tool.name
+        parsed = await client.call_tool(
+            "parse_local_script", {"path": str(script)}, progress_callback=on_progress
+        )
+        assert not parsed.isError
+        assert [value for value, _, _ in progress] == [0.0, 100.0]
+        # This client does not support sampling, so the tool hands the prompt back.
+        fallback = await client.call_tool("sample_coverage", {"query_or_url": "The Matrix"})
+        assert json.loads(fallback.content[0].text)["sampled"] is False
+
+    async with connect(server._mcp_server, sampling_callback=sample) as client:
+        sampled = await client.call_tool(
+            "sample_coverage", {"query_or_url": "The Matrix", "max_tokens": 50}
+        )
+        assert json.loads(sampled.content[0].text) == {"sampled": True, "coverage": "Recommend."}
+    await service.close()
 
 
 async def test_mcp_search_scripts() -> None:
