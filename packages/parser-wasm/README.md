@@ -1,12 +1,12 @@
-[← Back to root repository](../../README.md) · [Live Web Playground](https://atacanymc.github.io/rtfs/playground.html)
+[Repository](https://github.com/AtaCanYmc/rtfs) · [Documentation](https://atacanymc.github.io/rtfs/docs.html) · [Live playground](https://atacanymc.github.io/rtfs/playground.html)
 
 # `rtfs-parser-wasm`
 
 [![npm](https://img.shields.io/npm/v/rtfs-parser-wasm?label=npm)](https://www.npmjs.com/package/rtfs-parser-wasm)
-[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6.svg)](tsconfig.json)
-[![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue.svg)](../../LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6.svg)](https://github.com/AtaCanYmc/rtfs/blob/main/packages/parser-wasm/tsconfig.json)
+[![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue.svg)](https://github.com/AtaCanYmc/rtfs/blob/main/LICENSE)
 
-Zero-backend WebAssembly (Pyodide) screenplay parser for browser-based editors (VS Code Web, Obsidian, Notion). Parses Fountain, Final Draft (`.fdx`), and plain-text transcripts into the canonical `ScriptDocument` JSON AST 100% client-side.
+Parse screenplays in the browser. The package runs the `rtfs` Python parsers through Pyodide, so scripts never leave the page. It reads Fountain, Final Draft (`.fdx`), HTML, and plain-text transcripts.
 
 ## Installation
 
@@ -41,12 +41,16 @@ const fdxXml = await rtfs.exportFdx(JSON.stringify(doc));
 
 | Function / Method | Input | Output |
 | :--- | :--- | :--- |
-| `createRTFSParser(pyodide)` | Pyodide runtime instance | `Promise<RTFSWasmParser>` |
+| `createRTFSParser(pyodide, options?)` | Pyodide runtime instance | `Promise<RTFSWasmParser>` |
 | `parseFountain(content, title?)` | Fountain screenplay string | `Promise<ScriptDocument>` |
 | `parseFdx(xmlContent, title?)` | Final Draft `.fdx` XML string | `Promise<ScriptDocument>` |
 | `parseTranscript(content, title?)` | Plain-text transcript string | `Promise<ScriptDocument>` |
 | `exportFountain(docJson)` | `ScriptDocument` JSON string | `Promise<string>` (Fountain) |
 | `exportFdx(docJson)` | `ScriptDocument` JSON string | `Promise<string>` (FDX XML) |
+| `parseV2(content, format, title?)` | `fountain`, `fdx`, `html`, or `text` content | `Promise<ParseResultV2>`: document and diagnostics |
+| `exportV2(docV2Json, format, strict?)` | AST v2 JSON string; `json`, `fountain`, `fdx`, or `txt` | `Promise<ExportResultV2>`: content and losses |
+
+The parse methods also take a last `{ signal }` argument to cancel a run. Input is limited to 10 MiB unless you set `maxInputBytes` in `options`.
 
 ## Canonical AST Output
 
@@ -72,7 +76,8 @@ Every parser returns a strict `ScriptDocument` JSON object:
 
 | Capability | `rtfs-parser-wasm` (Browser / WASM) | `pyrtfs` (Python CLI / SDK / MCP) |
 | :--- | :--- | :--- |
-| Fountain, FDX, Transcript parsing | Yes (100% client-side) | Yes |
+| Fountain, FDX, transcript parsing | Yes | Yes |
+| HTML parsing | Yes (`parseV2`) | Yes |
 | Fountain & FDX export | Yes | Yes |
 | PDF parsing & Tesseract OCR | No | Yes (`pymupdf`, `pyrtfs[ocr]`) |
 | Provider search & FastMCP server | No | Yes (`rtfs search`, `rtfs mcp`) |

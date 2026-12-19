@@ -30,6 +30,8 @@
 
 ## Documentation
 - [Documentation site](https://atacanymc.github.io/rtfs/docs.html): rendered guides with search. Each page has its Markdown source at the same path with a `.md` extension.
+- [CLI Reference](https://github.com/AtaCanYmc/rtfs/blob/main/docs/reference/cli.md): every command and option
+- [MCP Reference](https://github.com/AtaCanYmc/rtfs/blob/main/docs/reference/mcp.md): every tool, resource, and prompt
 - [Documentation Hub](https://github.com/AtaCanYmc/rtfs/blob/main/docs/README.md)
 - [Semantic Revision Guide](https://github.com/AtaCanYmc/rtfs/blob/main/docs/semantic-revision.md)
 - [Core Architecture](https://github.com/AtaCanYmc/rtfs/blob/main/docs/guides/core.md)

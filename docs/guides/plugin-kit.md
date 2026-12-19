@@ -1,8 +1,8 @@
-# Plugin Developer Kit (`rtfs.providers`)
+# Plugin kit
 
 [Back to docs index](../README.md)
 
-Add a new screenplay archive to `rtfs` in under 15 minutes using the `rtfs.providers` entry-point registry.
+Publish a package that adds a script archive to `rtfs`. It needs one class and one entry point.
 
 [![A BaseProvider plugin is registered as an entry point and loaded by ScriptAggregator for search and fetch.](../diagrams/plugin-entrypoint.svg)](../diagrams/plugin-entrypoint.html)
 
@@ -11,13 +11,15 @@ Add a new screenplay archive to `rtfs` in under 15 minutes using the `rtfs.provi
 ```python
 from __future__ import annotations
 
+from typing import ClassVar
+
 from rtfs.core.models import RawScript, ScriptMetadata, SearchResult
 from rtfs.providers.base import BaseProvider, compute_title_similarity
 
 
 class MyArchiveProvider(BaseProvider):
     name = "my_archive"
-    allowed_hosts = ("myarchive.example.org",)
+    allowed_hosts: ClassVar[set[str]] = {"myarchive.example.org"}
 
     async def search(self, query: str) -> list[SearchResult]:
         html = await self.http.get_text("https://myarchive.example.org/search", params={"q": query})

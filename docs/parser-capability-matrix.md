@@ -1,4 +1,6 @@
-# RTFS Parser & Exporter Capability Matrix
+# Capability matrix
+
+What each parser reads and what each exporter keeps, for AST v2.
 
 [![The result identifies native parsing and diagnostics, then a target exporter reports semantic losses or rejects them in strict mode.](diagrams/v2-capabilities.svg)](diagrams/v2-capabilities.html)
 

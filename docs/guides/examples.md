@@ -2,7 +2,7 @@
 
 [Back to docs index](../README.md)
 
-Verified, runnable examples using a sample `.fountain` screenplay (`diner_v1.fountain`).
+Commands with their real output. Sections 1 to 5 use a small local screenplay. Sections marked Live query online archives, so your results can differ.
 
 [![A local Fountain draft can be exported as JSONL, converted to Final Draft or compared with another draft.](../diagrams/example-workflows.svg)](../diagrams/example-workflows.html)
 

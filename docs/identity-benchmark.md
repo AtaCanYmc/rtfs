@@ -1,4 +1,4 @@
-# Independent identity benchmark
+# Identity benchmark
 
 The 18E corpus evaluates the public RTFS identity engine offline. It is separate from corpus v4 parser scoring and the 18B–18D development scripts. Corpus v1.0.0 contains **68 synthetic cases and 155 fixture documents**. The development split has 10 cases. The independent evaluation split has 58 cases and 99 transitions, including ten six-revision histories. The fixtures contain separately authored expected occurrence paths, parent revisions, ambiguity, budget outcomes, transformations and identity decisions. Corpus artifacts are SHA-256 checked before parsing or scoring. [Corpus provenance and format](../benchmarks/identity/corpus/README.md)
 

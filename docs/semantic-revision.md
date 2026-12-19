@@ -1,6 +1,12 @@
-# Native AST v2 semantic revision diff
+# Diff and patch
 
-Milestone 19A exposes the initial revision API at `rtfs.core.revision`. It compares two `ScriptDocumentV2` instances in memory and emits a versioned, descriptive report. Broader SDK stability is planned for 19F. Semantic diff reports have no guarantees of direct execution, reversal, or mergeability. Those operations need separate contracts.
+Compare two drafts by scene and speech, then turn the change into a patch that applies only to the exact draft it was made from.
+
+```bash
+rtfs revise diff draft-a.fountain draft-b.fountain
+```
+
+The sections below define the contract of the report, the [patch compiler](#semantic-patch-compilation-milestone-19b), [patch application](#semantic-patch-application-milestone-19c), and the [CLI, MCP, and HTTP surfaces](#revision-surfaces-milestone-19d). The Python API is `rtfs.core.revision`. It is versioned, but its stability guarantee comes with a later milestone (19F). A diff report describes changes. Only a compiled patch can be applied.
 
 [![A revision pair uses correspondence or validated logical identities to produce a descriptive report.](diagrams/semantic-revision-flow.svg)](diagrams/semantic-revision-flow.html)
 

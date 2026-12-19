@@ -61,6 +61,22 @@ def test_internal_links_and_anchors_resolve(site: Path) -> None:
     assert not problems, "\n".join(problems)
 
 
+def test_links_from_the_repository_to_the_site_resolve(site: Path) -> None:
+    sources = [ROOT / "README.md", ROOT / "packages/parser-wasm/README.md", *site.glob("*.md")]
+    problems = []
+    for source in sources:
+        text = source.read_text(encoding="utf-8")
+        for path, anchor in re.findall(
+            re.escape(build_site.SITE_URL) + r"([\w./-]*)#?([\w-]*)", text
+        ):
+            target = site / (path or "index.html")
+            if not target.is_file():
+                problems.append(f"{source.name}: missing {path}")
+            elif anchor and anchor not in _Markup(target.read_text(encoding="utf-8")).ids:
+                problems.append(f"{source.name}: no anchor {path}#{anchor}")
+    assert not problems, "\n".join(problems)
+
+
 def test_every_page_is_complete(site: Path) -> None:
     for source, _, _ in build_site.PAGES:
         text = (site / build_site.output_path(source)).read_text(encoding="utf-8")

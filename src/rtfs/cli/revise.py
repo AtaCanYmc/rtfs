@@ -42,8 +42,8 @@ def _errors() -> Iterator[None]:
 
 @revise_app.command("diff")
 def diff(
-    base: Path,
-    target: Path,
+    base: Annotated[Path, typer.Argument(help="Earlier draft")],
+    target: Annotated[Path, typer.Argument(help="Later draft")],
     before_snapshot: Annotated[
         Path | None, typer.Option("--before-snapshot", help="Identity snapshot for BASE")
     ] = None,
@@ -67,10 +67,14 @@ def diff(
 
 @revise_app.command("compile")
 def compile_(
-    base: Path,
-    target: Path,
-    before_snapshot: Annotated[Path, typer.Option("--before-snapshot")],
-    after_snapshot: Annotated[Path, typer.Option("--after-snapshot")],
+    base: Annotated[Path, typer.Argument(help="Earlier draft")],
+    target: Annotated[Path, typer.Argument(help="Later draft")],
+    before_snapshot: Annotated[
+        Path, typer.Option("--before-snapshot", help="Identity snapshot for BASE")
+    ],
+    after_snapshot: Annotated[
+        Path, typer.Option("--after-snapshot", help="Identity snapshot for TARGET")
+    ],
     output: Annotated[Path, typer.Option("--output", "-o", help="Patch output path")],
     force: _FORCE = False,
 ) -> None:
@@ -92,8 +96,8 @@ def compile_(
 
 @revise_app.command("apply")
 def apply(
-    patch: Path,
-    document: Path,
+    patch: Annotated[Path, typer.Argument(help="Compiled semantic patch JSON")],
+    document: Annotated[Path, typer.Argument(help="Screenplay file, or AST v2 JSON export")],
     snapshot: Annotated[Path, typer.Option("--snapshot", help="Identity snapshot for DOCUMENT")],
     output: Annotated[Path, typer.Option("--output", "-o", help="Revised document path")],
     fmt: Annotated[
