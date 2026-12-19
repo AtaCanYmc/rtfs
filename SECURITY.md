@@ -20,6 +20,16 @@ Include the following details in your report:
 2. Minimal reproduction payload (malformed PDF, HTML snippet, or URL response).
 3. Impact assessment (arbitrary file write, SSRF, parser denial of service).
 
+## Software Bill of Materials
+
+GitHub releases after `0.1.15` include CycloneDX JSON files that list the dependencies of each published artifact. Scan them with any CycloneDX-compatible tool.
+
+| Release asset | Describes |
+| :--- | :--- |
+| `pyrtfs-<version>.cdx.json` | The wheel and sdist: what `pip install pyrtfs` resolved at release time, without optional extras |
+| `rtfs-parser-wasm-<version>.cdx.json` | The npm package, which has no runtime npm dependencies |
+| `rtfs-docker-linux-amd64-<version>.cdx.json` | The `linux/amd64` Docker image, including system packages |
+
 ## Response Timeline
 
 - **Acknowledgment**: Within 48 hours of submission.

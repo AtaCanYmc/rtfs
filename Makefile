@@ -8,13 +8,15 @@ PYTEST ?= .venv/bin/pytest
 RTFS ?= .venv/bin/rtfs
 UV ?= uv
 IDENTITY_REPORT_DIR ?= build/identity
+SBOM_SOURCE ?= .
+CYCLONEDX_BOM_VERSION ?= 9.0.2
 
 CACHE_DIR ?= $(HOME)/.cache/rtfs
 MCP_HOST ?= 127.0.0.1
 MCP_PORT ?= 8000
 
 .PHONY: help venv install install-redis install-mcp install-all \
-        lint format format-check typecheck test test-unit test-e2e test-fast fuzz cov docs-check \
+        lint format format-check typecheck test test-unit test-e2e test-fast fuzz cov docs-check sbom \
         bench bench-json bench-v1 bench-v2 bench-v2-native bench-quality identity-quality \
         bruno-test pyodide-test skills-test wheel-test wasm-build wasm-smoke wasm-live check \
         mcp-stdio mcp-sse mcp-http serve docker-up docker-down docs-serve doctor doctor-json cache-clear build clean
@@ -159,6 +161,22 @@ cache-clear: ## Clear the local SQLite disk cache (~/.cache/rtfs)
 
 build: ## Build wheel and sdist packages into dist/
 	$(UV) build
+
+# The Python SBOM lists what `pip install pyrtfs` resolves in a clean environment, without extras.
+# npm names the root component after its folder, so the manifests are staged under the package name.
+sbom: ## Write CycloneDX SBOMs for the Python and npm packages to build/sbom/
+	mkdir -p build/sbom
+	set -euo pipefail; work="$$(mktemp -d)"; out="$(CURDIR)/build/sbom"; \
+	$(UV) venv -q "$$work/venv"; \
+	$(UV) pip install -q --python "$$work/venv" "$(SBOM_SOURCE)"; \
+	$(UV) tool run --from "cyclonedx-bom==$(CYCLONEDX_BOM_VERSION)" cyclonedx-py environment --validate \
+		--pyproject pyproject.toml --of JSON \
+		-o "$$out/pyrtfs-$$($(UV) version --short).cdx.json" "$$work/venv"; \
+	mkdir "$$work/rtfs-parser-wasm"; \
+	cp packages/parser-wasm/package.json packages/parser-wasm/package-lock.json "$$work/rtfs-parser-wasm/"; \
+	cd "$$work/rtfs-parser-wasm"; \
+	npm sbom --package-lock-only --omit dev --sbom-format cyclonedx \
+		> "$$out/rtfs-parser-wasm-$$(node -p 'require("./package.json").version').cdx.json"
 
 clean: ## Remove build artifacts, pytest/ruff caches, and bytecode
 	rm -rf build/ dist/ *.egg-info src/*.egg-info .pytest_cache/ .ruff_cache/ .mypy_cache/ .coverage htmlcov/
