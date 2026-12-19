@@ -41,7 +41,7 @@ Allowed types: `feat`, `fix`, `refactor`, `test`, `docs`, `ci`, `chore`.
 2. Implement `async def search(self, query: str) -> list[SearchResult]` and `async def fetch_raw(self, result: SearchResult) -> RawScript`.
 3. Route all network calls through `self.http` (`HttpClient`) so per-host rate limiting and exponential backoff apply.
 4. Register the provider in `ScriptAggregator` and add priority weighting in `SOURCE_PRIORITY_BONUS`.
-5. Add offline unit tests in `tests/test_aggregator.py`.
+5. Add offline unit tests in `tests/unit/test_aggregator.py`.
 
 ## Pull Request Checklist
 
@@ -49,6 +49,7 @@ Allowed types: `feat`, `fix`, `refactor`, `test`, `docs`, `ci`, `chore`.
 - [ ] `.venv/bin/pytest -v` passes all unit tests.
 - [ ] No live network calls occur during unit test execution.
 - [ ] `make docs-check` passes when Markdown changes (link, anchor and markdownlint checks).
+- [ ] `make docs-reference` was run after a change to a CLI command or an MCP tool, resource, or prompt.
 - [ ] Documented tool and command counts are updated (`tests/unit/test_documented_counts.py` enforces them).
 - [ ] Public models in `src/rtfs/core/models.py` retain `ConfigDict(strict=True)`.
 
@@ -56,4 +57,4 @@ Allowed types: `feat`, `fix`, `refactor`, `test`, `docs`, `ci`, `chore`.
 
 - **Tools**: Implement new methods on `MCPService` (`src/rtfs/mcp/service.py`) and register `@mcp.tool()` wrappers in `src/rtfs/mcp/server.py`. Preserve `MAX_SCENE_RANGE = 10` and `_validate_local_path` (`allowed_roots`) for any local file access.
 - **Prompts**: Add Jinja2 templates under `src/rtfs/mcp/templates/*.j2`, expose builders in `src/rtfs/mcp/prompts.py`, and register `@mcp.prompt()` in `server.py`.
-- **Verification**: Run `.venv/bin/pytest tests/test_mcp.py tests/test_skills_parity.py -v` and `.venv/bin/python scripts/benchmark.py --json`.
+- **Verification**: Run `.venv/bin/pytest tests/unit/test_mcp.py tests/unit/test_skills_parity.py -v` and `.venv/bin/python scripts/benchmark.py --json`.

@@ -1,4 +1,6 @@
-# RTFS Screenplay Benchmark & Evaluation Framework
+# Parser benchmarks
+
+Every change to a parser or exporter is scored against a labeled offline corpus. CI fails when a metric drops by more than 0.02.
 
 [![The offline corpus runs in v1, v2 and native-only modes before results are compared with versioned baselines.](diagrams/parser-quality.svg)](diagrams/parser-quality.html)
 

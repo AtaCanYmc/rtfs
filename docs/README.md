@@ -1,74 +1,70 @@
-# rtfs Documentation
+# rtfs documentation
 
 [Back to root README](../README.md)
 
-`rtfs` (`pyrtfs`) is an async Python 3.11+ CLI, SDK, FastMCP server, and optional FastAPI service for fetching and parsing screenplays into a strict Pydantic v2 `ScriptDocument` AST.
-
-## System Architecture
+`rtfs` turns screenplays into typed scenes, action, and dialogue. New here? Follow the [quick start](quickstart.md), then pick a path.
 
 ![rtfs System Architecture](diagrams/architecture.svg)
 
-## Quick Navigation by Role
+## Pick a path
 
-| Role | Start Here |
-| :--- | :--- |
-| Screenwriters & Filmmakers | [CLI & MCP](guides/cli-and-mcp.md), [Examples](guides/examples.md), [Use Cases](guides/use-cases.md) |
-| AI & Agent Builders | [AI Agent Skill & MCP](guides/skills.md), [CLI & MCP](guides/cli-and-mcp.md), [llms.txt](llms.txt) |
-| ML & NLP Engineers | [Exporters](guides/exporters.md), [Recipes](guides/recipes.md), [OCR & Scanned PDFs](guides/ocr.md) |
-| Backend & Plugin Engineers | [Core Architecture](guides/core.md), [HTTP API Server](guides/api.md), [Plugin Developer Kit](guides/plugin-kit.md) |
-
-## Core & Architecture
-
-| Guide | Scope |
-| :--- | :--- |
-| [Core Architecture](guides/core.md) | `RTFSClient`, `ScriptAggregator`, Pydantic v2 AST models, caching, and SSRF/DNS-pinning security. |
-| [Semantic Revision Diff](semantic-revision.md) | Native AST v2 change reports, persistent identity, revision lineage, and a Fountain example. |
-| [Parsers](guides/parsers.md) | `PdfScreenplayParser` (dual-column & OCR hook), `FdxParser`, `FountainParser`, `HtmlScreenplayParser`, and `TranscriptParser`. |
-| [OCR & Scanned PDFs](guides/ocr.md) | `ScannedPdfError`, `pyrtfs[ocr]` (`tesseract_ocr_hook`), `rtfs parse --ocr`, and custom OCR hooks. |
-| [Providers](guides/providers.md) | Built-in sources (`imsdb`, `scriptslug`, `tvwriting`, `subslikescript`) and `rtfs.providers` entry-point plugins. |
-| [Exporters](guides/exporters.md) | JSON, streaming JSONL, Fountain, Final Draft (`.fdx`), plain text, and character-normalized analytics. |
-
-## Interfaces & Integrations
-
-| Guide | Scope |
-| :--- | :--- |
-| [CLI & MCP](guides/cli-and-mcp.md) | Typer CLI commands (`search`, `get`, `parse`, `batch`, `stats`, `diff`, `breakdown`, `mcp`, `serve`) and FastMCP tools/resources. |
-| [HTTP API Server](guides/api.md) | Optional `pyrtfs[api]` FastAPI server (`rtfs serve`), endpoints, API-key auth, rate limiting, and deployment. |
-| [AI Agent Skill & MCP](guides/skills.md) | `npx skills` installation, included skill suite, manual symlinks, and `claude_desktop_config.json` setup. |
-| [Plugin Developer Kit](guides/plugin-kit.md) | Single-file `BaseProvider` template and 15-minute `rtfs.providers` guide. |
-| [Live Web Playground](playground.html) | Client-side Pyodide WASM playground for `.fountain`, `.fdx`, and `.txt` scripts. |
-| [`rtfs-parser-wasm`](../packages/parser-wasm/README.md) | Zero-backend WebAssembly (Pyodide) npm package for browser editors. |
-| [Provider Index](providers-index.json) | Signed community provider registry (`CommunityProviderIndex`). |
-
-## Workflows & Reference
-
-| Guide | Scope |
-| :--- | :--- |
-| [Recipes](guides/recipes.md) | Copy-paste workflows for ML/NLP JSONL corpora, OCR hooks, draft diffing, and custom provider plugins. |
-| [Examples](guides/examples.md) | Verified CLI command runs and outputs for JSONL, FDX conversion, and `rtfs diff`. |
-| [Use Cases & Best Practices](guides/use-cases.md) | Recommended architectures, LLM context bounding, caching, and corpus tips. |
-| [Quick Start](quickstart.md) | 5-minute Python SDK and MCP setup, error catalog, and demo sequence. |
-| [Parser Capability Matrix](parser-capability-matrix.md) | Feature support and security guards across Fountain, FDX, PDF, HTML, and Transcript. |
-| [Production MCP Guide](mcp-production.md) | Transport security defaults, response byte budgets, and `server.json` configuration. |
-| [AST v2 ADR](adr-ast-v2.md) | Architecture decision record for `ScriptDocumentV2` ([`schema.v2.json`](schema.v2.json)). |
-| [llms.txt](llms.txt) | Machine-readable repository summary and documentation index for LLM agents. |
-
-## Environment Variables
-
-| Variable | Default | Scope | Description |
-| :--- | :--- | :--- | :--- |
-| `RTFS_CACHE_URL` | `disk://~/.cache/rtfs` | CLI, SDK, MCP, API | Cache backend URI (`disk://`, `redis://`, `rediss://`, `memory://`, `none://`). |
-| `RTFS_API_KEYS` | Unset (open) | HTTP API (`rtfs serve`) | Comma-separated API keys for `X-API-Key` / `Authorization: Bearer` auth. |
-| `API_KEYS` | Unset (open) | HTTP API (`rtfs serve`) | Fallback alias for `RTFS_API_KEYS`. |
-| `RTFS_RATE_LIMIT` | `60` | HTTP API (`rtfs serve`) | Sliding-window request limit per client key/IP per minute. |
-| `RTFS_MCP_ALLOWED_ROOTS` | Unset (unrestricted) | MCP (`rtfs mcp`) | Path-separated allowed root directories for local script parsing. |
-| `RTFS_METRICS_PUBLIC` | `true` | HTTP API (`rtfs serve`) | Set to `false` to require API-key auth and rate limiting on `/metrics`. |
-
-## Distribution & Release Channels
-
-| Channel | Identifier | Automation |
+| You are | Start with | Then |
 | :--- | :--- | :--- |
-| PyPI | `pyrtfs` | OIDC Trusted Publishing with PEP 740 build attestations |
-| Official MCP Registry | `io.github.atacanymc/rtfs` | `server.json` synced via Release Please and published via OIDC |
-| Homebrew Tap | `AtaCanYmc/tap/rtfs` | Formula bumped automatically on tagged releases |
-| Wheel Verification | `tests/test_wheel_contents.py` | Verifies `py.typed` and `rtfs/mcp/templates/*.j2` in built wheels |
+| A writer or script coordinator | [Quick start](quickstart.md) | [Diff and patch](semantic-revision.md), [CLI guide](guides/cli-and-mcp.md) |
+| Building an AI agent | [MCP in production](mcp-production.md) | [MCP reference](reference/mcp.md), [Agent skills](guides/skills.md) |
+| Building a dataset | [Recipes](guides/recipes.md) | [Exporters](guides/exporters.md), [Scanned PDFs](guides/ocr.md) |
+| Running a service | [HTTP API](guides/api.md) | [Core and caching](guides/core.md) |
+| Extending `rtfs` | [Plugin kit](guides/plugin-kit.md) | [Providers](guides/providers.md), [Parsers](guides/parsers.md) |
+
+## Guides
+
+| Guide | Covers |
+| :--- | :--- |
+| [Examples](guides/examples.md) | Commands with their real output. |
+| [Recipes](guides/recipes.md) | Corpora, OCR hooks, custom embeddings. |
+| [Use cases](guides/use-cases.md) | Which entry point fits which job. |
+| [CLI and MCP](guides/cli-and-mcp.md) | Commands by task, the identity and revision workflows, exit codes. |
+| [HTTP API](guides/api.md) | Endpoints, API keys, rate limits, Docker. |
+| [Agent skills](guides/skills.md) | Installing the skills and optional extras. |
+| [Core and caching](guides/core.md) | Document models, HTTP client, cache backends, aggregator. |
+| [Parsers](guides/parsers.md) | PDF, Final Draft, HTML, and transcript parsing. |
+| [Scanned PDFs](guides/ocr.md) | Tesseract and custom OCR. |
+| [Providers](guides/providers.md) | Built-in script archives and their host allowlists. |
+| [Exporters](guides/exporters.md) | Output formats and statistics. |
+| [Plugin kit](guides/plugin-kit.md) | Publishing a provider as a package. |
+| [Diff and patch](semantic-revision.md) | Comparing drafts and applying a compiled change. |
+| [Identity model](semantic-identity.md) | How scenes keep an ID across drafts. |
+| [Identity SDK](guides/identity-sdk.md) | The same, from Python. |
+
+## Reference
+
+| Page | Covers |
+| :--- | :--- |
+| [CLI reference](reference/cli.md) | Every command and option. Generated from the code. |
+| [MCP reference](reference/mcp.md) | Every tool, resource, and prompt. Generated from the code. |
+| [Capability matrix](parser-capability-matrix.md) | What each parser and exporter keeps. |
+| [`schema.v1.json`](schema.v1.json), [`schema.v2.json`](schema.v2.json) | JSON Schemas of the two document models. |
+| [AST v2 decision](adr-ast-v2.md) | Why there are two models. |
+| [Parser benchmarks](benchmarks.md), [Identity benchmark](identity-benchmark.md) | How quality is measured and gated. |
+| [`llms.txt`](llms.txt) | This index for language models. |
+
+## Environment variables
+
+| Variable | Default | Used by | Purpose |
+| :--- | :--- | :--- | :--- |
+| `RTFS_CACHE_URL` | `disk://~/.cache/rtfs` | All | Cache backend: `disk://`, `redis://`, `rediss://`, `memory://`, or `none://`. |
+| `RTFS_API_KEYS` | Unset, so no authentication | HTTP API | Comma-separated API keys. `API_KEYS` is a fallback. |
+| `RTFS_RATE_LIMIT` | `60` | HTTP API | Requests per client per minute. `0` turns the limit off. |
+| `RTFS_METRICS_PUBLIC` | `true` | HTTP API | `false` puts `/metrics` behind the API keys. |
+| `RTFS_MCP_ALLOWED_ROOTS` | Unset, so unrestricted | MCP | Folders that the local file tools may read. |
+
+`rtfs` reads the process environment. It does not load `.env` files.
+
+## Where to get it
+
+| Channel | Name |
+| :--- | :--- |
+| PyPI | [`pyrtfs`](https://pypi.org/project/pyrtfs/) |
+| npm | [`rtfs-parser-wasm`](../packages/parser-wasm/README.md) |
+| Docker | `ghcr.io/atacanymc/rtfs` |
+| Homebrew | `AtaCanYmc/tap/rtfs` |

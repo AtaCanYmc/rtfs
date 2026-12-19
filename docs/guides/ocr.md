@@ -1,4 +1,4 @@
-# OCR & Scanned PDFs (`pyrtfs[ocr]`)
+# Scanned PDFs
 
 [Back to docs index](../README.md)
 

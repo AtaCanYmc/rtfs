@@ -1,4 +1,4 @@
-# AI Agent Skill & MCP Setup
+# Agent skills
 
 [Back to docs index](../README.md)
 
@@ -41,7 +41,7 @@ ln -s ~/.local/share/rtfs/skills/rtfs ~/.claude/skills/rtfs
 
 ```bash
 # uv (recommended)
-uv tool install "pyrtfs[mcp]"
+uv tool install --python 3.12 "pyrtfs[mcp]"
 
 # pipx
 pipx install "pyrtfs[mcp]"
@@ -59,8 +59,8 @@ brew install AtaCanYmc/tap/rtfs
 {
   "mcpServers": {
     "rtfs": {
-      "command": "rtfs",
-      "args": ["mcp", "--transport", "stdio"],
+      "command": "uvx",
+      "args": ["--python", "3.12", "--from", "pyrtfs[mcp]", "rtfs", "mcp"],
       "env": {
         "RTFS_CACHE_URL": "disk://~/.cache/rtfs"
       }
@@ -68,6 +68,8 @@ brew install AtaCanYmc/tap/rtfs
   }
 }
 ```
+
+If `rtfs` is already on your `PATH` with the `mcp` extra, use `"command": "rtfs"` and `"args": ["mcp"]`.
 
 ## Optional Extras Matrix
 
@@ -86,5 +88,5 @@ brew install AtaCanYmc/tap/rtfs
 CI enforces YAML frontmatter validity, CLI command coverage, and MCP Jinja2 prompt parity against `tests/fixtures/skills_eval.json`:
 
 ```bash
-pytest tests/test_skills_parity.py -v
+make skills-test
 ```

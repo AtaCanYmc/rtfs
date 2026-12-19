@@ -46,6 +46,8 @@ Work that is active or blocks the next release.
 
 - ✅ CI `docs` job: offline relative link and anchor check (`scripts/check_docs.py`) and
   markdownlint on every pull request. Run both locally with `make docs-check`.
+- ✅ CLI and MCP reference pages generated from the code, and tests that check the documented
+  commands and imports and run the offline Python examples.
 - ✅ Coverage floor: `fail_under = 85` in `pyproject.toml` fails the CI coverage run below 85%.
 - ✅ Documented counts (MCP tools, resources and prompts, CLI commands, skills) are checked
   against the code by `tests/unit/test_documented_counts.py`; test counts are never hard-coded.

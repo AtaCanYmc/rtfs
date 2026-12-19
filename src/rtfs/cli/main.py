@@ -193,7 +193,7 @@ def get_cmd(
     query_or_url: Annotated[str, typer.Argument(help="Title query or direct script URL")],
     fmt: Annotated[
         str,
-        typer.Option("--format", "-f", help="Export format: json|fountain|txt|fdx"),
+        typer.Option("--format", "-f", help="Export format: json|jsonl|fountain|txt|fdx"),
     ] = "fountain",
     output: Annotated[
         Path | None,
@@ -278,10 +278,12 @@ def get_cmd(
 
 @app.command("parse")
 def parse_cmd(
-    file_path: Annotated[Path, typer.Argument(help="Local script file (.pdf, .fdx, .html, .txt)")],
+    file_path: Annotated[
+        Path, typer.Argument(help="Local script file (.pdf, .fdx, .fountain, .html, .txt)")
+    ],
     fmt: Annotated[
         str,
-        typer.Option("--format", "-f", help="Export format: json|fountain|txt|fdx"),
+        typer.Option("--format", "-f", help="Export format: json|jsonl|fountain|txt|fdx"),
     ] = "fountain",
     output: Annotated[
         Path | None,
@@ -293,7 +295,9 @@ def parse_cmd(
     ] = None,
     content_type: Annotated[
         str | None,
-        typer.Option("--content-type", "--type", help="Explicit parser type: pdf|fdx|html|text"),
+        typer.Option(
+            "--content-type", "--type", help="Explicit parser type: pdf|fdx|html|text|fountain"
+        ),
     ] = None,
     character: Annotated[
         str | None,
@@ -312,7 +316,7 @@ def parse_cmd(
         typer.Option("--ocr", help="Enable Tesseract OCR for scanned PDFs (pyrtfs[ocr])"),
     ] = False,
 ) -> None:
-    """Parse a local screenplay file (.pdf, .fdx, .html, .txt) offline without provider lookup."""
+    """Parse a local screenplay file offline, without provider lookup."""
     try:
         fmt_lower = fmt.lower().strip()
         if fmt_lower not in VALID_EXPORT_FORMATS:
@@ -443,7 +447,7 @@ def batch_cmd(
     ],
     fmt: Annotated[
         str,
-        typer.Option("--format", "-f", help="Export format: json|fountain|txt|fdx"),
+        typer.Option("--format", "-f", help="Export format: json|jsonl|fountain|txt|fdx"),
     ] = "fountain",
     concurrency: Annotated[
         int,
@@ -994,7 +998,12 @@ def lint(
         list[str] | None,
         typer.Option("--ignore", help="Rule IDs to suppress (e.g. RTFS003)"),
     ] = None,
-    max_dialogue_words: Annotated[int, typer.Option("--max-dialogue-words", min=1)] = 200,
+    max_dialogue_words: Annotated[
+        int,
+        typer.Option(
+            "--max-dialogue-words", min=1, help="Longest speech before RTFS005 reports it"
+        ),
+    ] = 200,
 ) -> None:
     """Lint a local screenplay file and emit diagnostics."""
     from rtfs.core.aggregator import parse_file
@@ -1055,8 +1064,10 @@ def benchmark_run(
     markdown: Annotated[
         Path | None, typer.Option("--markdown", help="Write Markdown summary")
     ] = None,
-    repeats: Annotated[int, typer.Option("--repeats", min=1)] = 3,
-    ast_version: Annotated[int, typer.Option("--ast-version", min=1, max=2)] = 1,
+    repeats: Annotated[int, typer.Option("--repeats", min=1, help="Timing runs per fixture")] = 3,
+    ast_version: Annotated[
+        int, typer.Option("--ast-version", min=1, max=2, help="AST version to benchmark: 1|2")
+    ] = 1,
     require_native: Annotated[
         bool, typer.Option("--require-native", help="Only evaluate native v2 parsers")
     ] = False,
@@ -1084,7 +1095,9 @@ def benchmark_run(
 def benchmark_compare(
     baseline: Annotated[Path, typer.Argument(help="Baseline JSON report")],
     current: Annotated[Path, typer.Argument(help="Current JSON report")],
-    max_drop: Annotated[float, typer.Option("--max-drop", min=0.0)] = 0.02,
+    max_drop: Annotated[
+        float, typer.Option("--max-drop", min=0.0, help="Largest accepted metric drop")
+    ] = 0.02,
 ) -> None:
     """Compare two benchmark JSON reports and fail on regressions beyond --max-drop."""
     from rtfs.benchmark import BenchmarkReport, compare_reports

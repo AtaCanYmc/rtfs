@@ -1,8 +1,8 @@
-# Core Modules: Models, HTTP, Cache & Aggregator
+# Core and caching
 
 [← Back to Documentation Index](../README.md)
 
-This guide covers `rtfs.core.models`, `rtfs.core.http`, `rtfs.core.cache`, and `rtfs.core.aggregator`.
+The document models, the HTTP client, the cache backends, and the aggregator that ties providers to parsers (`rtfs.core`).
 
 ## Table of Contents
 

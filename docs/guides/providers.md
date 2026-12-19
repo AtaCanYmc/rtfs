@@ -1,8 +1,8 @@
-# Providers Module (`rtfs.providers`)
+# Providers
 
 [← Back to Documentation Index](../README.md)
 
-This guide covers `rtfs.providers.base`, `rtfs.providers.imsdb`, `rtfs.providers.scriptslug`, `rtfs.providers.tvwriting`, and `rtfs.providers.subslikescript`.
+The script archives that `rtfs` can search, the hosts each one may contact, and how to write your own (`rtfs.providers`).
 
 [![Provider adapters search allowed sources through HttpClient, then the aggregator ranks results and fetches a selected candidate.](../diagrams/provider-lookup.svg)](../diagrams/provider-lookup.html)
 

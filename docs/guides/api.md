@@ -1,8 +1,8 @@
-# HTTP API Server (`pyrtfs[api]`)
+# HTTP API
 
 [Back to docs index](../README.md)
 
-`rtfs` includes an optional FastAPI microservice wrapper for self-hosted deployments.
+Search, parse, convert, and compare screenplays over HTTP. You host the server. Authentication is off until you set `RTFS_API_KEYS`, so set it before you expose a port.
 
 [![A protected request is authenticated and rate limited before a provider lookup or an inline v2 parse or conversion.](../diagrams/api-request.svg)](../diagrams/api-request.html)
 

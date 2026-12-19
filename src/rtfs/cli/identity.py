@@ -151,8 +151,11 @@ def _snapshot(path: Path, document: ScriptDocumentV2) -> IdentitySnapshot:
 
 @identity_app.command("fingerprint")
 def fingerprint(
-    document: Path,
-    profile: Annotated[Literal["strict", "tolerant"], typer.Option("--profile")] = "strict",
+    document: Annotated[Path, typer.Argument(help="Screenplay file, or AST v2 JSON export")],
+    profile: Annotated[
+        Literal["strict", "tolerant"],
+        typer.Option("--profile", help="Fingerprint profile: strict|tolerant"),
+    ] = "strict",
     aliases: _ALIASES = None,
 ) -> None:
     """Print a versioned strict or tolerant document fingerprint as JSON."""
@@ -170,7 +173,11 @@ def fingerprint(
 
 
 @identity_app.command("match")
-def match(base: Path, target: Path, aliases: _ALIASES = None) -> None:
+def match(
+    base: Annotated[Path, typer.Argument(help="Earlier draft")],
+    target: Annotated[Path, typer.Argument(help="Later draft")],
+    aliases: _ALIASES = None,
+) -> None:
     """Print scene and element correspondence, including uncertain occurrences."""
     with _errors():
         result = analyze_correspondence(
@@ -183,9 +190,13 @@ def match(base: Path, target: Path, aliases: _ALIASES = None) -> None:
 
 @identity_app.command("init")
 def initialize(
-    document: Path,
-    lineage: Annotated[str, typer.Option("--lineage")],
-    revision: Annotated[str, typer.Option("--revision")],
+    document: Annotated[Path, typer.Argument(help="Screenplay file, or AST v2 JSON export")],
+    lineage: Annotated[
+        str, typer.Option("--lineage", help="Lineage name recorded in the snapshot")
+    ],
+    revision: Annotated[
+        str, typer.Option("--revision", help="Revision name recorded in the snapshot")
+    ],
     output: _OUTPUT,
     force: _FORCE = False,
     aliases: _ALIASES = None,
@@ -210,13 +221,19 @@ def initialize(
 
 @identity_app.command("advance")
 def advance(
-    snapshot: Path,
-    base: Path,
-    target: Path,
-    revision: Annotated[str, typer.Option("--revision")],
+    snapshot: Annotated[Path, typer.Argument(help="Identity snapshot JSON")],
+    base: Annotated[Path, typer.Argument(help="Earlier draft")],
+    target: Annotated[Path, typer.Argument(help="Later draft")],
+    revision: Annotated[
+        str, typer.Option("--revision", help="Revision name recorded in the snapshot")
+    ],
     output: _OUTPUT,
-    decisions: Annotated[Path | None, typer.Option("--decisions")] = None,
-    report: Annotated[Path | None, typer.Option("--report")] = None,
+    decisions: Annotated[
+        Path | None, typer.Option("--decisions", help="JSON array of explicit decisions")
+    ] = None,
+    report: Annotated[
+        Path | None, typer.Option("--report", help="Write the detailed evidence report as JSON")
+    ] = None,
     force: _FORCE = False,
     aliases: _ALIASES = None,
 ) -> None:
@@ -284,10 +301,14 @@ def advance(
 
 @identity_app.command("validate")
 def validate(
-    snapshot: Path,
-    document: Path,
-    revision: Annotated[str | None, typer.Option("--revision")] = None,
-    lineage: Annotated[str | None, typer.Option("--lineage")] = None,
+    snapshot: Annotated[Path, typer.Argument(help="Identity snapshot JSON")],
+    document: Annotated[Path, typer.Argument(help="Screenplay file, or AST v2 JSON export")],
+    revision: Annotated[
+        str | None, typer.Option("--revision", help="Revision name recorded in the snapshot")
+    ] = None,
+    lineage: Annotated[
+        str | None, typer.Option("--lineage", help="Lineage name recorded in the snapshot")
+    ] = None,
 ) -> None:
     """Check snapshot JSON, integrity, exact document binding and optional labels."""
     with _errors(snapshot=True):
@@ -309,10 +330,19 @@ def validate(
 
 @benchmark_app.command("run")
 def run(
-    manifest: Annotated[Path, typer.Option("--manifest")] = DEFAULT_MANIFEST,
-    split: Annotated[Literal["development", "evaluation"], typer.Option("--split")] = "evaluation",
-    output: Annotated[Path | None, typer.Option("--output", "-o")] = None,
-    markdown: Annotated[Path | None, typer.Option("--markdown")] = None,
+    manifest: Annotated[
+        Path, typer.Option("--manifest", help="Corpus manifest")
+    ] = DEFAULT_MANIFEST,
+    split: Annotated[
+        Literal["development", "evaluation"],
+        typer.Option("--split", help="Corpus split: development|evaluation"),
+    ] = "evaluation",
+    output: Annotated[
+        Path | None, typer.Option("--output", "-o", help="Write the JSON report")
+    ] = None,
+    markdown: Annotated[
+        Path | None, typer.Option("--markdown", help="Write a Markdown report")
+    ] = None,
     force: _FORCE = False,
 ) -> None:
     """Run a checksummed benchmark corpus split and emit a report."""
@@ -329,7 +359,10 @@ def run(
 
 
 @benchmark_app.command("compare")
-def compare(baseline: Path, current: Path) -> None:
+def compare(
+    baseline: Annotated[Path, typer.Argument(help="Baseline JSON report")],
+    current: Annotated[Path, typer.Argument(help="Current JSON report")],
+) -> None:
     """Check a report against a compatible measured identity baseline."""
     from rtfs.benchmark.identity import IdentityBenchmarkReport, compare_identity_reports
 

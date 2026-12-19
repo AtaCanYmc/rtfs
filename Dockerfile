@@ -13,7 +13,7 @@ RUN apt-get update \
 COPY pyproject.toml README.md ./
 COPY src ./src
 
-RUN pip install --no-cache-dir ".[api,redis,ocr]"
+RUN pip install --no-cache-dir ".[api,mcp,redis,ocr]"
 
 EXPOSE 8000
 
