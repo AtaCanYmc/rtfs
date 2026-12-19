@@ -109,7 +109,7 @@ class FdxParser(BaseParser):
         try:
             parser.Parse(payload, True)
             root = builder.close()
-        except (expat.ExpatError, UnicodeError) as exc:
+        except (expat.ExpatError, UnicodeError, LookupError) as exc:  # LookupError: bad encoding
             raise ValueError(f"Invalid FDX XML: {exc}") from exc
 
         if root is None or root.tag != "FinalDraft":

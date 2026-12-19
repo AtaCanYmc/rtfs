@@ -1,0 +1,35 @@
+name: Nightly Fuzzing
+
+on:
+  schedule:
+    - cron: "41 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fuzz:
+    name: Fuzz parsers (${{ matrix.format }})
+    runs-on: ubuntu-latest
+    # A hang is a finding too: the timeout fails the job.
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        format: [fountain, fdx, html, transcript, pdf]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+
+      - name: Install package
+        run: uv venv --python 3.12 && uv pip install -e ".[dev]"
+
+      # A failure prints the smallest failing input and a @reproduce_failure decorator.
+      - name: Fuzz with random inputs
+        env:
+          HYPOTHESIS_PROFILE: nightly
+        run: uv run --no-sync pytest tests/fuzz -k "test_${{ matrix.format }}"

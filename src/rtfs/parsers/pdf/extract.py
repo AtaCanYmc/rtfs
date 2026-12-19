@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Any
 
 import pymupdf as fitz
 
+from rtfs.core.exceptions import ParseError
 from rtfs.parsers.base import is_noise_line
 
 
@@ -81,6 +84,24 @@ def split_line_spans(
     return results
 
 
+@contextmanager
+def open_pdf(pdf_bytes: bytes) -> Iterator[Any]:
+    """Open PDF bytes, raising ParseError when PyMuPDF cannot open or read them.
+
+    MuPDF repairs damaged files lazily, so errors can also surface while pages are read.
+    """
+    try:
+        doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+    except Exception as exc:
+        raise ParseError(f"Invalid PDF document: {exc}") from exc
+    try:
+        yield doc
+    except (fitz.mupdf.FzErrorBase, RuntimeError) as exc:
+        raise ParseError(f"Invalid PDF document: {exc}") from exc
+    finally:
+        doc.close()
+
+
 def extract_pdf_lines(
     pdf_bytes: bytes,
     *,
@@ -90,11 +111,9 @@ def extract_pdf_lines(
     span_gap_threshold: float | None = None,
 ) -> list[PdfLine]:
     """Extract noise-filtered PdfLine objects across pages up to max_pages."""
-    doc = fitz.open(stream=pdf_bytes, filetype="pdf")
     extracted: list[PdfLine] = []
-    try:
-        pages: Any = doc
-        for page_idx, page in enumerate(pages):
+    with open_pdf(pdf_bytes) as doc:
+        for page_idx, page in enumerate(doc):
             if page_idx >= max_pages:
                 break
             page_height = float(page.rect.height) if getattr(page, "rect", None) else 0.0
@@ -119,6 +138,4 @@ def extract_pdf_lines(
 
             page_lines.sort(key=lambda ln: (round(ln.y0, 1), ln.x0))
             extracted.extend(page_lines)
-    finally:
-        doc.close()
     return extracted

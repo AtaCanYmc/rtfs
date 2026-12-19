@@ -14,7 +14,7 @@ MCP_HOST ?= 127.0.0.1
 MCP_PORT ?= 8000
 
 .PHONY: help venv install install-redis install-mcp install-all \
-        lint format format-check typecheck test test-unit test-e2e test-fast cov docs-check \
+        lint format format-check typecheck test test-unit test-e2e test-fast fuzz cov docs-check \
         bench bench-json bench-v1 bench-v2 bench-v2-native bench-quality identity-quality \
         bruno-test pyodide-test skills-test wheel-test wasm-build wasm-smoke wasm-live check \
         mcp-stdio mcp-sse mcp-http serve docker-up docker-down docs-serve doctor doctor-json cache-clear build clean
@@ -63,6 +63,9 @@ test-e2e: ## Run end-to-end test suite (tests/e2e)
 
 test-fast: ## Run pytest suite stopping on first failure
 	$(PYTEST) -x -q
+
+fuzz: ## Fuzz every parser with the deep nightly profile (takes minutes)
+	HYPOTHESIS_PROFILE=nightly $(PYTEST) tests/fuzz
 
 docs-check: ## Check Markdown links/anchors and run markdownlint (needs npx)
 	$(PYTHON) scripts/check_docs.py

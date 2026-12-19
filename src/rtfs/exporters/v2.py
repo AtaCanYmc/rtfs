@@ -155,7 +155,8 @@ def load_json_v2(payload: str | bytes) -> ScriptDocumentV2:
     schema_ver = raw.get("schema_version")
     if schema_ver != "2.0":
         raise ValueError(f"Unsupported ScriptDocumentV2 schema_version: {schema_ver!r}")
-    doc = ScriptDocumentV2.model_validate(raw)
+    # JSON mode: strict Python validation rejects the list that JSON uses for tuples such as bbox.
+    doc = ScriptDocumentV2.model_validate_json(text)
     errors = validate_ast_v2(doc)
     if errors:
         raise ValueError(f"Invalid ScriptDocumentV2: {'; '.join(errors)}")

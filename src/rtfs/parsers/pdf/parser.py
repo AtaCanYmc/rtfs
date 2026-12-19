@@ -3,8 +3,6 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
-import pymupdf
-
 from rtfs.core.models import Dialogue, RawScript, SceneElement, ScriptDocument
 from rtfs.parsers.base import (
     BaseParser,
@@ -23,6 +21,7 @@ from rtfs.parsers.pdf.dual_column import (
 from rtfs.parsers.pdf.extract import (
     PdfLine,
     extract_pdf_lines,
+    open_pdf,
     split_line_spans,
 )
 
@@ -129,7 +128,7 @@ class PdfScreenplayParser(BaseParser):
                 return TranscriptParser().parse(
                     RawScript(content=ocr_text, content_type="text", metadata=raw.metadata)
                 )
-            with pymupdf.open(stream=pdf_bytes, filetype="pdf") as pdf_doc:
+            with open_pdf(pdf_bytes) as pdf_doc:
                 page_count = len(pdf_doc)
                 image_count = sum(len(page.get_images()) for page in pdf_doc)
             if page_count > 0 and image_count > 0:

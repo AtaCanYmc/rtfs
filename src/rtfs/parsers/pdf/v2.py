@@ -2,8 +2,6 @@ from __future__ import annotations
 
 import math
 
-import pymupdf
-
 from rtfs.core.models import RawScript
 from rtfs.core.models_v2 import (
     ActionV2,
@@ -20,7 +18,7 @@ from rtfs.core.models_v2 import (
     make_deterministic_id,
 )
 from rtfs.parsers.base import is_scene_heading, is_transition
-from rtfs.parsers.pdf.extract import PdfLine, extract_pdf_lines
+from rtfs.parsers.pdf.extract import PdfLine, extract_pdf_lines, open_pdf
 
 
 def _bbox_span(lines: list[PdfLine]) -> SourceSpan | None:
@@ -58,16 +56,9 @@ class PdfScreenplayParserV2:
             raise ValueError("PdfScreenplayParserV2 requires bytes content")
 
         diagnostics: list[ParseDiagnostic] = []
-        try:
-            pdf_doc = pymupdf.open(stream=raw.content, filetype="pdf")
-        except Exception as exc:
-            raise ValueError(f"Invalid PDF document: {exc}") from exc
-
-        try:
+        with open_pdf(raw.content) as pdf_doc:
             page_count = len(pdf_doc)
             has_images = any(bool(pdf_doc[idx].get_images()) for idx in range(page_count))
-        finally:
-            pdf_doc.close()
 
         lines = extract_pdf_lines(raw.content, max_pages=self.max_pages)
         meta = ScriptMetadataV2(
