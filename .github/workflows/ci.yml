@@ -71,6 +71,23 @@ jobs:
       - name: Lint Markdown
         run: npx --yes markdownlint-cli2@0.25.0
 
+  sbom:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+
+      - name: Generate the release SBOMs
+        run: make sbom
+
+      - name: Check that the SBOMs describe both packages
+        run: |
+          jq -e '.bomFormat == "CycloneDX" and .metadata.component.name == "pyrtfs" and any(.components[]; .name == "pydantic")' build/sbom/pyrtfs-*.cdx.json
+          jq -e '.bomFormat == "CycloneDX" and .metadata.component.name == "rtfs-parser-wasm"' build/sbom/rtfs-parser-wasm-*.cdx.json
+
   extras-integration:
     runs-on: ubuntu-latest
     steps:
