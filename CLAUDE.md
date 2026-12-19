@@ -25,5 +25,6 @@ disagree, trust `AGENTS.md`, then `.github/workflows/`, then the code.
 
 ## Docs site
 
-Visual changes to `docs/index.html` or `docs/playground.html` follow `DESIGN.md`. Tokens live both
-as CSS variables and in the Tailwind CDN config; change both.
+Visual changes to `docs/index.html`, `docs/playground.html`, or `docs/assets/docs.css` follow
+`DESIGN.md`. Tokens live as CSS variables and in the Tailwind CDN config of the two HTML pages, and
+as CSS variables in `docs.css`; change every copy.

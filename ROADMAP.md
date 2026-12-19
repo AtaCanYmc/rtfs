@@ -86,7 +86,8 @@ Committed direction once "Now" lands. Each item ships with tests, docs, and a ch
 
 ### Developer experience
 
-- A versioned docs site with an API reference generated from docstrings and the JSON Schemas.
+- An API reference generated from docstrings and the JSON Schemas, and versioned pages, on the
+  [docs site](https://atacanymc.github.io/rtfs/docs.html).
 - Typed client SDKs (Python and TypeScript) generated from the HTTP API's OpenAPI spec.
 - `rtfs lint --fix` for mechanical issues and a project rule file (`rtfs-lint.toml`).
 - A documented deprecation policy: one minor release of warnings before any public removal.

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Scene missing | rtfs</title>
+  <meta name="robots" content="noindex" />
+  <!-- GitHub Pages serves this file at any depth, so links need the site root. -->
+  <base href="/rtfs/" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <script>
+    (function () {
+      const saved = localStorage.getItem('rtfs-theme');
+      const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.classList.toggle('dark', dark);
+    })();
+  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter&family=JetBrains+Mono&display=swap" />
+  <link rel="stylesheet" href="assets/docs.css" />
+</head>
+<body>
+  <div class="wrap">
+    <main>
+      <p class="eyebrow">404 // <span>page not found</span></p>
+      <article>
+        <h1>Scene missing.</h1>
+        <p>This page was cut, moved, or never shot.</p>
+        <p><a href="index.html">Home</a>, <a href="docs.html">docs</a>, or the <a href="playground.html">playground</a>.</p>
+      </article>
+    </main>
+  </div>
+</body>
+</html>

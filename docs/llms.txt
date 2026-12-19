@@ -29,6 +29,7 @@
 - [Skills Index](https://github.com/AtaCanYmc/rtfs/blob/main/skills/README.md): `rtfs`, `script-doctor`, `table-read`, `shot-list`, `draft-diff`, `script-corpus`, `tv-bible`, `pitch-deck`, `continuity-check`.
 
 ## Documentation
+- [Documentation site](https://atacanymc.github.io/rtfs/docs.html): rendered guides with search. Each page has its Markdown source at the same path with a `.md` extension.
 - [Documentation Hub](https://github.com/AtaCanYmc/rtfs/blob/main/docs/README.md)
 - [Semantic Revision Guide](https://github.com/AtaCanYmc/rtfs/blob/main/docs/semantic-revision.md)
 - [Core Architecture](https://github.com/AtaCanYmc/rtfs/blob/main/docs/guides/core.md)

@@ -78,11 +78,13 @@ dev = [
     "ruff>=0.17.6",
     "mypy>=1.11.0",
     "jinja2>=3.1.0",
+    "markdown-it-py>=4.0.0",
+    "pygments>=2.19.0",
 ]
 
 [project.urls]
 Homepage = "https://atacanymc.github.io/rtfs/"
-Documentation = "https://github.com/AtaCanYmc/rtfs/tree/main/docs"
+Documentation = "https://atacanymc.github.io/rtfs/docs.html"
 Playground = "https://atacanymc.github.io/rtfs/playground.html"
 Repository = "https://github.com/AtaCanYmc/rtfs"
 Issues = "https://github.com/AtaCanYmc/rtfs/issues"
