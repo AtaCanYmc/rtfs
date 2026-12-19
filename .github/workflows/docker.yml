@@ -7,6 +7,7 @@ on:
       - "src/**"
       - "pyproject.toml"
       - "Dockerfile"
+      - "requirements-docker.txt"
       - ".dockerignore"
       - ".github/workflows/docker.yml"
   release:

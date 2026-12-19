@@ -164,3 +164,20 @@ jobs:
         with:
           name: identity-benchmark-reports
           path: build/identity/
+
+  # docker.yml publishes from main, so this is the only image build a pull request gets.
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build the image from the hashed lock
+        run: docker build -t rtfs-ci .
+
+      # `pip check` fails when the lock no longer satisfies pyproject.toml.
+      - name: Check dependencies and entry points
+        run: |
+          docker run --rm rtfs-ci pip check
+          docker run --rm rtfs-ci rtfs --version
+          docker run --rm rtfs-ci python -c "import fastapi, pytesseract, redis, mcp.server.fastmcp"
