@@ -88,7 +88,7 @@ Or pull the multi-arch (`linux/amd64`, `linux/arm64`) GHCR image directly:
 docker run -d -p 8000:8000 -e RTFS_CACHE_URL=memory:// ghcr.io/atacanymc/rtfs:latest
 ```
 
-`latest` follows the `main` branch. Releases after `0.1.15` also publish a version tag, such as `ghcr.io/atacanymc/rtfs:X.Y.Z`; use it for deployments.
+`latest` follows the `main` branch. Releases after `0.1.15` also publish a version tag, such as `ghcr.io/atacanymc/rtfs:X.Y.Z`; use it for deployments. Images are signed; see [how to verify one](../../SECURITY.md#verifying-docker-images).
 
 ## Environment Variables & Error Responses
 
