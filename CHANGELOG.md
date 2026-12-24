@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.17](https://github.com/AtaCanYmc/rtfs/compare/v0.1.16...v0.1.17) (2026-12-24)
+
+
+### Features
+
+* **mcp:** require an API key on the HTTP transports when RTFS_API_KEYS is set ([#59](https://github.com/AtaCanYmc/rtfs/issues/59)) ([3655095](https://github.com/AtaCanYmc/rtfs/commit/36550955b29addcd6552b26a4c4009ab63f2fc0c))
+
+
+### Documentation
+
+* **roadmap:** add AI features to roadmap ([#61](https://github.com/AtaCanYmc/rtfs/issues/61)) ([3bb9872](https://github.com/AtaCanYmc/rtfs/commit/3bb98726eb3041bb2dcace0bc9a7f131aaa215bb))
+
 ## [0.1.16](https://github.com/AtaCanYmc/rtfs/compare/v0.1.15...v0.1.16) (2026-12-24)
 
 
