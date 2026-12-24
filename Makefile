@@ -145,9 +145,9 @@ docker-up: ## Start rtfs-api + Redis in background via Docker Compose
 docker-down: ## Stop Docker Compose services
 	docker compose down
 
-docker-lock: ## Refresh requirements-docker.txt after a dependency change (needs network)
+docker-lock: ## Upgrade and rewrite requirements-docker.txt, the Docker image lock (needs network)
 	echo hatchling | $(UV) pip compile pyproject.toml - --extra api --extra mcp --extra redis --extra ocr \
-		--universal --python-version 3.15 --generate-hashes --quiet \
+		--universal --python-version 3.15 --upgrade --generate-hashes --quiet \
 		--custom-compile-command "make docker-lock" --output-file requirements-docker.txt
 
 docs-reference: ## Regenerate the CLI and MCP reference pages from the code (needs the mcp extra)
