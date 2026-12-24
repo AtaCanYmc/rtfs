@@ -313,8 +313,8 @@ rtfs mcp [OPTIONS]
 | Argument or option | Default | Description |
 | :--- | :--- | :--- |
 | `--transport`, `-t` | `stdio` | MCP transport: stdio\|sse\|streamable-http |
-| `--host` | `127.0.0.1` | Bind host when using SSE transport |
-| `--port` | `8000` | Bind port when using SSE transport |
+| `--host` | `127.0.0.1` | Bind host for the sse and streamable-http transports |
+| `--port` | `8000` | Bind port for the sse and streamable-http transports |
 | `--cache-url` | - | Cache URI (disk://, redis://, memory://, none://); overrides RTFS_CACHE_URL |
 | `--no-cache` | - | Disable caching (shorthand for none://) |
 | `--allowed-root` | - | Restrict local script parsing to this directory (repeatable) |

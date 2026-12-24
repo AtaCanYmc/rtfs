@@ -104,7 +104,7 @@ jobs:
         run: uv venv --python 3.12 && uv pip install -e ".[dev,api,mcp]"
 
       - name: Run API, MCP, and wheel integration tests
-        run: uv run --no-sync pytest -v -rs tests/unit/test_api.py tests/unit/test_api_security.py tests/unit/test_mcp.py tests/unit/test_mcp_eval.py tests/unit/test_release_blockers.py tests/unit/test_wheel_contents.py tests/unit/test_reference_docs.py
+        run: uv run --no-sync pytest -v -rs tests/unit/test_api.py tests/unit/test_api_security.py tests/unit/test_mcp.py tests/unit/test_mcp_eval.py tests/unit/test_release_blockers.py tests/unit/test_wheel_contents.py tests/unit/test_reference_docs.py tests/unit/test_mcp_auth.py
 
   benchmark-quality:
     runs-on: ubuntu-latest

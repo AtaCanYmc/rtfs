@@ -53,7 +53,7 @@
 | Variable | Default | Used by | Purpose |
 | :--- | :--- | :--- | :--- |
 | `RTFS_CACHE_URL` | `disk://~/.cache/rtfs` | All | Cache backend: `disk://`, `redis://`, `rediss://`, `memory://`, or `none://`. |
-| `RTFS_API_KEYS` | Unset, so no authentication | HTTP API | Comma-separated API keys. `API_KEYS` is a fallback. |
+| `RTFS_API_KEYS` | Unset, so no authentication | HTTP API, MCP over HTTP | Comma-separated API keys. `API_KEYS` is a fallback. |
 | `RTFS_RATE_LIMIT` | `60` | HTTP API | Requests per client per minute. `0` turns the limit off. |
 | `RTFS_METRICS_PUBLIC` | `true` | HTTP API | `false` puts `/metrics` behind the API keys. |
 | `RTFS_MCP_ALLOWED_ROOTS` | Unset, so unrestricted | MCP | Folders that the local file tools may read. |

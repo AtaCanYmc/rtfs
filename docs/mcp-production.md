@@ -29,12 +29,28 @@ Without `--allowed-root`, the local tools can read any supported script file tha
 ## Host it
 
 ```bash
+export RTFS_API_KEYS="$(openssl rand -hex 32)"
 rtfs mcp --transport streamable-http --host 0.0.0.0 --port 8001 --cache-url redis://localhost:6379/0
 ```
 
-Clients connect to `http://<host>:8001/mcp`.
+Clients connect to `http://<host>:8001/mcp` and send the key as `Authorization: Bearer <key>` or `X-API-Key: <key>`:
 
-**The server has no authentication.** Put it behind a reverse proxy that terminates TLS and checks credentials, and do not let anyone reach the port directly.
+```json
+{
+  "mcpServers": {
+    "rtfs": {
+      "url": "https://mcp.example.com/mcp",
+      "headers": { "Authorization": "Bearer <key>" }
+    }
+  }
+}
+```
+
+`RTFS_API_KEYS` takes a comma-separated list, so each team can have its own key. To revoke one, remove it and restart the server. The HTTP API reads the same variable.
+
+**Without `RTFS_API_KEYS`, the server accepts every request.** It prints a warning when it starts that way on a public address.
+
+The server speaks plain HTTP, so keys are readable on the network. Put it behind a reverse proxy that terminates TLS, and do not let anyone reach the port directly. The server has no rate limit and does not support OAuth. If you need either, configure it in the proxy.
 
 | Bind address | Local file tools | Accepted `Host` header |
 | :--- | :--- | :--- |
@@ -43,7 +59,7 @@ Clients connect to `http://<host>:8001/mcp`.
 
 Two consequences for a proxy on the same machine:
 
-- If the server binds to loopback, it counts as local. Pass `--read-only`, or remote callers can reach the local file tools.
+- If the server binds to loopback, it counts as local. Pass `--read-only`, or anyone the proxy lets through can reach the local file tools.
 - A loopback server answers `421 Invalid Host header` when the proxy forwards the public host name. Make the proxy send `Host: 127.0.0.1:8001`.
 
 `sse` is available for older clients. Prefer `streamable-http` for new ones.
@@ -65,11 +81,12 @@ Two consequences for a proxy on the same machine:
 
 ```bash
 curl -s https://mcp.example.com/mcp \
+  -H "Authorization: Bearer $RTFS_API_KEYS" \
   -H 'Content-Type: application/json' \
   -H 'Accept: application/json, text/event-stream' \
   -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"check","version":"0"}}}'
 ```
 
-A healthy server answers `200` with its name and capabilities. Run it once without credentials too: the proxy must refuse that request.
+A healthy server answers `200` with its name and capabilities. Run it again without the `Authorization` header: it must answer `401`. If you set several keys, send one of them, not the whole list.
 
 The `mcp` extra pins `mcp` below version 2, because 2.x moved the server module that `rtfs` imports.
