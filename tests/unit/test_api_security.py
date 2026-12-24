@@ -3,20 +3,19 @@ from __future__ import annotations
 import pytest
 
 from rtfs.api.server import (
-    _match_api_key,
-    _parse_api_keys,
     _render_prometheus_metrics,
     _SlidingWindowLimiter,
     create_app,
 )
+from rtfs.core.api_keys import match_api_key, parse_api_keys
 
 
 def test_parse_and_verify_api_keys() -> None:
-    keys = _parse_api_keys("key-1, key-2 , ")
+    keys = parse_api_keys("key-1, key-2 , ")
     assert keys == {"key-1", "key-2"}
-    assert _match_api_key("key-1", (b"key-1", b"key-2")) == 0
-    assert _match_api_key("wrong", (b"key-1",)) is None
-    assert _match_api_key(None, (b"key-1",)) is None
+    assert match_api_key("key-1", (b"key-1", b"key-2")) == 0
+    assert match_api_key("wrong", (b"key-1",)) is None
+    assert match_api_key(None, (b"key-1",)) is None
 
 
 def test_authenticated_rate_limit_is_per_key_across_header_types() -> None:
@@ -50,6 +49,6 @@ def test_render_prometheus_metrics_format() -> None:
 
 
 def test_api_security_edge_cases() -> None:
-    assert _parse_api_keys(None) == set()
+    assert parse_api_keys(None) == set()
     unlimited = _SlidingWindowLimiter(max_requests=0)
     assert unlimited.allow("1.2.3.4") is True

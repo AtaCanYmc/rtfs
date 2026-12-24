@@ -3,7 +3,7 @@
 This roadmap tracks where `rtfs` is today and what it needs to become a dependable, production-grade
 screenplay toolkit. It is the plan, not a promise: items move between horizons as evidence changes.
 
-- **Package version:** `pyrtfs` and `rtfs-parser-wasm` are at `0.1.15`, released together by
+- **Package version:** `pyrtfs` and `rtfs-parser-wasm` are at `0.1.16`, released together by
   release-please.
 - **Stable contract:** `ScriptDocument` (AST v1) and `RTFSClient` are frozen. AST v2
   (`ScriptDocumentV2`, `ParseResult`) is the native model for new work.
@@ -18,7 +18,7 @@ screenplay toolkit. It is the plan, not a promise: items move between horizons a
 | :--- | :--- | :--- |
 | **SDK** | Frozen v1 `RTFSClient`; native v2 parsers for Fountain, FDX, PDF, HTML, and transcripts; v2 exporters with typed `ExportLoss`; GraphML and Cytoscape character graphs; SRT alignment; Parquet corpus export | FDX `ScriptNote` round-trip; v2-native `RTFSClient` |
 | **CLI** | 20 commands, including `convert --ast-version 2`, `lint` (`rich`, `json`, `sarif`, `github`), `patch`, `diff --watch`, `export --pdf`, plus `identity`, `revise`, `benchmark`, and `cache` sub-apps | Lint autofix, configurable lint rule files |
-| **MCP** | 25 tools, including identity and semantic revision; 6 resources, 5 prompts; `--read-only`, `--allowed-root`, OpenTelemetry spans; listed in the MCP Registry | Resource subscriptions, OAuth 2.1 for `streamable-http`, fingerprint and match tools |
+| **MCP** | 25 tools, including identity and semantic revision; 6 resources, 5 prompts; `--read-only`, `--allowed-root`, API keys over HTTP, OpenTelemetry spans; listed in the MCP Registry | Resource subscriptions, OAuth 2.1 for `streamable-http`, fingerprint and match tools |
 | **HTTP API** | `/search`, `/parse`, `/stats`, `/v2/parse`, `/v2/convert`, `/v2/diff`, `/v2/identity/*`, `/v2/patch`; API keys, per-key sliding-window rate limit, `/metrics` | OpenAPI-driven client SDKs, request tracing |
 | **Browser / WASM** | `rtfs-parser-wasm` on npm with provenance; live playground on GitHub Pages; real Pyodide CI test | Web Worker API, identity/diff in the browser, editor plug-in examples |
 | **Agent skills** | 9 skills with eval fixtures and MCP-prompt parity checks | Multi-turn agent eval harness, storyboard skill |
@@ -72,7 +72,9 @@ Committed direction once "Now" lands. Each item ships with tests, docs, and a ch
 ### MCP for hosted, multi-user deployments
 
 - Resource subscriptions (`notifications/resources/updated`) for scene-level resources.
-- OAuth 2.1 / bearer-token middleware for `streamable-http`, reusing the API key model.
+- ✅ [Bearer-token authentication](docs/mcp-production.md#host-it) for `streamable-http` and `sse`,
+  with the same `RTFS_API_KEYS` as the HTTP API.
+- OAuth 2.1 for `streamable-http`, backed by an external identity provider.
 - Identity `fingerprint` and `match` tools, alongside the shipped revision tools, under the
   existing read-only and allowed-root rules.
 - A deploy guide that extends [`docs/mcp-production.md`](docs/mcp-production.md) with a

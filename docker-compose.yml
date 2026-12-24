@@ -23,6 +23,8 @@ services:
       - redis
     environment:
       RTFS_CACHE_URL: redis://redis:6379/0
+      # Comma-separated keys; without them the server accepts every request.
+      RTFS_API_KEYS: ${RTFS_API_KEYS:-}
     command:
       [
         "rtfs",

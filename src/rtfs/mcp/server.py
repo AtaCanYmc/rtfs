@@ -1,10 +1,13 @@
 # No `from __future__ import annotations` here: FastMCP injects the request context only into a
 # parameter annotated with the real `Context` class, and that class is imported lazily below.
+import sys
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, Literal
 
+from rtfs.core.api_keys import api_keys_from_env
 from rtfs.core.cache import CacheBackend
+from rtfs.mcp.auth import ApiKeyMiddleware
 from rtfs.mcp.prompts import (
     build_character_study_prompt,
     build_draft_comparison_prompt,
@@ -241,6 +244,9 @@ async def get_cache_info(service: MCPService | None = None) -> dict[str, Any]:
     return await svc.get_cache_info()
 
 
+_LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
+
+
 def create_mcp_server(
     cache: CacheBackend | str | None = None,
     host: str = "127.0.0.1",
@@ -257,7 +263,7 @@ def create_mcp_server(
     fastmcp_cls = _import_fastmcp()
     from mcp.server.fastmcp import Context
 
-    effective_read_only = read_only or (host not in {"127.0.0.1", "localhost", "::1"})
+    effective_read_only = read_only or (host not in _LOOPBACK_HOSTS)
     svc = service or MCPService(
         cache=cache,
         allowed_roots=allowed_roots,
@@ -781,7 +787,10 @@ def run_mcp_server(
     allowed_roots: Sequence[str | Path] | None = None,
     read_only: bool = False,
 ) -> None:
-    """Start the FastMCP server on stdio, sse, or streamable-http without polluting stdout."""
+    """Start the FastMCP server on stdio, sse, or streamable-http without polluting stdout.
+
+    The HTTP transports require an API key when ``RTFS_API_KEYS`` is set. ``stdio`` ignores it.
+    """
     mcp = create_mcp_server(
         cache=cache_url,
         host=host,
@@ -789,7 +798,22 @@ def run_mcp_server(
         allowed_roots=allowed_roots,
         read_only=read_only,
     )
-    mcp.run(transport=transport)
+    api_keys = api_keys_from_env() if transport != "stdio" else set()
+    if not api_keys:
+        if transport != "stdio" and host not in _LOOPBACK_HOSTS:
+            print(
+                f"Warning: the MCP server on {host}:{port} accepts requests without a key. "
+                "Set RTFS_API_KEYS to require one.",
+                file=sys.stderr,
+            )
+        mcp.run(transport=transport)
+        return
+
+    import uvicorn
+
+    app = mcp.streamable_http_app() if transport == "streamable-http" else mcp.sse_app()
+    app.add_middleware(ApiKeyMiddleware, api_keys=api_keys)
+    uvicorn.run(app, host=host, port=port, log_level=mcp.settings.log_level.lower())
 
 
 __all__ = [

@@ -931,11 +931,11 @@ def mcp_cmd(
     ] = "stdio",
     host: Annotated[
         str,
-        typer.Option("--host", help="Bind host when using SSE transport"),
+        typer.Option("--host", help="Bind host for the sse and streamable-http transports"),
     ] = "127.0.0.1",
     port: Annotated[
         int,
-        typer.Option("--port", help="Bind port when using SSE transport"),
+        typer.Option("--port", help="Bind port for the sse and streamable-http transports"),
     ] = 8000,
     cache_url: Annotated[
         str | None,
@@ -963,7 +963,10 @@ def mcp_cmd(
         ),
     ] = False,
 ) -> None:
-    """Start the FastMCP server for progressive screenplay exploration."""
+    """Start the FastMCP server for progressive screenplay exploration.
+
+    The sse and streamable-http transports require an API key when RTFS_API_KEYS is set.
+    """
     transport_lower = transport.lower()
     if transport_lower not in {"stdio", "sse", "streamable-http"}:
         err_console.print(

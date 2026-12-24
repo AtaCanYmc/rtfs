@@ -1,5 +1,4 @@
 import asyncio
-import hmac
 import os
 import time
 from collections import OrderedDict, defaultdict, deque
@@ -10,23 +9,8 @@ from importlib.metadata import PackageNotFoundError
 from importlib.metadata import version as pkg_version
 from typing import Any
 
+from rtfs.core.api_keys import api_keys_from_env, match_api_key, request_credential
 from rtfs.core.client import RTFSClient
-
-
-def _parse_api_keys(raw: str | None) -> set[str]:
-    if not raw:
-        return set()
-    return {k.strip() for k in raw.split(",") if k.strip()}
-
-
-def _match_api_key(provided: str | None, valid_keys: tuple[bytes, ...]) -> int | None:
-    if not provided:
-        return None
-    credential = provided.encode("utf-8")
-    for index, key in enumerate(valid_keys):
-        if hmac.compare_digest(credential, key):
-            return index
-    return None
 
 
 class _SlidingWindowLimiter:
@@ -126,11 +110,7 @@ def create_app(
             "FastAPI is required for the HTTP API server. Install with: pip install 'pyrtfs[api]'"
         ) from exc
 
-    configured_keys = (
-        api_keys
-        if api_keys is not None
-        else _parse_api_keys(os.environ.get("RTFS_API_KEYS") or os.environ.get("API_KEYS"))
-    )
+    configured_keys = api_keys if api_keys is not None else api_keys_from_env()
     valid_keys = tuple(key.encode("utf-8") for key in configured_keys)
     rpm = rate_limit if rate_limit is not None else int(os.environ.get("RTFS_RATE_LIMIT", "60"))
     is_metrics_public = (
@@ -165,10 +145,10 @@ def create_app(
         metric_path = _normalize_metric_path(path)
         public_paths = {"/health", "/metrics"} if is_metrics_public else {"/health"}
         if path not in public_paths:
-            auth_header = request.headers.get("authorization", "")
-            bearer = auth_header[7:].strip() if auth_header.lower().startswith("bearer ") else None
-            provided_key = request.headers.get("x-api-key") or bearer
-            key_index = _match_api_key(provided_key, valid_keys)
+            provided_key = request_credential(
+                request.headers.get("x-api-key"), request.headers.get("authorization")
+            )
+            key_index = match_api_key(provided_key, valid_keys)
             if valid_keys and key_index is None:
                 req_counts[(request.method, metric_path, 401)] += 1
                 return JSONResponse(
