@@ -1,5 +1,5 @@
-from __future__ import annotations
-
+# No `from __future__ import annotations` here: FastMCP injects the request context only into a
+# parameter annotated with the real `Context` class, and that class is imported lazily below.
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, Literal
@@ -255,6 +255,8 @@ def create_mcp_server(
     safe surface for a hosted demo endpoint.
     """
     fastmcp_cls = _import_fastmcp()
+    from mcp.server.fastmcp import Context
+
     effective_read_only = read_only or (host not in {"127.0.0.1", "localhost", "::1"})
     svc = service or MCPService(
         cache=cache,
@@ -395,20 +397,14 @@ def create_mcp_server(
 
         @mcp.tool()
         async def parse_local_script(
+            ctx: Context,
             path: str,
             ocr: bool = False,
-            ctx: Any = None,
         ) -> dict[str, Any]:
             """Parse a local .pdf, .fdx, .fountain, .xml, .html, or .txt script offline."""
-            progress_cb: ProgressCallback | None = None
-            if ctx is not None and hasattr(ctx, "report_progress"):
-
-                async def _report(progress: float, total: float | None, message: str) -> None:
-                    await ctx.report_progress(progress, total, message)
-
-                progress_cb = _report
-
-            return await svc.parse_local_script(path=path, ocr=ocr, progress_callback=progress_cb)
+            return await svc.parse_local_script(
+                path=path, ocr=ocr, progress_callback=ctx.report_progress
+            )
 
     @mcp.tool()
     async def search_scenes_semantic(
@@ -474,20 +470,29 @@ def create_mcp_server(
 
     @mcp.tool()
     async def sample_coverage(
+        ctx: Context,
         query_or_url: str,
         max_tokens: int = 800,
-        ctx: Any = None,
     ) -> dict[str, Any]:
         """Generate screenplay coverage via MCP Sampling when supported by the client."""
+        from mcp.types import (
+            ClientCapabilities,
+            SamplingCapability,
+            SamplingMessage,
+            TextContent,
+        )
+
         overview = await svc.get_script_overview(query_or_url=query_or_url)
         prompt = build_script_coverage_prompt(overview["metadata"]["title"] or query_or_url)
-        session = getattr(ctx, "session", None)
-        if session is not None and hasattr(session, "create_message"):
-            result = await session.create_message(
-                messages=[{"role": "user", "content": {"type": "text", "text": prompt}}],
+        if ctx.session.check_client_capability(ClientCapabilities(sampling=SamplingCapability())):
+            result = await ctx.session.create_message(
+                messages=[
+                    SamplingMessage(role="user", content=TextContent(type="text", text=prompt))
+                ],
                 max_tokens=max_tokens,
             )
-            return {"sampled": True, "coverage": str(result)}
+            coverage = getattr(result.content, "text", None) or str(result.content)
+            return {"sampled": True, "coverage": coverage}
         return {
             "sampled": False,
             "prompt": prompt,

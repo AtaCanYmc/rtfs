@@ -13,6 +13,18 @@
       "identifier": "pyrtfs",
       "version": "0.1.15",
       "runtimeHint": "uvx",
+      "runtimeArguments": [
+        {
+          "type": "named",
+          "name": "--python",
+          "value": "3.12"
+        },
+        {
+          "type": "named",
+          "name": "--with",
+          "value": "pyrtfs[mcp]"
+        }
+      ],
       "transport": {
         "type": "stdio"
       },

@@ -88,13 +88,11 @@ def cli_reference() -> str:
 def _parameters(tool: Any) -> str:
     schema = tool.inputSchema
     required = schema.get("required", [])
-    # FastMCP injects the request context itself; clients never send it.
-    names = [name for name in schema["properties"] if name != "ctx"]
     cells = [
         f"`{name}`"
         if name in required
         else f"`{name}={_cell(schema['properties'][name].get('default'))}`"
-        for name in names
+        for name in schema["properties"]
     ]
     return ", ".join(cells) or "-"
 
