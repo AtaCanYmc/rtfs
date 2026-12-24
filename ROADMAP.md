@@ -22,6 +22,7 @@ screenplay toolkit. It is the plan, not a promise: items move between horizons a
 | **HTTP API** | `/search`, `/parse`, `/stats`, `/v2/parse`, `/v2/convert`, `/v2/diff`, `/v2/identity/*`, `/v2/patch`; API keys, per-key sliding-window rate limit, `/metrics` | OpenAPI-driven client SDKs, request tracing |
 | **Browser / WASM** | `rtfs-parser-wasm` on npm with provenance; live playground on GitHub Pages; real Pyodide CI test | Web Worker API, identity/diff in the browser, editor plug-in examples |
 | **Agent skills** | 9 skills with eval fixtures and MCP-prompt parity checks | Multi-turn agent eval harness, storyboard skill |
+| **AI / LLM** | `fastembed` single-script semantic search (`pyrtfs[semantic]`); MCP sampling coverage (`sample_coverage`); byte-budgeted scene pagination for LLM context windows | Provider-agnostic `pyrtfs[ai]` adapter; AST v2 hybrid corpus search; citation-grounded structured analysis; patch-based agentic editing |
 | **Quality** | Test suite on Linux, macOS, and Windows (Python 3.11–3.13); mypy; 85% coverage floor; docs link and Markdown lint checks; nightly parser fuzzing, random and coverage-guided; corpus v4 benchmark gates; identity evaluation gate | External link checks |
 | **Supply chain** | PyPI Trusted Publishing with PEP 740 attestations, npm provenance, Dependabot, signed provider index, CodeQL, OpenSSF Scorecard, SHA-pinned actions, hash-locked Docker image, CycloneDX SBOM per release, signed Docker images | Signed SBOM attestations |
 
@@ -80,6 +81,30 @@ Committed direction once "Now" lands. Each item ships with tests, docs, and a ch
 - A deploy guide that extends [`docs/mcp-production.md`](docs/mcp-production.md) with a
   reference container and health checks.
 
+### AI workflows and semantic retrieval
+
+- **Provider-agnostic LLM adapter (`pyrtfs[ai]`):** an optional async model interface for
+  OpenAI-compatible APIs, Anthropic, Gemini, local Ollama/vLLM, and MCP sampling, with pluggable
+  callables for offline evaluation, caller-set token and cost budgets, and no new core
+  dependencies.
+- **AST v2 hybrid search and corpus index:** upgrade `search_scenes_semantic` from single-script
+  v1 in-memory scans to AST v2 scene and element chunks with stable IDs, BM25 + dense embedding
+  hybrid retrieval, and an incremental disk-backed index across multi-script corpora.
+- **Citation-grounded structured analysis:** typed Pydantic outputs for studio coverage,
+  act/beat-sheet extraction, character voice consistency, and prop/timeline continuity checks,
+  with every finding citing AST v2 `scene_id`/`element_id` references and source spans so claims
+  stay verifiable against the script.
+- **Safe agentic screenplay editing:** let agents propose dialogue or scene rewrites that compile
+  into validated [`rtfs.semantic-patch.v1`](docs/schema.semantic-patch.v1.json) patches against a
+  pinned identity snapshot, pass `rtfs lint` and conflict checks before transactional apply, and
+  emit structured diffs for human review.
+- **Vision-LLM OCR fallback for scanned PDFs:** plug a multimodal vision model into the existing
+  `ocr_hook` interface to recover layout, dual-column dialogue, and diacritics from low-quality or
+  annotated scans where Tesseract struggles.
+- **Token-budgeted context packing:** deterministic AST v2 packers that assemble scene summaries,
+  character dossiers, and surrounding context within a caller-specified token budget across the
+  SDK, CLI, and MCP surfaces.
+
 ### Format fidelity
 
 - FDX `ScriptNote`, `SceneProperties`, and `Summary` preserved in v2 instead of ignored.
@@ -110,6 +135,17 @@ Ideas we believe in but have not scheduled. Feedback and design proposals are we
   (live lint, outline, character graph).
 - **Multi-turn agent evals:** scripted conversations that score skills end-to-end, not just
   per-prompt fixtures.
+- **AI-assisted script breakdown and scheduling:** extract cast, props, wardrobe, VFX, stunts, and
+  location tags into structured breakdown sheets with human review and production-board/FDX
+  export.
+- **Voice-cast table reads (TTS):** assign distinct voices per normalized character and render
+  multi-speaker audio reads from AST v2 dialogue blocks, parentheticals, and dual-dialogue
+  timings.
+- **Evaluation and fine-tuning datasets:** reproducible, license-aware AST v2 dataset builders
+  (dialogue voice, beat structure, and revision pairs derived from semantic diffs) for evaluating
+  and fine-tuning screenplay models.
+- **Local in-browser AI (`rtfs-parser-wasm`):** optional WebGPU / Transformers.js embeddings and
+  lightweight client-side suggestions inside the zero-backend browser playground.
 
 ## 1.0 GA criteria
 
