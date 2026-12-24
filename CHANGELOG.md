@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.1.16](https://github.com/AtaCanYmc/rtfs/compare/v0.1.15...v0.1.16) (2026-12-24)
+
+
+### Features
+
+* **docs:** publish the guides on the Pages site and refresh the landing page ([#49](https://github.com/AtaCanYmc/rtfs/issues/49)) ([da9d411](https://github.com/AtaCanYmc/rtfs/commit/da9d411066e15535529307a78f3c2e4cb8a666e4))
+* **revision:** expose the revision pipeline on CLI, MCP and HTTP (Milestone 19D) ([#43](https://github.com/AtaCanYmc/rtfs/issues/43)) ([01fd892](https://github.com/AtaCanYmc/rtfs/commit/01fd892022725e6cf97976efbc425f87b64d91b3))
+* **revision:** transactional semantic patch apply (Milestone 19C) ([#42](https://github.com/AtaCanYmc/rtfs/issues/42)) ([a310d22](https://github.com/AtaCanYmc/rtfs/commit/a310d22479d293064f0fd81cc0f3e01237a90bfa))
+
+
+### Bug Fixes
+
+* **mcp:** make the registry launch command work and hide ctx from tool schemas ([#58](https://github.com/AtaCanYmc/rtfs/issues/58)) ([d65ac1b](https://github.com/AtaCanYmc/rtfs/commit/d65ac1b072e1d09cd1cce26fefd1af694083b28a))
+* **parsers:** add parser fuzzing and fix the bugs it found ([#46](https://github.com/AtaCanYmc/rtfs/issues/46)) ([a867e62](https://github.com/AtaCanYmc/rtfs/commit/a867e62acb904d4610300f0ec5c198e56093bbc0))
+
+
+### Documentation
+
+* add CLAUDE.md that imports AGENTS.md ([#39](https://github.com/AtaCanYmc/rtfs/issues/39)) ([c589cc6](https://github.com/AtaCanYmc/rtfs/commit/c589cc6ab341069fa3fcabd1854b1821a3708c00))
+* rewrite the README and guides and generate the CLI and MCP references ([#50](https://github.com/AtaCanYmc/rtfs/issues/50)) ([8cf96ea](https://github.com/AtaCanYmc/rtfs/commit/8cf96ea17e2d8e21b52505f70f892d3cb6aeed24))
+* **roadmap:** restructure into Now/Next/Later with 1.0 GA criteria ([#41](https://github.com/AtaCanYmc/rtfs/issues/41)) ([37a0b28](https://github.com/AtaCanYmc/rtfs/commit/37a0b2808c792053b6779fe4476c44e0035a751c))
+
 ## [0.1.15](https://github.com/AtaCanYmc/rtfs/compare/v0.1.14...v0.1.15) (2026-12-13)
 
 
