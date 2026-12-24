@@ -80,6 +80,8 @@ NAV: list[tuple[str, list[tuple[str, str]]]] = [
     (
         "Reference",
         [
+            ("reference/cli.md", "CLI reference"),
+            ("reference/mcp.md", "MCP reference"),
             ("parser-capability-matrix.md", "Capability matrix"),
             ("adr-ast-v2.md", "AST v2 decision"),
             ("benchmarks.md", "Parser benchmarks"),

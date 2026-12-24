@@ -1,6 +1,8 @@
-# Native AST v2 semantic identity foundation
+# Identity model
 
-Milestone 18A adds offline content normalization, fingerprints, and matching features under `rtfs.core.identity`. It consumes `ScriptDocumentV2` directly. The caller supplies the AST and retains ownership of it.
+A scene can move, change its heading, and lose a line, and still be the same scene. This page defines how `rtfs` decides that, and how it keeps one ID for a scene across drafts. To use it, start with the [identity SDK](guides/identity-sdk.md) or the [identity CLI](guides/cli-and-mcp.md#semantic-identity-cli).
+
+The foundation (milestone 18A) is offline content normalization, fingerprints, and matching features under `rtfs.core.identity`. It consumes `ScriptDocumentV2` directly. The caller supplies the AST and retains ownership of it.
 
 A **parser-local ID** addresses a node within its parsed AST. A **content fingerprint** summarizes normalized content under a version and configuration. **Matching features** are evidence for a later correspondence algorithm. A **logical semantic identity** identifies a scene or element across accepted revision correspondences. Two separate occurrences can have the same fingerprint. The ordered feature records keep both occurrences, including empty scenes, with their parser IDs and zero-based indices. Logical identity assignment belongs to a later milestone.
 

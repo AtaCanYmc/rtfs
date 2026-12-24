@@ -1,5 +1,7 @@
 # Recipes
 
+Short programs for common jobs. Replace the file names and run them.
+
 [Back to docs index](../README.md)
 
 [![An input corpus is parsed and exported as JSONL so downstream consumers can process scene records incrementally.](../diagrams/recipe-jsonl.svg)](../diagrams/recipe-jsonl.html)

@@ -5,6 +5,13 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    # A generated lock: editing one package at a time leaves out its new dependencies.
+    exclude-paths:
+      - "requirements-docker.txt"
+    ignore:
+      # mcp 2.x moved the server module that rtfs imports.
+      - dependency-name: "mcp"
+        update-types: ["version-update:semver-major"]
     groups:
       python-deps:
         patterns: ["*"]

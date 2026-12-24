@@ -32,7 +32,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install uv
-        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
       - name: Set up Python ${{ matrix.python-version }}
         run: uv python install ${{ matrix.python-version }}
@@ -78,7 +78,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install uv
-        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
       - name: Generate the release SBOMs
         run: make sbom
@@ -95,7 +95,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install uv
-        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
       - name: Set up Python 3.12
         run: uv python install 3.12
@@ -104,7 +104,7 @@ jobs:
         run: uv venv --python 3.12 && uv pip install -e ".[dev,api,mcp]"
 
       - name: Run API, MCP, and wheel integration tests
-        run: uv run --no-sync pytest -v -rs tests/unit/test_api.py tests/unit/test_api_security.py tests/unit/test_mcp.py tests/unit/test_mcp_eval.py tests/unit/test_release_blockers.py tests/unit/test_wheel_contents.py
+        run: uv run --no-sync pytest -v -rs tests/unit/test_api.py tests/unit/test_api_security.py tests/unit/test_mcp.py tests/unit/test_mcp_eval.py tests/unit/test_release_blockers.py tests/unit/test_wheel_contents.py tests/unit/test_reference_docs.py
 
   benchmark-quality:
     runs-on: ubuntu-latest
@@ -113,7 +113,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install uv
-        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
       - name: Set up Python 3.12
         run: uv python install 3.12
@@ -150,7 +150,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install uv
-        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
       - name: Set up Python and install RTFS
         run: uv venv --python 3.12 && uv pip install -e .
@@ -164,3 +164,20 @@ jobs:
         with:
           name: identity-benchmark-reports
           path: build/identity/
+
+  # docker.yml publishes from main, so this is the only image build a pull request gets.
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build the image from the hashed lock
+        run: docker build -t rtfs-ci .
+
+      # `pip check` fails when the lock no longer satisfies pyproject.toml.
+      - name: Check dependencies and entry points
+        run: |
+          docker run --rm rtfs-ci pip check
+          docker run --rm rtfs-ci rtfs --version
+          docker run --rm rtfs-ci python -c "import fastapi, pytesseract, redis, mcp.server.fastmcp"

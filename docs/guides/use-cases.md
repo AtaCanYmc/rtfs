@@ -1,4 +1,6 @@
-# Use Cases & Best Practices
+# Use cases
+
+Which part of `rtfs` fits which job, and the habits that keep it fast and safe.
 
 [Back to docs index](../README.md)
 

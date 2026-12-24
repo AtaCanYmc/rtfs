@@ -1,8 +1,8 @@
-# Parsers Module (`rtfs.parsers`)
+# Parsers
 
 [← Back to Documentation Index](../README.md)
 
-This guide covers `rtfs.parsers.base`, `rtfs.parsers.pdf_screenplay`, `rtfs.parsers.html_screenplay`, `rtfs.parsers.transcript`, and `rtfs.parsers.fdx`.
+How each format becomes a `ScriptDocument`, with an example you can run for every parser (`rtfs.parsers`).
 
 [![A source format selects its parser, which produces the AST and the diagnostics supported by that contract.](../diagrams/parser-dispatch.svg)](../diagrams/parser-dispatch.html)
 

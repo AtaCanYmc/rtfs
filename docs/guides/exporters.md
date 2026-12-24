@@ -1,8 +1,8 @@
-# Exporters & Analytics Module (`rtfs.exporters`)
+# Exporters and statistics
 
 [← Back to Documentation Index](../README.md)
 
-This guide covers `rtfs.exporters.fountain_exp`, `rtfs.exporters.json_exp`, `rtfs.exporters.fdx_exp`, and `rtfs.exporters.stats_exp`.
+Render a parsed script as Fountain, Final Draft, JSON, or text, and compute statistics from it (`rtfs.exporters`).
 
 [![Structured screenplay data can be serialized for interchange or summarized for analysis.](../diagrams/export-pipeline.svg)](../diagrams/export-pipeline.html)
 

@@ -19,7 +19,7 @@ MCP_PORT ?= 8000
         lint format format-check typecheck test test-unit test-e2e test-fast fuzz cov docs-check sbom \
         bench bench-json bench-v1 bench-v2 bench-v2-native bench-quality identity-quality \
         bruno-test pyodide-test skills-test wheel-test wasm-build wasm-smoke wasm-live check \
-        mcp-stdio mcp-sse mcp-http serve docker-up docker-down docs-build docs-serve doctor doctor-json cache-clear build clean
+        mcp-stdio mcp-sse mcp-http serve docker-up docker-down docker-lock docs-reference docs-build docs-serve doctor doctor-json cache-clear build clean
 
 help: ## Display available Make targets
 	@awk 'BEGIN {FS = ":.*##"; printf "\nUsage:\n  make \033[36m<target>\033[0m\n"} /^##@/ { printf "\n\033[1m%s\033[0m\n", substr($$0, 5) } /^[a-zA-Z0-9_-]+:.*?##/ { printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -144,6 +144,14 @@ docker-up: ## Start rtfs-api + Redis in background via Docker Compose
 
 docker-down: ## Stop Docker Compose services
 	docker compose down
+
+docker-lock: ## Upgrade and rewrite requirements-docker.txt, the Docker image lock (needs network)
+	echo hatchling | $(UV) pip compile pyproject.toml - --extra api --extra mcp --extra redis --extra ocr \
+		--universal --python-version 3.15 --upgrade --generate-hashes --quiet \
+		--custom-compile-command "make docker-lock" --output-file requirements-docker.txt
+
+docs-reference: ## Regenerate the CLI and MCP reference pages from the code (needs the mcp extra)
+	$(PYTHON) scripts/gen_reference.py
 
 docs-build: ## Render the Pages site (landing page, playground, guides) into build/site
 	$(PYTHON) scripts/build_site.py build/site

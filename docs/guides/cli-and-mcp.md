@@ -1,8 +1,8 @@
-# CLI & FastMCP Server (`rtfs.cli` & `rtfs.mcp`)
+# CLI and MCP guide
 
 [← Back to Documentation Index](../README.md)
 
-This guide covers `rtfs.cli.main` and `rtfs.mcp.server`.
+Commands by task, the identity and revision workflows, and the MCP server from Python.
 
 ## Table of Contents
 
@@ -17,6 +17,7 @@ This guide covers `rtfs.cli.main` and `rtfs.mcp.server`.
   - [Script Analytics](#script-analytics-rtfs-stats)
   - [Draft Diff](#draft-diff-rtfs-diff)
   - [Production Breakdown](#production-breakdown-rtfs-breakdown)
+  - [Lint a Draft](#lint-a-draft-rtfs-lint)
   - [JSON Schema Export](#json-schema-export-rtfs-schema)
   - [HTTP API Server](#http-api-server-rtfs-serve)
   - [Start the FastMCP Server](#start-the-fastmcp-server-rtfs-mcp)
@@ -24,25 +25,9 @@ This guide covers `rtfs.cli.main` and `rtfs.mcp.server`.
 
 ## 1. CLI Cookbook (`rtfs.cli.main`)
 
-| Command | Purpose | Mode |
-| :--- | :--- | :--- |
-| `rtfs search` | Search providers and rank screenplay candidates (`--json`) | Online |
-| `rtfs get` | Fetch, parse, filter, and export a screenplay | Online |
-| `rtfs parse` | Parse a local `.pdf`, `.fdx`, `.fountain`, `.xml`, `.html`, or `.txt` file | Offline |
-| `rtfs batch` | Batch fetch, parse, and export queries from a file | Online |
-| `rtfs stats` | Compute scene, INT/EXT, and character dialogue analytics (`--json`) | Online / Offline |
-| `rtfs diff` | Compare two local scripts at scene and dialogue level (`--watch`) | Offline |
-| `rtfs breakdown` | Export production breakdown (locations, continuity, `~1pg/min`, `--json`, `--watch`) | Offline |
-| `rtfs export` | Render a local screenplay into a formatted US Letter PDF (`--pdf`) | Offline |
-| `rtfs convert` | Convert local screenplay (`json\|fountain\|fdx\|txt`) with `--ast-version 1\|2`, `--strict`, `--losses-json` | Offline |
-| `rtfs benchmark` | Run offline benchmark corpus (`run`) or compare against baselines (`compare`) | Offline |
-| `rtfs patch` | Generate revision-color `ScreenplayPatch` JSON (`--color Blue\|Pink\|Yellow\|Green`) | Offline |
-| `rtfs schema` | Print canonical `ScriptDocument` JSON Schema | Offline |
-| `rtfs view` | Open interactive Textual screenplay viewer (`pyrtfs[tui]`) | Offline |
-| `rtfs serve` | Start FastAPI HTTP server (`pyrtfs[api]`) | Online / Offline |
-| `rtfs mcp` | Start FastMCP server (`pyrtfs[mcp]`) | Online / Offline |
-| `rtfs doctor` | Check Python, cache backend, optional extras, and `tesseract` (`--json`) | Offline |
-| `rtfs cache` | Inspect (`info`) or clear (`clear`) the script cache | Offline |
+This page shows commands by task. The [CLI reference](../reference/cli.md) lists every command and option.
+
+`search`, `get`, `batch`, and `stats` look scripts up in online archives. `parse`, `convert`, `export`, `diff`, `lint`, `breakdown`, `patch`, `view`, `identity`, and `revise` read local files and never use the network.
 
 ### Search Providers (`rtfs search`)
 
@@ -181,6 +166,26 @@ Print a JSON production breakdown with locations, characters, per-scene INT/EXT 
 rtfs breakdown ./matrix.fountain > breakdown.json
 ```
 
+### Lint a Draft (`rtfs lint`)
+
+```bash
+rtfs lint ./draft.fountain
+rtfs lint ./draft.fountain --format github     # annotations for GitHub Actions
+rtfs lint ./draft.fountain --format sarif > lint.sarif
+rtfs lint ./draft.fountain --ignore RTFS005 --max-dialogue-words 120
+```
+
+| Rule | Severity | Reports |
+| :--- | :--- | :--- |
+| `RTFS001` | Warning | Too few scenes, which suggests a parsing problem. |
+| `RTFS002` | Error | Two scenes with the same number. |
+| `RTFS003` | Warning | A heading that is not a standard scene heading. |
+| `RTFS004` | Error | A character cue with no dialogue. |
+| `RTFS005` | Info | A speech longer than `--max-dialogue-words`. |
+| `RTFS006` | Warning | One character written in different ways. |
+
+The command exits with code `1` when it finds an error. Warnings and infos do not change the exit code.
+
 ### JSON Schema Export (`rtfs schema`)
 
 Print the `ScriptDocument` JSON Schema for downstream validation and structured-output consumers:
@@ -310,6 +315,8 @@ rtfs view ./draft_v1.fountain --character ALICE --diff ./draft_v2.fdx
 
 ## FastMCP Tool & Resource Examples
 
+The [MCP reference](../reference/mcp.md) lists every tool, resource, and prompt.
+
 ```python
 from rtfs.mcp.server import create_mcp_server
 
@@ -362,7 +369,7 @@ rtfs doctor
 
 ## MCP Registry (`server.json`)
 
-The repository includes [`server.json`](../../server.json) (`io.github.atacanymc/rtfs`) for one-click discovery in the official MCP Registry, Smithery, and Glama (`uvx --python 3.12 --with "pyrtfs[mcp]" pyrtfs mcp`).
+The repository publishes [`server.json`](../../server.json) to the official MCP Registry as `io.github.AtaCanYmc/rtfs`. To start the server yourself, run `uvx --python 3.12 --from "pyrtfs[mcp]" rtfs mcp`.
 
 ## Semantic identity CLI
 

@@ -22,8 +22,8 @@ screenplay toolkit. It is the plan, not a promise: items move between horizons a
 | **HTTP API** | `/search`, `/parse`, `/stats`, `/v2/parse`, `/v2/convert`, `/v2/diff`, `/v2/identity/*`, `/v2/patch`; API keys, per-key sliding-window rate limit, `/metrics` | OpenAPI-driven client SDKs, request tracing |
 | **Browser / WASM** | `rtfs-parser-wasm` on npm with provenance; live playground on GitHub Pages; real Pyodide CI test | Web Worker API, identity/diff in the browser, editor plug-in examples |
 | **Agent skills** | 9 skills with eval fixtures and MCP-prompt parity checks | Multi-turn agent eval harness, storyboard skill |
-| **Quality** | Test suite on Linux, macOS, and Windows (Python 3.11–3.13); mypy; 85% coverage floor; docs link and Markdown lint checks; nightly parser fuzzing; corpus v4 benchmark gates; identity evaluation gate | External link checks |
-| **Supply chain** | PyPI Trusted Publishing with PEP 740 attestations, npm provenance, Dependabot, signed provider index, CodeQL, OpenSSF Scorecard, SHA-pinned actions, CycloneDX SBOM per release, signed Docker images | Signed SBOM attestations |
+| **Quality** | Test suite on Linux, macOS, and Windows (Python 3.11–3.13); mypy; 85% coverage floor; docs link and Markdown lint checks; nightly parser fuzzing, random and coverage-guided; corpus v4 benchmark gates; identity evaluation gate | External link checks |
+| **Supply chain** | PyPI Trusted Publishing with PEP 740 attestations, npm provenance, Dependabot, signed provider index, CodeQL, OpenSSF Scorecard, SHA-pinned actions, hash-locked Docker image, CycloneDX SBOM per release, signed Docker images | Signed SBOM attestations |
 
 ## Now (🚧)
 
@@ -46,6 +46,8 @@ Work that is active or blocks the next release.
 
 - ✅ CI `docs` job: offline relative link and anchor check (`scripts/check_docs.py`) and
   markdownlint on every pull request. Run both locally with `make docs-check`.
+- ✅ CLI and MCP reference pages generated from the code, and tests that check the documented
+  commands and imports and run the offline Python examples.
 - ✅ Coverage floor: `fail_under = 85` in `pyproject.toml` fails the CI coverage run below 85%.
 - ✅ Documented counts (MCP tools, resources and prompts, CLI commands, skills) are checked
   against the code by `tests/unit/test_documented_counts.py`; test counts are never hard-coded.
