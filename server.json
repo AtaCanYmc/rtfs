@@ -6,12 +6,12 @@
     "url": "https://github.com/AtaCanYmc/rtfs",
     "source": "github"
   },
-  "version": "0.1.16",
+  "version": "0.1.17",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "pyrtfs",
-      "version": "0.1.16",
+      "version": "0.1.17",
       "runtimeHint": "uvx",
       "runtimeArguments": [
         {
